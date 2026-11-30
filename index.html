@@ -4226,7 +4226,7 @@ function showSiteDetail(siteId) {
     <div style="margin-top:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <b style="font-size:13px">📁 Bill PDFs <span style="font-size:11px;color:#64748B">(${billPdfsList.length})</span></b>
-        <label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">➕ PDF Add karo<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="addSiteBillPdf(this, '${siteId}')"></label>
+        <span style="display:flex;gap:6px;flex-wrap:wrap"><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">➕ PDF Add karo<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="addSiteBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 Photos se PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label></span>
       </div>
       <div style="background:#F8FAFF;border:1px solid #E2E8F0;border-radius:12px;padding:6px 8px;margin-top:8px">
         ${billPdfsList.length ? billPdfsList.map(p => `
@@ -6013,6 +6013,15 @@ function makeBillPdfFromPhotos(input, siteId) {
   if (input) input.value = "";
   if (!files.length) { alert("Koi photo select nahi hui."); return; }
   if (files.length > 8) { alert("Zyada se zyada 8 photos ek saath chuno."); return; }
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let photoPdfName = prompt("Is PDF ka naam kya rakhein?", "Bill-Photos-" + todayStr);
+  if (photoPdfName === null) return;
+  photoPdfName = (photoPdfName || "").trim() || ("Bill-Photos-" + todayStr);
+  if (!/\.pdf$/i.test(photoPdfName)) photoPdfName += ".pdf";
+  let photoPdfDate = prompt("Is PDF ki date kya hai? (YYYY-MM-DD)", todayStr);
+  if (photoPdfDate === null) return;
+  photoPdfDate = (photoPdfDate || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(photoPdfDate)) { alert("Date sahi format me likho: YYYY-MM-DD (jaise 2026-11-22)"); return; }
   const lblSpan = input && input.parentElement ? input.parentElement.querySelector("span") : null;
   const oldTxt = lblSpan ? lblSpan.textContent : "";
   if (lblSpan) lblSpan.textContent = "⏳ PDF ban raha hai...";
@@ -6055,9 +6064,11 @@ function makeBillPdfFromPhotos(input, siteId) {
       const dataUrl = pdf.output("dataurlstring");
       const b64 = dataUrl.split(",")[1] || "";
       if (Math.round(b64.length * 0.75) > 2 * 1024 * 1024) { alert("PDF 2MB se bada ho gaya. Kam photos chuno."); return; }
-      const fileName = "Bill-Photos-" + new Date().toISOString().slice(0, 10) + ".pdf";
-      if (sites[siteId]) { sites[siteId].finalEstimatePdf = dataUrl; sites[siteId].finalEstimatePdfName = fileName; }
-      db.ref("companies/" + company + "/sites/" + siteId).update({ finalEstimatePdf: dataUrl, finalEstimatePdfName: fileName }).then(() => {
+      const raw = (sites[siteId] && sites[siteId].billPdfs) || [];
+      const arr = Array.isArray(raw) ? raw.slice() : Object.values(raw);
+      arr.push({ id: "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name: photoPdfName, date: photoPdfDate, pdf: dataUrl });
+      if (sites[siteId]) sites[siteId].billPdfs = arr;
+      db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {
         try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
         showSiteDetail(siteId);
       });
