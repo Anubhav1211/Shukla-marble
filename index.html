@@ -1378,11 +1378,11 @@ img, canvas, svg, video { max-width: 100%; }
 
   <!-- Bottom Navigation -->
   <div class="bottom-nav" data-swipe-ready="1">
-    <button class="tab bnav-item active" id="bt-d" onclick="showTab('d')"><span class="ti">📊</span><span class="tl">डैश</span></button>
+    <button class="tab bnav-item" id="bt-d" onclick="showTab('d')"><span class="ti">📊</span><span class="tl">डैश</span></button>
     <button class="tab bnav-item" id="bt-e" onclick="showTab('e')"><span class="ti">📝</span><span class="tl">हाज़री</span></button>
     <button class="tab bnav-item" id="bt-r" onclick="showTab('r')"><span class="ti">🧾</span><span class="tl">हिसाब</span></button>
     <button class="tab bnav-item" id="bt-l" onclick="showTab('l')"><span class="ti">👷</span><span class="tl">कारीगर</span></button>
-    <button class="tab bnav-item" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
+    <button class="tab bnav-item active" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
     <button class="tab bnav-item" id="bt-m" onclick="showTab('m')"><span class="ti">🧱</span><span class="tl">मटेरियल</span></button>
     <button class="tab bnav-item" id="bt-a" onclick="showTab('a')"><span class="ti">📄</span><span class="tl">एग्रीमेंट</span></button>
     
@@ -1391,7 +1391,7 @@ img, canvas, svg, video { max-width: 100%; }
   
 
   <!-- TAB 1: DASHBOARD -->
-  <div id="t-d" class="sm-page-in" style="display: block;">
+  <div id="t-d" class="sm-page-in" style="display: none;">
     <div class="card sm-stagger" id="dashTopCard" style="padding: 12px 14px; animation-delay: 0ms;">
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 10px;">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 10px 14px;" onclick="shiftDMonth(-1)">◀</button>
@@ -1729,62 +1729,17 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB: BUSINESS EXPENSES (व्यापार खर्च) -->
-  <div id="t-x" style="display: none;">
-    <div class="card" style="padding: 12px 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+  <div id="t-x" style="display: block;" class="sm-page-in">
+    <div class="card sm-stagger" style="padding: 12px 14px; animation-delay: 0ms;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 800;">💸 व्यापारिक खर्च</h3>
-        <input id="xMonth" type="month" class="input" style="width: auto; margin: 0; padding: 6px 10px;" onchange="renderExpenses()">
       </div>
-      <div onclick="showExpenseBreakdown()" style="background: linear-gradient(145deg, #21242C, #15171C); color: white; padding: 10px 14px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;">
-        <small style="color: #94A3B8; font-weight: 700;">कुल व्यापार खर्च ›</small>
-        <b id="xTotAmt" style="font-size: 22px; color: #F87171; white-space: nowrap;">₹0</b>
-      </div>
-      <button type="button" id="finalAmtBtn" class="btn" style="display: block; margin: 10px 0 0; background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="openFinalAmount()">💰 Final Amount</button>
-    </div>
-
-    <!-- Add New Expense Form -->
-    <div class="card tg-card">
-      <button class="btn btn-gold" onclick="toggleBox('addExpBox')" style="display: flex; justify-content: space-between; align-items: center;">
-        <span>+ नया व्यापार खर्च जोड़ें</span><span>▼</span>
-      </button>
-      <div id="addExpBox" style="display: none; margin-top: 12px;">
-        <div style="display: flex; gap: 8px;">
-          <input id="xDate" type="date" class="input" style="flex: 1;">
-          <input id="xAmt" type="number" class="input" placeholder="रकम ₹" style="flex: 1;">
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <select id="xCat" class="input" style="flex: 1;">
-            <option value="petrol">⛽ पेट्रोल / डीजल</option>
-            <option value="recharge">📱 मोबाइल / नेट रिचार्ज</option>
-            <option value="repair">🛠️ मशीन / कटर रिपेयर</option>
-            <option value="tools">🪚 औजार / ब्लेड / पत्ती खरीद</option>
-            <option value="food">☕ चाय / नाश्ता / खाना</option>
-            <option value="others">📦 अन्य विविध खर्च</option>
-          </select>
-          <button type="button" onclick="addExpenseCategory()" title="नई Category जोड़ो" aria-label="नई Category जोड़ो" style="flex: 0 0 46px; align-self: stretch; margin-bottom: 10px; padding: 0; border: 0; border-radius: 14px; background: #FEF3C7; color: #92400E; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer;">+</button>
-        </div>
-        <select id="xPayMode" class="input">
-          <option value="cash">💵 नकद (Cash)</option>
-          <option value="upi">📲 UPI / Online</option>
-        </select>
-        <input id="xNote" class="input" placeholder="विवरण / नोट (उदा. मारुति वैन में पेट्रोल, 4 इंच ब्लेड)">
-        <div id="xEditTag" style="background: #FEF3C7; color: #92400E; padding: 6px 12px; border-radius: 10px; font-size: 11.5px; display: none; font-weight: 700; margin-bottom: 10px; text-align: center;">✏️ खर्च एडिट हो रहा है</div>
-        <button class="btn btn-gold" id="xSaveBtn" onclick="addExpense()">💾 खर्च दर्ज करें</button>
-        <button class="btn" id="xCancelBtn" style="background: #F1F5F9; color: #64748B; margin-top: 8px; display: none;" onclick="cancelExpenseEdit()">Cancel</button>
-        <div id="xMsg" style="color: #16A34A; font-size: 12px; margin-top: 6px; font-weight: 700;"></div>
-      </div>
-    </div>
-
-    <!-- Expenses List -->
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <h3 style="margin: 0; font-size: 15px;">📋 इस महीने के खर्चे</h3>
-        <span id="xCountBadge" style="background: #EEF2FF; color: #4F46E5; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;">0 खर्चे</span>
-      </div>
-      <input id="xSearch" class="input" placeholder="🔍 नोट या श्रेणी से खोजें..." oninput="renderExpenses()">
-      <div id="expenseList"></div>
+      <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">Har hisab ka alag Credit / Debit ledger — kholo, naam badlo ya naya jodo.</div>
+      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color: rgb(22, 163, 74); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="+₹0|175">+₹0</span> • <span style="color: rgb(220, 38, 38); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="-₹0|175">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight: 900; font-size: 17px; color: rgb(22, 101, 52); white-space: nowrap; flex-shrink: 0;" data-sm-base="17" data-smk="₹0|40">₹0</div><div style="font-size:10px;font-weight:800;color:#166534;">Lena hai</div></div></div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
+      <button type="button" class="btn" style="background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="faAddBook()">➕ नया हिसाब जोड़ें</button>
     </div>
   </div>
+
 
   <!-- TAB: MATERIAL (मटेरियल) -->
   <div id="t-m" style="display: none;">
@@ -9573,12 +9528,109 @@ if (document.readyState === "loading") {
   };
 
 
-  /* ===== Kharch tab: hidden "Final Amount" popup - WITH CREDIT/DEBIT LEDGER ===== */
+  /* ===== Kharch tab: multiple hisab books - har book ka alag Credit/Debit ledger ===== */
   let faEdit = false;
   let faEditLedgerId = null; // EDIT MODE: jis entry ko edit kar rahe ho uski id, null = naya entry
   function faMoney(n) { return (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-IN'); }
+  /* ===== Kharch: multiple hisab books (har book ka alag Credit/Debit ledger) ===== */
+  let faActiveId = 'total';
+  let faMigrated = false;
+  function faLedgers() {
+    const d = finalAmountData || {};
+    if (d.ledgers && typeof d.ledgers === 'object' && Object.keys(d.ledgers).length) return d.ledgers;
+    const book = { name: 'Total Business Amount', ledger: (d.ledger && typeof d.ledger === 'object') ? d.ledger : {} };
+    if (d.opening !== undefined && d.opening !== null) book.opening = d.opening;
+    if (d.updated) book.updated = d.updated;
+    const ledgers = { total: book };
+    finalAmountData.ledgers = ledgers;
+    const hasOld = (d.opening !== undefined && d.opening !== null) || (d.ledger && typeof d.ledger === 'object' && Object.keys(d.ledger).length);
+    if (hasOld && !faMigrated && typeof db !== 'undefined' && db) {
+      faMigrated = true;
+      try { db.ref('companies/' + company + '/finalAmount').update({ ledgers: ledgers, opening: null, ledger: null, updated: null }); } catch (e) {}
+    }
+    return ledgers;
+  }
+  function faActive() {
+    const all = faLedgers();
+    if (all[faActiveId]) return all[faActiveId];
+    const first = Object.keys(all)[0];
+    if (first) { faActiveId = first; return all[first]; }
+    all.total = { name: 'Total Business Amount', ledger: {} };
+    faActiveId = 'total';
+    return all.total;
+  }
+  function faBookStats(book) {
+    const led = (book && book.ledger) ? book.ledger : {};
+    const arr = Array.isArray(led) ? led : Object.values(led);
+    let cred = 0, deb = 0;
+    arr.forEach(l => { if (l && l.type === 'credit') cred += parseFloat(l.amount) || 0; else if (l) deb += parseFloat(l.amount) || 0; });
+    const opening = parseFloat((book && book.opening) || 0);
+    return { count: arr.length, cred: cred, deb: deb, closing: opening + cred - deb };
+  }
+  window.faRenderBooks = function () {
+    const wrap = document.getElementById('faLedgerBooks');
+    if (!wrap) return;
+    const all = faLedgers();
+    const ids = Object.keys(all);
+    if (!ids.length) { wrap.innerHTML = '<div style="text-align:center;color:#94A3B8;padding:14px;font-size:12px;font-weight:700;">Koi hisab nahi hai. Neeche se naya hisab jodo.</div>'; return; }
+    let html = '';
+    ids.forEach(id => {
+      const book = all[id] || {};
+      const st = faBookStats(book);
+      html += '<div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="' + id + '" onclick="faOpenBook(this.dataset.book)">' +
+        '<div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 ' + mEsc(book.name || 'Hisab') + '</div>' +
+        '<div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">' + st.count + ' entries • <span style="color:#16A34A;">+₹' + st.cred.toLocaleString('en-IN') + '</span> • <span style="color:#DC2626;">-₹' + st.deb.toLocaleString('en-IN') + '</span></div></div>' +
+        '<div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:' + (st.closing < 0 ? '#DC2626' : '#166534') + ';">₹' + st.closing.toLocaleString('en-IN') + '</div><div style="font-size:10px;font-weight:800;color:' + (st.closing < 0 ? '#DC2626' : '#166534') + ';">' + (st.closing >= 0 ? 'Lena hai' : 'Dena hai') + '</div></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;">' +
+        '<button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="' + id + '" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button>' +
+        '<button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="' + id + '" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button>' +
+        '<button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="' + id + '" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button>' +
+        '</div></div>';
+    });
+    wrap.innerHTML = html;
+  };
+  window.faOpenBook = function (id) {
+    const all = faLedgers();
+    if (!all[id]) return;
+    faActiveId = id;
+    faEdit = false;
+    faEditLedgerId = null;
+    faDraw();
+  };
+  window.faAddBook = function () {
+    const nm = (prompt('Naye hisab ka naam kya rakhein? (jaise: Cement Hisab, Client Advance)') || '').trim();
+    if (!nm) return;
+    const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const book = { name: nm, ledger: {} };
+    faLedgers()[id] = book;
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).set(book).then(() => { faRenderBooks(); faOpenBook(id); });
+  };
+  window.faRenameBook = function (id) {
+    const all = faLedgers();
+    const book = all[id];
+    if (!book) return;
+    const nm = (prompt('Is hisab ka naya naam:', book.name || '') || '').trim();
+    if (!nm || nm === book.name) return;
+    book.name = nm;
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).update({ name: nm }).then(() => { faRenderBooks(); if (cur && cur.cfg && cur.cfg.kind === 'finalamt' && faActiveId === id) faDraw(); });
+  };
+  window.faDeleteBook = function (id) {
+    const all = faLedgers();
+    const ids = Object.keys(all);
+    if (ids.length <= 1) { alert('Kam se kam ek hisab hona chahiye. Iska naam badal sakte ho, delete nahi.'); return; }
+    const book = all[id];
+    if (!book) return;
+    if (!confirm('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi.')) return;
+    delete all[id];
+    if (faActiveId === id) faActiveId = Object.keys(all)[0];
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).remove().then(() => { faRenderBooks(); });
+  };
+  try { faRenderBooks(); } catch (e) {}
   function faGetLedgerArr() {
-    const led = finalAmountData && finalAmountData.ledger ? finalAmountData.ledger : {};
+    const book = faActive();
+    const led = book && book.ledger ? book.ledger : {};
     const arr = Array.isArray(led) ? led : Object.keys(led).map(k => Object.assign({ _id: k }, led[k]));
     // also support if ledger stored as object with id inside
     return arr.filter(x => x && x.amount !== undefined).map(x => {
@@ -9588,10 +9640,10 @@ if (document.readyState === "loading") {
     });
   }
   function faHtml() {
-    const has = finalAmountData && finalAmountData.opening !== undefined && finalAmountData.opening !== null && isFinite(parseFloat(finalAmountData.opening));
-    const val = has ? parseFloat(finalAmountData.opening) : 0;
+    const faBook = faActive(); const has = faBook && faBook.opening !== undefined && faBook.opening !== null && isFinite(parseFloat(faBook.opening));
+    const val = has ? parseFloat(faBook.opening) : 0;
     let upd = '';
-    if (has && finalAmountData.updated) { try { upd = new Date(finalAmountData.updated).toLocaleString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) {} }
+    if (has && faBook.updated) { try { upd = new Date(faBook.updated).toLocaleString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) {} }
     const editing = faEdit || !has;
     const ledgerArr = faGetLedgerArr();
     let totalCred = 0, totalDeb = 0;
@@ -9705,7 +9757,7 @@ if (document.readyState === "loading") {
       ledgerForm + filterBar + reportBtns +
       '<div id="faLedgerListWrap" style="margin-top:14px;">' + listHtml + '</div>' +
       '<div style="margin-top:16px; background:linear-gradient(135deg,#15171C,#1E293B); color:white; padding:14px; border-radius:14px; border:1.5px solid #334155;">' +
-      '<div style="font-weight:900; font-size:12px; color:#FDE68A; margin-bottom:8px;">📊 Final Hisab - Date-wise Summary</div>' +
+      '<div style="font-weight:900; font-size:12px; color:#FDE68A; margin-bottom:8px;">📊 ' + mEsc(faActive().name) + ' - Date-wise Summary</div>' +
       '<div style="display:flex; justify-content:space-between; font-size:11px; color:#94A3B8; margin-bottom:4px;"><span>Total Credit (Jama):</span><span style="font-weight:800; color:#4ADE80;">+₹'+totalCred.toLocaleString('en-IN')+'</span></div>' +
       '<div style="display:flex; justify-content:space-between; font-size:11px; color:#94A3B8; margin-bottom:8px;"><span>Total Debit (Kharche):</span><span style="font-weight:800; color:#FCA5A5;">-₹'+totalDeb.toLocaleString('en-IN')+'</span></div>' +
       '<div style="border-top:2px solid #FDE68A; padding-top:8px; display:flex; justify-content:space-between; font-size:14px; font-weight:900; color:#FBBF24;"><span>CLOSING BALANCE:</span><span>₹'+closing.toLocaleString('en-IN')+'</span></div>' +
@@ -9715,11 +9767,11 @@ if (document.readyState === "loading") {
   }
   function faDraw() {
     if (cur && cur.cfg && cur.cfg.kind === 'finalamt') { bodyEl.innerHTML = faHtml(); }
-    else { openPanel('💰 Final Amount - Credit/Debit Ledger', faHtml()); cur.cfg.kind = 'finalamt'; }
+    else { openPanel('💰 ' + faActive().name + ' - Credit/Debit Ledger', faHtml()); cur.cfg.kind = 'finalamt'; }
     const i = $('faInput'); if (i) setTimeout(() => { if (cur && cur.cfg && cur.cfg.kind === 'finalamt') { i.focus(); i.select(); } }, 120);
   }
   window.openFinalAmount = function () { faEdit = false; faDraw(); };
-  window.redrawFinalAmount = function () { if (cur && cur.cfg && cur.cfg.kind === 'finalamt' && !faEdit) bodyEl.innerHTML = faHtml(); };
+  window.redrawFinalAmount = function () { if (cur && cur.cfg && cur.cfg.kind === 'finalamt' && !faEdit) bodyEl.innerHTML = faHtml(); if (typeof window.faRenderBooks === 'function') window.faRenderBooks(); };
   window.faStartEdit = function () { faEdit = true; faDraw(); };
   window.faCancel = function () { faEdit = false; faDraw(); };
   window.faSave = function () {
@@ -9728,7 +9780,7 @@ if (document.readyState === "loading") {
     const v = parseFloat(raw);
     if (raw === '' || !isFinite(v)) { if (msg) msg.textContent = 'सही रकम डालो'; return; }
     if (Math.abs(v) > 1e9) { if (msg) msg.textContent = 'रकम बहुत बड़ी है'; return; }
-    db.ref('companies/' + company + '/finalAmount').update({ opening: v, updated: Date.now() }).then(() => { faEdit = false; faDraw(); });
+    db.ref('companies/' + company + '/finalAmount').update({ ['ledgers/' + faActiveId + '/opening']: v, ['ledgers/' + faActiveId + '/updated']: Date.now() }).then(() => { faEdit = false; faDraw(); });
   };
   window.faAddLedger = function(type) {
     const dateEl = document.getElementById('faLedDate');
@@ -9743,7 +9795,7 @@ if (document.readyState === "loading") {
     // EDIT MODE: naya entry mat banao, purani entry ko hi update karo (same id, same ts)
     if (faEditLedgerId) {
       const editId = String(faEditLedgerId);
-      db.ref('companies/' + company + '/finalAmount/ledger/' + editId).update({ date: date, type: type, amount: amt, note: note || (type==='credit'?'Credit':'Debit') }).then(() => {
+      db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + editId).update({ date: date, type: type, amount: amt, note: note || (type==='credit'?'Credit':'Debit') }).then(() => {
         faEditLedgerId = null;
         if (amtEl) amtEl.value = '';
         if (noteEl) noteEl.value = '';
@@ -9753,7 +9805,7 @@ if (document.readyState === "loading") {
     }
     const newEntry = { date: date, type: type, amount: amt, note: note|| (type==='credit'?'Credit':'Debit'), ts: Date.now() };
     const lid = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-    db.ref('companies/' + company + '/finalAmount/ledger/' + lid).set(newEntry).then(() => {
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + lid).set(newEntry).then(() => {
       if (amtEl) amtEl.value = '';
       if (noteEl) noteEl.value = '';
       faDraw();
@@ -9762,7 +9814,7 @@ if (document.readyState === "loading") {
   window.faDelLedger = function(id) {
     if (!confirm('Ye entry delete karni hai?')) return;
     if (String(faEditLedgerId) === String(id)) faEditLedgerId = null;
-    db.ref('companies/' + company + '/finalAmount/ledger/' + id).remove().then(() => faDraw());
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + id).remove().then(() => faDraw());
   };
   // NEW: Entry Edit — form upar bhar do, UPDATE dabane par wahi entry update hogi
   window.faEditLedger = function(id) {
@@ -9801,14 +9853,14 @@ if (document.readyState === "loading") {
   };
   window.faShareLedger = function() {
     const ledgerArr = faGetLedgerArr();
-    if (ledgerArr.length===0 && !finalAmountData.opening) { alert('Pehle Opening ya Entry add karo'); return; }
+    if (ledgerArr.length===0 && !faActive().opening) { alert('Pehle Opening ya Entry add karo'); return; }
     let totalCred=0, totalDeb=0;
     ledgerArr.forEach(l=>{ if(l.type==='credit') totalCred+=parseFloat(l.amount)||0; else totalDeb+=parseFloat(l.amount)||0; });
-    const opening = parseFloat(finalAmountData.opening||0);
+    const opening = parseFloat(faActive().opening||0);
     const closing = opening + totalCred - totalDeb;
     const grouped = {};
     ledgerArr.sort((a,b)=> new Date(a.date)-new Date(b.date)).forEach(l=>{ if(!grouped[l.date]) grouped[l.date]=[]; grouped[l.date].push(l); });
-    let report = '*SHUKLA MARBLE - FINAL AMOUNT LEDGER*\n';
+    let report = '*SHUKLA MARBLE - ' + (faActive().name || '').toUpperCase() + '*\n';
     report += '*Date:* '+new Date().toLocaleDateString('en-IN')+'\n\n';
     report += '*Total Credit (Jama):* +₹'+totalCred.toLocaleString('en-IN')+'\n';
     report += '*Total Debit (Kharche):* -₹'+totalDeb.toLocaleString('en-IN')+'\n';
@@ -9817,7 +9869,7 @@ if (document.readyState === "loading") {
     Object.keys(grouped).sort().forEach(date=>{
       report += '\n📅 *'+date+'*\n';
       grouped[date].forEach(l=>{
-        report += (l.type==='credit'?'💚 +':'❤️ -')+'₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+' - '+(l.note||'')+'\n';
+        report += (l.type==='credit'?'🟢⬆️ +':'🔴⬇️ -')+'₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+' - '+(l.note||'')+'\n';
       });
     });
     report += '\n*Final Closing: ₹'+closing.toLocaleString('en-IN')+'*';
@@ -9830,14 +9882,14 @@ if (document.readyState === "loading") {
     let dayCred = 0, dayDeb = 0;
     dayItems.forEach(l => { if (l.type === 'credit') dayCred += parseFloat(l.amount) || 0; else dayDeb += parseFloat(l.amount) || 0; });
     const dayNet = dayCred - dayDeb;
-    let report = '*SHUKLA MARBLE - DAILY KHARCH*\n';
+    let report = '*SHUKLA MARBLE - ' + (faActive().name || '').toUpperCase() + ' - DAILY KHARCH*\n';
     report += '*Date:* ' + date + '\n\n';
     report += '*Total Credit (Jama):* +₹' + dayCred.toLocaleString('en-IN') + '\n';
     report += '*Total Debit (Kharche):* -₹' + dayDeb.toLocaleString('en-IN') + '\n';
     report += '*Net:* ' + (dayNet >= 0 ? '+' : '-') + '₹' + Math.abs(dayNet).toLocaleString('en-IN') + '\n\n';
     report += '--- *Entries* ---\n';
     dayItems.forEach(l => {
-      report += (l.type === 'credit' ? '💚 +' : '❤️ -') + '₹' + (parseFloat(l.amount) || 0).toLocaleString('en-IN') + ' - ' + (l.note || '') + '\n';
+      report += (l.type === 'credit' ? '🟢⬆️ +' : '🔴⬇️ -') + '₹' + (parseFloat(l.amount) || 0).toLocaleString('en-IN') + ' - ' + (l.note || '') + '\n';
     });
     window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(report), '_blank');
   };
@@ -9846,12 +9898,12 @@ if (document.readyState === "loading") {
     if (ledgerArr.length===0) { alert('Pehle entry add karo'); return; }
     let totalCred=0, totalDeb=0;
     ledgerArr.forEach(l=>{ if(l.type==='credit') totalCred+=parseFloat(l.amount)||0; else totalDeb+=parseFloat(l.amount)||0; });
-    const opening = parseFloat(finalAmountData.opening||0);
+    const opening = parseFloat(faActive().opening||0);
     const closing = opening + totalCred - totalDeb;
     const grouped = {};
     ledgerArr.sort((a,b)=> new Date(a.date)-new Date(b.date)).forEach(l=>{ if(!grouped[l.date]) grouped[l.date]=[]; grouped[l.date].push(l); });
     let html = '<div style="font-family:system-ui; padding:20px; max-width:800px; margin:0 auto;">';
-    html += '<div style="border-bottom:3px solid #15171C; padding-bottom:12px; margin-bottom:14px; display:flex; justify-content:space-between;"><div><h1 style="margin:0; font-size:18px;">SHUKLA MARBLE - FINAL AMOUNT LEDGER</h1><p style="margin:4px 0 0; font-size:11px; color:#64748B;">Date-wise Credit/Debit Report</p></div><div style="background:#15171C; color:#FDE68A; padding:6px 14px; border-radius:20px; font-size:11px; font-weight:900;">LEDGER</div></div>';
+    html += '<div style="border-bottom:3px solid #15171C; padding-bottom:12px; margin-bottom:14px; display:flex; justify-content:space-between;"><div><h1 style="margin:0; font-size:18px;">SHUKLA MARBLE - ' + mEsc((faActive().name || '').toUpperCase()) + '</h1><p style="margin:4px 0 0; font-size:11px; color:#64748B;">Date-wise Credit/Debit Report</p></div><div style="background:#15171C; color:#FDE68A; padding:6px 14px; border-radius:20px; font-size:11px; font-weight:900;">LEDGER</div></div>';
     html += '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;"><div style="background:#DCFCE7; border:1.5px solid #BBF7D0; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#166534;">Credit</div><div style="font-weight:900; color:#166534;">₹'+totalCred.toLocaleString('en-IN')+'</div></div><div style="background:#FEE2E2; border:1.5px solid #FECACA; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#991B1B;">Debit</div><div style="font-weight:900; color:#991B1B;">₹'+totalDeb.toLocaleString('en-IN')+'</div></div><div style="background:#15171C; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; color:#94A3B8;">Closing</div><div style="font-weight:900; color:'+(closing>=0?'#4ADE80':'#F87171')+';">₹'+closing.toLocaleString('en-IN')+'</div></div></div>';
     Object.keys(grouped).sort().forEach(date=>{
       html += '<div style="border:1.5px solid #E2E8F0; border-radius:12px; overflow:hidden; margin-bottom:12px;"><div style="background:#EEF2FF; padding:8px 12px; font-weight:900; font-size:12px; color:#4338CA;">📅 '+date+'</div><table style="width:100%; font-size:11px; border-collapse:collapse;"><tr style="background:#F8FAFC; font-weight:800;"><td style="padding:8px; border-bottom:1px solid #E2E8F0;">Type</td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">Note</td><td style="padding:8px; text-align:right; border-bottom:1px solid #E2E8F0;">Amount</td></tr>';
