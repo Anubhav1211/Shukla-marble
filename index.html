@@ -1358,7 +1358,7 @@ img, canvas, svg, video { max-width: 100%; }
 .sm-edit-body > .card{margin:0 !important;padding:0 !important;border:0 !important;box-shadow:none !important;background:transparent !important}
 .sm-edit-body > .sm-in-edit{margin-top:0 !important}
 @keyframes smEditPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}</style></head>
-<body class="sm-page-out">
+<body class="">
   <!-- Header -->
   <header>
     <div style="font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px;">
@@ -1431,7 +1431,7 @@ img, canvas, svg, video { max-width: 100%; }
 
     <!-- SITES (merged from the old Site tab) -->
     <!-- quickFixBar removed -->
-    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 45ms;">
+    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 30ms;">
       <div class="ds-head">
         <div>
           <div class="ds-title">🏗️ साइट्स</div>
@@ -1492,7 +1492,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn btn-gold" onclick="addSiteCost()">सेव करो</button>
         <div id="scMsg" style="color: #16A34A; font-size: 12px; margin-top: 6px; font-weight: 700;"></div>
       </div>
-      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 90ms;">
+      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 60ms;">
       <div id="addPayBox2" style="display: none; margin-top: 12px;">
         <select id="spSite" class="input"></select>
         <div style="display: flex; gap: 8px;">
@@ -4284,6 +4284,15 @@ function shareAllLabourMonthWise(){
 
 
 function siteCardHtml(id) {
+  try { return siteCardHtmlInner(id); } catch (e) {
+    try { console.error('siteCard fallback', id, e); } catch (e2) {}
+    var s2 = (typeof sites !== 'undefined' && sites) ? sites[id] : null;
+    var nm = (s2 && (s2.house || s2.client)) ? (s2.house || s2.client) : 'Site';
+    var cl = (s2 && s2.client) ? s2.client : '';
+    return '<div class="site-card"><div class="sm-site-head"><div class="sm-site-title"><div><div class="sm-site-name">\u{1F3E0} ' + mEsc(nm) + '</div><div class="sm-site-client">' + mEsc(cl) + '</div></div></div></div><div class="sm-site-actions"><button class="btn-sm" style="background:#4f46e5;color:white;padding:8px 13px" onclick="showSiteDetail(\'' + id + '\')">\u{1F4CB} Detail</button></div></div>';
+  }
+}
+function siteCardHtmlInner(id) {
   const s = sites[id];
   const sc = calcSite(id);
   const profitColor = sc.profit >= 0 ? "#16a34a" : "#DC2626";
@@ -4341,7 +4350,7 @@ function renderDashSites() {
   ids.forEach((id) => { if (isClosedSite(sites[id])) nC++; else nO++; });
   const setTxt = (i, t) => { const e = document.getElementById(i); if (e) e.innerText = t; };
   setTxt("dsCntO", nO); setTxt("dsCntC", nC); setTxt("dsCntA", ids.length);
-  setTxt("dsSub", ids.length ? ("\u0915\u0941\u0932 " + ids.length + " \u0938\u093E\u0907\u091F \u2022 \u0938\u092C\u0938\u0947 \u0928\u0908 \u092E\u091C\u093C\u0926\u0942\u0930\u0940 \u0935\u093E\u0932\u0940 \u0909\u092A\u0930 • v24") : "\u0905\u092D\u0940 \u0915\u094B\u0908 \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902");
+  setTxt("dsSub", ids.length ? ("\u0915\u0941\u0932 " + ids.length + " \u0938\u093E\u0907\u091F \u2022 \u0938\u092C\u0938\u0947 \u0928\u0908 \u092E\u091C\u093C\u0926\u0942\u0930\u0940 \u0935\u093E\u0932\u0940 \u0909\u092A\u0930 • v25-FIXED") : "\u0905\u092D\u0940 \u0915\u094B\u0908 \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902");
   document.querySelectorAll("#dsChips .ds-chip").forEach((c) => c.classList.toggle("on", c.dataset.f === dsFilter));
   const searchEl = document.getElementById("dsSearch");
   if (searchEl) searchEl.style.display = (ids.length > 5 || q) ? "" : "none";
@@ -4351,7 +4360,7 @@ function renderDashSites() {
       const s = sites[id];
       if(!s) return;
       const house = (s.house||'').trim();
-      if (isFakeSiteEntry(s, id)) return; // hide fake sites
+      // FAKE-FILTER HATAYA GAYA (v25): user ka pura data dikhna chahiye, koi site chhupi nahi rahegi
       const closed = isClosedSite(s);
       if (dsFilter === "ongoing" && closed) return;
       if (dsFilter === "closed" && !closed) return;
