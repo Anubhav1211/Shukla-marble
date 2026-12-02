@@ -3125,8 +3125,8 @@ function showSiteDetail(siteId) {
   _currentSiteId = siteId;
   const s = sites[siteId];
   if (!s) return;
-  const entries = Object.entries(ents).filter(([_, e]) => e.siteId === siteId).sort((a, b) => a[1].date.localeCompare(b[1].date));
-  const pays = Object.entries(sitePays).filter(([_, p]) => p.siteId === siteId).sort((a, b) => (a[1].date || "").localeCompare(b[1].date || ""));
+  const entries = Object.entries(ents).filter(([_, e]) => e && e.siteId === siteId).sort((a, b) => a[1].date.localeCompare(b[1].date));
+  const pays = Object.entries(sitePays).filter(([_, p]) => p && p.siteId === siteId).sort((a, b) => (a[1].date || "").localeCompare(b[1].date || ""));
   const sdTitle = document.getElementById("sdTitle");
   if (sdTitle) sdTitle.innerText = "\u{1F3E0} " + s.house;
   const sc = calcSite(siteId);
@@ -3977,7 +3977,7 @@ function renderAll() {
   if (archList) archList.innerHTML = archHtml;
   const eDateInput = document.getElementById("eDate");
   const today = eDateInput ? eDateInput.value : "";
-  const todayEntries = Object.entries(ents).filter(([_, e]) => e.date === today);
+  const todayEntries = Object.entries(ents).filter(([_, e]) => e && e.date === today);
   let tHtml = "<table><tr><th>\u0928\u093E\u092E</th><th>\u0938\u093E\u0907\u091F</th><th>\u0926\u093F\u0928</th><th>\u270F\uFE0F</th></tr>";
   let hasToday = false;
   const siteGroups = {};
@@ -4003,7 +4003,7 @@ function renderAll() {
       g.rows.sort((x, y) => (x[2].name || "").localeCompare(y[2].name || ""));
       const totalDays = g.rows.reduce((sum, r) => sum + (parseFloat(r[1].days) || 0), 0);
       const totalWithdraw = g.rows.reduce((sum, r) => {
-        const extraSum = Object.values(withdrawals).reduce((s, w) => (w.labourId === r[1].labourId && w.date === today ? s + (parseFloat(w.amount) || 0) : s), 0);
+        const extraSum = Object.values(withdrawals).reduce((s, w) => (w && w.labourId === r[1].labourId && w.date === today ? s + (parseFloat(w.amount) || 0) : s), 0);
         return sum + (parseFloat(r[1].withdraw) || 0) + extraSum;
       }, 0);
       const shareIdx = window.__hazriShareData.length;
@@ -4022,7 +4022,7 @@ function renderAll() {
         </div>
       </td></tr>`;
       g.rows.forEach(([eid, e, l]) => {
-        const extraForRow = Object.values(withdrawals).filter((w) => w.labourId === e.labourId && w.date === today);
+        const extraForRow = Object.values(withdrawals).filter((w) => w && w.labourId === e.labourId && w.date === today);
         const extraTotalRow = extraForRow.reduce((s, w) => s + (parseFloat(w.amount) || 0), 0);
         const extraRowHtml = extraTotalRow > 0
           ? `<br><small style="color:#B45309;font-weight:700">+ Extra \u20B9${extraTotalRow.toLocaleString("en-IN")}</small>`
@@ -4357,7 +4357,16 @@ function renderDashSites() {
     if (q && !((s.house || "") + " " + (s.client || "") + " " + (s.address || "")).toLowerCase().includes(q)) return;
     try { html += siteCardHtml(id); } catch (e) { console.error("siteCard", id, e); }
   });
-  listEl.innerHTML = html || '<div class="ds-empty">' + (q ? "\u0915\u094B\u0908 \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u0940" : (dsFilter === "closed" ? "\u0915\u094B\u0908 Archived \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902" : "\u0915\u094B\u0908 On Going \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902")) + '</div>';
+    if (!html) {
+    const _totalSites = Object.keys(sites).length;
+    let _emptyMsg;
+    if (q) _emptyMsg = "कोई साइट नहीं मिली";
+    else if (_totalSites === 0) _emptyMsg = "⚠️ कोई साइट लोड नहीं हुई — Internet / Firebase से डेटा नहीं आया। App band karke dobara kholo, internet check karo.";
+    else if (dsFilter === "closed") _emptyMsg = "कोई Archived साइट नहीं (" + _totalSites + " sites hain — 'सब' dabake dekho)";
+    else if (dsFilter === "ongoing") _emptyMsg = "कोई On Going साइट नहीं (" + _totalSites + " sites hain — 'सब' dabake dekho, ho sakta hai sab 'पूरा' marked hon)";
+    else _emptyMsg = "कोई साइट नहीं";
+    listEl.innerHTML = '<div class="ds-empty">' + _emptyMsg + '</div>';
+  } else { listEl.innerHTML = html; }
 }
 function renderSiteCostSelect() {
   const sel = document.getElementById("scSite");
@@ -5819,7 +5828,7 @@ function makeReport() {
   const rateTxt = rateSet.length ? rateSet.map((r) => "\u20B9" + r).join(" / ") : "\u20B9" + l.wage;
   const totalEarn = earn + (c.bike || 0) + c.bal - c.rent - c.bijli - c.bijliCalc;
   const advList = entries.filter((e) => e.withdraw > 0);
-  const extraWh = Object.values(withdrawals).filter((w) => w.labourId === labId && w.date && w.date.startsWith(mon));
+  const extraWh = Object.values(withdrawals).filter((w) => w && w.labourId === labId && w.date && w.date.startsWith(mon));
   const totalAdv = advList.reduce((s, e) => s + parseFloat(e.withdraw || 0), 0) + extraWh.reduce((s, w) => s + parseFloat(w.amount || 0), 0);
   const advRows = [
     ...advList.map((e) => ({ date: e.date, amount: e.withdraw, siteName: sites[e.siteId] ? sites[e.siteId].house : "", note: "" })),
