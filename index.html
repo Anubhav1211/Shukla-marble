@@ -1465,7 +1465,7 @@ img, canvas, svg, video { max-width: 100%; }
           <span>💹</span><span>Profit Filter</span>
         </div>
       </div>
-      <input id="dsSearch" class="input" placeholder="🔍 साइट खोजो — House No / Client" oninput="renderAll()">
+      <input id="dsSearch" class="input" placeholder="🔍 साइट खोजो — House No / Client" oninput="smRenderSoon()">
       <div id="dsList"></div>
     </div>
 
@@ -1509,9 +1509,9 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 3: LABOURS -->
-  <div id="t-l" style="display: none;">
+  <div id="t-l" style="display: none;" class="sm-page-in">
     <!-- Kaarigar quick actions (one compact row) -->
-    <div class="card">
+    <div class="card sm-stagger" style="animation-delay: 0ms;">
       <div class="tg-row c3">
         <button type="button" class="tg-btn gold" data-box="addLabourBoxMain" onclick="toggleBoxX('addLabourBoxMain')">➕ नया कारीगर</button>
         <button type="button" class="tg-btn gold" data-box="rbListBox" onclick="toggleBoxX('rbListBox'); renderRentBijliLists();">🏠⚡ किराया / बिजली</button>
@@ -1567,7 +1567,7 @@ img, canvas, svg, video { max-width: 100%; }
       </div>
     </div>
 
-    <div class="card">
+    <div class="card sm-stagger" style="animation-delay: 30ms;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;"><h3 style="margin: 0; font-size: 15px;">👷 सभी कारीगर सूची</h3><button type="button" class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 7px 11px; font-weight: 800; flex-shrink: 0;" onclick="openAudit()">🔍 हिसाब जाँच</button></div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftKMonth(-1)">◀</button>
@@ -1575,7 +1575,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftKMonth(1)">▶</button>
       </div>
       <!-- karigar month wise buttons removed as per user request -->
-      <input id="labSearch" class="input" placeholder="🔍 नाम से खोजो..." oninput="renderAll()">
+      <input id="labSearch" class="input" placeholder="🔍 नाम से खोजो..." oninput="smRenderSoon()">
       <div id="labList"></div>
       <div id="archivedList" style="margin-top: 16px;"></div>
     </div>
@@ -1583,22 +1583,22 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 4: HAZRI / ATTENDANCE -->
-  <div id="t-e" style="display: none;">
-    <div class="card" id="hzTopCard">
+  <div id="t-e" style="display: none;" class="sm-page-in">
+    <div class="card sm-stagger" id="hzTopCard" style="animation-delay: 0ms;">
       <div id="hzDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनो (किसी भी दिन की हाज़री देखो / एडिट करो)</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px;">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(-1)">◀</button>
-        <input id="eDate" type="date" class="input" style="margin-bottom: 0; flex: 1;" onchange="renderAll()">
+        <input id="eDate" type="date" class="input" style="margin-bottom: 0; flex: 1;" onchange="smRenderSoon()">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(1)">▶</button>
         <button class="btn-sm" style="background: #DCFCE7; color: #166534; padding: 13px 14px;" onclick="setEDateToday()">आज</button>
       </div>
       </div>
       <div id="hzSingleBox" style="display: none; margin-top: 12px;">
-      <input id="eLabSearch" type="hidden" oninput="renderAll()">
+      <input id="eLabSearch" type="hidden" oninput="smRenderSoon()">
       <div id="editTag" style="background: #FEF3C7; color: #92400E; padding: 6px 12px; border-radius: 10px; font-size: 11.5px; display: none; font-weight: 700; margin-bottom: 10px; text-align: center;">✏️ हाज़री एडिट हो रही है (<span id="eDateTxt"></span>)</div>
       
-      <select id="eLabour" class="input" onchange="renderAll()"></select>
+      <select id="eLabour" class="input" onchange="smRenderSoon()"></select>
       <select id="eSite" class="input">
         <option value="">🏠 साइट (Optional)</option>
       </select>
@@ -1647,7 +1647,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- EXTRA PAYMENT (same labourer, same day, more than one payment) -->
-    <div class="card" id="whHolderCard" style="display: none;">
+    <div class="card sm-stagger" id="whHolderCard" style="display: none; animation-delay: 30ms;">
       <div id="whBox" style="display: none; margin-top: 12px;">
         <div style="font-size: 11px; color: #94A3B8; font-weight: 600; margin-bottom: 8px;">ऊपर जो निकासी वाला बॉक्स है वो हाज़िरी के साथ एक ही एंट्री है — यहाँ से उसी दिन, उसी कारीगर को दूसरी/तीसरी बार दिया गया पैसा अलग से जोड़ो</div>
         <select id="whLab" class="input"></select>
@@ -1671,7 +1671,7 @@ img, canvas, svg, video { max-width: 100%; }
 
     <div id="missingBox" style="margin-top: 12px;"></div>
 
-    <div class="card" id="hzListCard" style="display: none;">
+    <div class="card sm-stagger" id="hzListCard" style="display: none; animation-delay: 60ms;">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
         <span>📅 हाज़री - <span id="todayDateTxt"></span></span>
         <span id="todayCount" style="background: #EEF2FF; color: #4F46E5; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;"></span>
@@ -1685,7 +1685,7 @@ img, canvas, svg, video { max-width: 100%; }
       <div id="todayTable"></div>
     </div>
 
-    <div class="card" id="hzCalCard" style="display: none;">
+    <div class="card sm-stagger" id="hzCalCard" style="display: none; animation-delay: 90ms;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
         <h3 style="font-size: 14px; margin:0;">🗓️ कैलेंडर - <span id="selLabName2" style="color:#4F46E5;"></span></h3>
         <div style="display:flex;gap:5px;align-items:center;">
@@ -1702,8 +1702,8 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 5: HISAB & RATE CARD -->
-  <div id="t-r" style="display: none;">
-    <div class="card" id="hsTop" style="padding: 12px 14px;">
+  <div id="t-r" style="display: none;" class="sm-page-in">
+    <div class="card sm-stagger" id="hsTop" style="padding: 12px 14px; animation-delay: 0ms;">
       <div style="display: flex; gap: 6px; align-items: center;">
         <button type="button" class="hs-nav" onclick="shiftMonthInput('rMonth', -1)" aria-label="पिछला महीना">◀</button>
         <input id="rMonth" type="month" class="input" style="margin: 0; flex: 1; text-align: center; font-weight: 800;" onchange="syncMonthFrom('rMonth')">
@@ -1721,34 +1721,34 @@ img, canvas, svg, video { max-width: 100%; }
       <input id="rLabSearch" oninput="filterRLab()">
       <button type="button" onclick="makeReport()">रेट कार्ड</button>
     </div>
-    <div id="hsAll"></div>
-    <div class="card" id="hsOne" style="display: none;">
+    <div id="hsAll"><div class="hs-sums"><div class="hs-sum dena"><small>कुल देना</small><b data-sm-base="21" data-smk="₹0|176" style="white-space: nowrap; flex-shrink: 0; font-size: 21px;">₹0</b></div><div class="hs-sum lena"><small>कुल लेना</small><b data-sm-base="21" data-smk="₹0|176" style="white-space: nowrap; flex-shrink: 0; font-size: 21px;">₹0</b></div></div><div class="hs-list"><div class="hs-empty">कोई कारीगर नहीं</div></div><div style="margin: 12px 14px 0;"><button type="button" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;" onclick="hsShareAll()">📤 सबका हिसाब शेयर करो</button></div></div>
+    <div class="card sm-stagger" id="hsOne" style="display: none; animation-delay: 30ms;">
       <div class="hs-pop-actions"><button type="button" class="hs-cal-btn wide" onclick="openHsCal(document.getElementById('rLabour').value, hsMon(), true)">🗓️ कैलेंडर</button></div>
       <div id="reportBox"></div>
     </div>
   </div>
 
   <!-- TAB: BUSINESS EXPENSES (व्यापार खर्च) -->
-  <div id="t-x" style="display: none;">
-    <div class="card" style="padding: 12px 14px;">
+  <div id="t-x" style="display: none;" class="sm-page-in">
+    <div class="card sm-stagger" style="padding: 12px 14px; animation-delay: 0ms;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 800;">💸 व्यापारिक खर्च</h3>
       </div>
       <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">Har hisab ka alag Credit / Debit ledger — kholo, naam badlo ya naya jodo.</div>
-      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color:#16A34A;">+₹0</span> • <span style="color:#DC2626;">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:#166534;">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
+      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color: rgb(22, 163, 74); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="+₹0|175">+₹0</span> • <span style="color: rgb(220, 38, 38); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="-₹0|175">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight: 900; font-size: 17px; color: rgb(22, 101, 52); white-space: nowrap; flex-shrink: 0;" data-sm-base="17" data-smk="₹0|37">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
       <button type="button" class="btn" style="background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="faAddBook()">➕ नया हिसाब जोड़ें</button>
     </div>
   </div>
 
 
   <!-- TAB: MATERIAL (मटेरियल) -->
-  <div id="t-m" style="display: none;">
+  <div id="t-m" style="display: none;" class="sm-page-in">
     <!-- Section Toggle: dynamic (NOVA / ACC / user-added) -->
-    <div class="card" style="padding: 12px;">
+    <div class="card sm-stagger" style="padding: 12px; animation-delay: 0ms;">
       <div id="matNSTabs" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
     </div>
     <!-- Summary -->
-    <div class="card">
+    <div class="card sm-stagger" style="animation-delay: 30ms;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
         <h3 style="margin: 0; font-size: 16px; font-weight: 800;">🧱 मटेरियल हिसाब <span id="mNSLabel" style="font-size:11px;background:#4F46E5;color:white;padding:3px 9px;border-radius:20px;vertical-align:middle;">NOVA</span></h3>
         <span id="mPeriodTxt" style="background: #EEF2FF; color: #4F46E5; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;">दिसंबर 2026</span>
@@ -1756,21 +1756,21 @@ img, canvas, svg, video { max-width: 100%; }
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
         <div style="background: linear-gradient(145deg, #21242C, #15171C); color: white; padding: 12px 4px; border-radius: 16px; text-align: center;">
           <small style="color: #94A3B8; font-weight: 700; font-size: 10px;">आज का कुल</small><br>
-          <b id="mTodayAmt" style="font-size: 15px; color: #FBBF24;">₹0</b>
+          <b id="mTodayAmt" style="font-size: 15px; color: rgb(251, 191, 36); white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|104">₹0</b>
         </div>
         <div style="background: #FEF3C7; padding: 12px 4px; border-radius: 16px; text-align: center; border: 1.5px solid #FCD34D;">
           <small style="color: #92400E; font-weight: 700; font-size: 10px;">इस महीने</small><br>
-          <b id="mMonthAmt" style="color: #B45309; font-size: 15px;">₹0</b>
+          <b id="mMonthAmt" style="color: rgb(180, 83, 9); font-size: 15px; white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|101">₹0</b>
         </div>
         <div style="background: #DCFCE7; padding: 12px 4px; border-radius: 16px; text-align: center; border: 1.5px solid #BBF7D0;">
           <small style="color: #166534; font-weight: 700; font-size: 10px;">इस साल</small><br>
-          <b id="mYearAmt" style="color: #15803D; font-size: 15px;">₹0</b>
+          <b id="mYearAmt" style="color: rgb(21, 128, 61); font-size: 15px; white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|101">₹0</b>
         </div>
       </div>
     </div>
 
     <!-- Payment Received -->
-    <div class="card" id="matPayCard" style="border: 2px solid #E8D5A6; display: none;">
+    <div class="card sm-stagger" id="matPayCard" style="border: 2px solid rgb(232, 213, 166); display: none; animation-delay: 60ms;">
       <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 800;">💰 <span id="mpNSLabel">NOVA</span> से पेमेंट (पेमेंट प्राप्ति)</h3>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;">
         <div style="background: #EEF2FF; padding: 10px 4px; border-radius: 14px; text-align: center;">
@@ -1806,7 +1806,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Item Master -->
-    <div class="card tg-card">
+    <div class="card tg-card sm-stagger" style="animation-delay: 90ms;">
       <button class="btn" style="background: #0F172A; display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('mItemBox')">
         <span>📦 मटेरियल आइटम व रेट (एक बार सेव करें)</span><span id="mItemCount" style="background:#334155;padding:2px 10px;border-radius:20px;font-size:11px;">0 आइटम</span>
       </button>
@@ -1829,7 +1829,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Entry Form -->
-    <div class="card" id="meTopCard">
+    <div class="card sm-stagger" id="meTopCard" style="animation-delay: 120ms;">
       <div id="meDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनें</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
@@ -1865,7 +1865,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- BULK MATERIAL -->
-    <div class="card tg-card">
+    <div class="card tg-card sm-stagger" style="animation-delay: 150ms;">
       <button class="btn" style="background: linear-gradient(135deg, #21242C, #15171C); display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('bmBox'); renderBulkMat(true);">
         <span>📦 एक साथ कई मटेरियल</span><span>▼</span>
       </button>
@@ -1886,7 +1886,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Selected day entries -->
-    <div class="card">
+    <div class="card sm-stagger" style="animation-delay: 180ms;">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
         <span>🧾 मटेरियल - <span id="mDayTxt">02 दिस॰ 2026</span></span>
         <span id="mDayTotal" style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800;">0 एंट्री · ₹0</span>
@@ -1895,7 +1895,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Reports -->
-    <div class="card" id="matReportCard" style="display: none;">
+    <div class="card sm-stagger" id="matReportCard" style="display: none; animation-delay: 210ms;">
       <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 10px;">📊 मटेरियल रिपोर्ट</h3>
       <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
         <button class="ag-subtab m-mode" id="mMode-day" onclick="setMatMode('day')">दिन</button>
@@ -1921,8 +1921,8 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 6: AGREEMENTS -->
-  <div id="t-a" style="display: none;">
-    <div class="card">
+  <div id="t-a" style="display: none;" class="sm-page-in">
+    <div class="card sm-stagger" style="animation-delay: 0ms;">
       <h3 style="text-align: center; margin-top: 0; font-size: 16px; font-weight: 800;">AGREEMENT RATE CARDS</h3>
       <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
         <button class="ag-subtab active" id="ag-bt-i" onclick="showAg('i')">🇮🇹 Italian Marble</button>
@@ -2088,7 +2088,7 @@ img, canvas, svg, video { max-width: 100%; }
           <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemIt(5,'single',4)">X</button>
         </div><button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemIt(5,'single')">+ Line</button></div></div></div>
 
-        <div class="card" style="margin: 12px 0; width: 100%; padding: 8px;">
+        <div class="card sm-stagger" style="margin: 12px 0px; width: 100%; padding: 8px; animation-delay: 30ms;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <b>Rate Card Preview</b>
             <button type="button" class="btn-sm" id="agPrevBtnIt" style="background: #EEF2FF; color: #4338CA; padding: 6px 12px; font-weight: 800;" onclick="toggleAgPreview('It')">👁️ Preview ▸</button>
@@ -2216,7 +2216,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemTile(3,4)">X</button>
       </div><button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemTile(3)">+ Line</button></div></div></div>
 
-        <div class="card" style="margin: 12px 0; width: 100%; padding: 8px;">
+        <div class="card sm-stagger" style="margin: 12px 0px; width: 100%; padding: 8px; animation-delay: 60ms;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <b>Rate Card Preview</b>
             <button type="button" class="btn-sm" id="agPrevBtnTile" style="background: #EEF2FF; color: #4338CA; padding: 6px 12px; font-weight: 800;" onclick="toggleAgPreview('Tile')">👁️ Preview ▸</button>
@@ -2272,7 +2272,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Saved Agreements List -->
-    <div class="card">
+    <div class="card sm-stagger" style="animation-delay: 90ms;">
       <h3 style="text-align: center; margin-top: 0; font-size: 15px;">📁 Saved Agreements</h3>
       <input id="agSearch" class="input" placeholder="🔍 Search House No / Client" oninput="renderSavedList()">
       <div id="savedAgList">Loading...</div>
@@ -2581,79 +2581,8 @@ function showTab(id) {
   if (bnavMore) bnavMore.classList.toggle("bnav-more-active", ["s", "x", "m", "a"].includes(id));
 }
 /* Long-press + continuous slide: keep switching as the thumb crosses tab centers */
-(function initBottomNavSlide(){
-  const nav = document.querySelector('.bottom-nav');
-  if (!nav || nav.dataset.swipeReady === '1') return;
-  nav.dataset.swipeReady = '1';
-  return; /* swipe-scroll bar: hold+slide disabled */
-  const items = Array.from(nav.querySelectorAll('.bnav-item')).filter(b => b.id !== 'bnav-more');
-  const HOLD_MS = 80;
-  let timer = null, active = null, held = false, moved = false, pointerId = null;
 
-  function reset(){
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (active) active.classList.remove('bnav-holding');
-    active = null; held = false; moved = false; pointerId = null;
-  }
 
-  items.forEach(btn => {
-    btn.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      active = btn; pointerId = e.pointerId; held = false; moved = false;
-      const startBtn = btn;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (active === startBtn) {
-          held = true;
-          active.classList.add('bnav-holding');
-          if (navigator.vibrate) navigator.vibrate(8);
-        }
-      }, HOLD_MS);
-      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-  });
-
-  document.addEventListener('pointermove', e => {
-    if (!active || e.pointerId !== pointerId || !held) return;
-    const ci = items.indexOf(active);
-    if (ci < 0) return;
-
-    const rects = items.map(b => b.getBoundingClientRect());
-    let next = ci;
-    if (e.clientX > rects[ci].right && ci < items.length - 1) next = ci + 1;
-    else if (e.clientX < rects[ci].left && ci > 0) next = ci - 1;
-    else return;
-
-    e.preventDefault();
-    moved = true;
-    const target = items[next];
-    showTab(target.id.replace('bt-', ''));
-    if (navigator.vibrate) navigator.vibrate(7);
-    active.classList.remove('bnav-holding');
-    active = target;
-    active.classList.add('bnav-holding');
-  }, {passive:false});
-
-  document.addEventListener('pointerup', e => {
-    if (!active || e.pointerId !== pointerId) return;
-    if (held && moved) e.preventDefault();
-    reset();
-  }, {passive:false});
-
-  document.addEventListener('pointercancel', e => {
-    if (active && e.pointerId === pointerId) reset();
-  }, {passive:true});
-})();
-
-function toggleMoreMenu() {
-  const el = document.getElementById("moreMenuOverlay");
-  if (!el) return;
-  el.style.display = el.style.display === "none" || !el.style.display ? "flex" : "none";
-}
-function closeMoreMenu() {
-  const el = document.getElementById("moreMenuOverlay");
-  if (el) el.style.display = "none";
-}
 let _smRT = null;
 function smRenderSoon() {
   if (_smRT) return;
@@ -2897,7 +2826,8 @@ function bcAddEntry() {
   const share = n > 1 ? Math.round((bill / n) * 100) / 100 : bill;
   const namesList = ids.map((id) => labs[id]?.name || "?");
   const groupId = n > 1 ? bcNewId() : null;
-  (bcEditRemoveIds || []).forEach((rid) => db.ref("companies/" + company + "/bijliBills/" + rid).remove());
+  if ((bcEditRemoveIds || []).length && !confirm("Edit karne par " + bcEditRemoveIds.length + " purana bijli bill hat ke naya bill banega. Aage badhen?")) return;
+    (bcEditRemoveIds || []).forEach((rid) => db.ref("companies/" + company + "/bijliBills/" + rid).remove());
   ids.forEach((labId) => {
     const bid = bcNewId();
     const data = {
@@ -4168,28 +4098,6 @@ function getSiteMonthWiseDihadi(siteId){
   // sort by month desc
   return Object.values(map).sort((a,b)=> b.month.localeCompare(a.month));
 }
-function getSiteLabourMonthWise(siteId){
-  const map = {}; // labourId -> months
-  Object.values(ents||{}).forEach(e=>{
-    if(!e || e.siteId!==siteId) return;
-    const days = parseFloat(e.days||0);
-    if(days<=0) return;
-    const mon = (e.date||"").slice(0,7);
-    if(!mon) return;
-    const labId = e.labourId;
-    const lab = labs[labId];
-    const rate = entryRate ? entryRate(e, lab) : (lab? parseFloat(lab.wage||0):0);
-    const cost = days * rate + bikeAmt(e);
-    if(!map[labId]) map[labId] = {labId, name: lab? lab.name : "?", months:{}, totalDays:0, totalCost:0};
-    if(!map[labId].months[mon]) map[labId].months[mon] = {days:0,cost:0,count:0};
-    map[labId].months[mon].days += days;
-    map[labId].months[mon].cost += cost;
-    map[labId].months[mon].count += 1;
-    map[labId].totalDays += days;
-    map[labId].totalCost += cost;
-  });
-  return Object.values(map).sort((a,b)=> b.totalDays - a.totalDays);
-}
 function showSiteMonthDihadi(siteId){
   const s = sites[siteId];
   if(!s) return;
@@ -4438,7 +4346,7 @@ function renderDashSites() {
     const s = sites[id];
     if(!s) return;
     const house = (s.house||'').trim();
-    if(/^\d{12,13}$/.test(house) || /^\d{10,}$/.test(house)) return; // hide 13-digit fake sites
+    if (isFakeSiteEntry(s, id)) return; // hide fake sites
     const closed = isClosedSite(s);
     if (dsFilter === "ongoing" && closed) return;
     if (dsFilter === "closed" && !closed) return;
@@ -4696,7 +4604,6 @@ function unlockProfit(view) {
   if (view === "total") showBreakdownProfit();
   return true;
 }
-function openProfitPassword(view) { return unlockProfit(view); }
 window.toggleProfitEye = toggleProfitEye;
 window.setProfitVisible = setProfitVisible;
 window.syncProfitEye = syncProfitEye;
@@ -4828,7 +4735,7 @@ function saveEditField() {
     const mon = document.getElementById("rbMonth")?.value || fmtLocalDate(new Date()).slice(0, 7);
     const raw = (inputEl?.value || "").trim();
     const ref = db.ref(base + "labourMonthly/" + efLabourId + "/" + mon + "/openBal");
-    if (raw === "") { ref.remove(); closeEditFieldModal(); return; }
+    if (raw === "") { if (!confirm("Opening balance hatana hai?")) return; ref.remove(); closeEditFieldModal(); return; }
     const cur = calcLabour(efLabourId, mon).bal;
     if (Math.abs(val - cur) < 0.5) { closeEditFieldModal(); return; }
     ref.set(val).then(() => { closeEditFieldModal(); });
@@ -5440,13 +5347,13 @@ function shiftEDate(n) {
   const base = eDate.value ? new Date(eDate.value + "T00:00:00") : new Date();
   base.setDate(base.getDate() + n);
   eDate.value = fmtLocalDate(base);
-  renderAll();
+  smRenderSoon();
 }
 function setEDateToday() {
   const eDate = document.getElementById("eDate");
   if (!eDate) return;
   eDate.value = fmtLocalDate(new Date());
-  renderAll();
+  smRenderSoon();
 }
 function updateDupInfo() {
   const dupMsg = document.getElementById("dupMsg");
@@ -7234,7 +7141,7 @@ window.printPdfReport = printPdfReport;
 window.downloadExcelBackup = downloadExcelBackup;
 window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
-const BK_KEEP_AUTO = 15, BK_KEEP_OTHER = 15, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
+const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
 const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "materialSections", "settings", "finalAmount"];
 const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट" };
@@ -7323,7 +7230,7 @@ async function bkDelete(id) {
 }
 async function bkPrune() {
   const list = await bkList();
-  const del = [...list.filter((b) => b.type === "auto").slice(BK_KEEP_AUTO), ...list.filter((b) => b.type !== "auto").slice(BK_KEEP_OTHER)];
+  const del = [...list.filter((b) => b.type === "auto").slice(BK_KEEP_AUTO), ...list.filter((b) => b.type === "monthly").slice(BK_KEEP_MONTHLY), ...list.filter((b) => b.type !== "auto" && b.type !== "monthly").slice(BK_KEEP_OTHER)];
   for (const b of del) { try { await bkDelete(b.id); } catch (e) {} }
 }
 async function bkCreate(type, note) {
@@ -7402,18 +7309,17 @@ async function bkRestore(data) {
   const root = bkRoot();
   if (!root) throw new Error("Database उपलब्ध नहीं है");
   await bkCreate("safety", "Restore से पहले का data (अपने आप बना — undo के लिए)");
-  const keys = await bkTopKeys();
-  const all = new Set([...keys, ...Object.keys(data)]);
+  // MERGE restore: sirf backup me maujood keys wapas aati hain. Backup me NAHI maujood live keys kabhi delete nahi hoti.
   const jobs = [];
-  all.forEach((k) => {
+  Object.keys(data).forEach((k) => {
     if (!k || k[0] === "_" || k === "settings") return;
     if (data[k] !== undefined && data[k] !== null) jobs.push(root.child(k).set(data[k]));
-    else jobs.push(root.child(k).remove());
   });
   await Promise.all(jobs);
   try {
+    // Sirf cache saaf karo — outbox (pending sync) mat chhedo, wo naye changes hain, restore ke baad bhi sync hone chahiye
     const rm = [];
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.indexOf(SM_CACHE_PREFIX) === 0 || k === SM_OUTBOX_KEY)) rm.push(k); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(SM_CACHE_PREFIX) === 0) rm.push(k); }
     rm.forEach((k) => localStorage.removeItem(k));
   } catch (e) {}
 }
@@ -7422,8 +7328,13 @@ async function bkMaybeAuto() {
   bkBusy = true;
   try {
     try { localStorage.setItem(BK_KEY_CHECK, String(Date.now())); } catch (e) {}
-    const last = (await bkList()).find((b) => b.type === "auto");
+    const list = await bkList();
+    const last = list.find((b) => b.type === "auto");
     if (!last || Date.now() - last.ts >= BK_INTERVAL) await bkCreate("auto");
+    // Monthly snapshot: is mahine ka monthly backup nahi hai to banao (1 saal tak rehta hai)
+    const mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
+    const hasMonthly = list.some((b) => { if (b.type !== "monthly") return false; const d = new Date(b.ts); return d.getFullYear() + "-" + (d.getMonth() + 1) === mk; });
+    if (!hasMonthly) await bkCreate("monthly");
   } catch (e) { console.warn("auto backup", e); }
   finally { bkBusy = false; }
 }
@@ -7498,7 +7409,7 @@ function attachMatSectionListeners(id) {
   db.ref(matEntriesPath(id)).on("value", (s) => {
     matEntriesBySection[id] = s.val() || {};
     if (matNS === id) matEntries = matEntriesBySection[id];
-    renderAll();
+    smRenderSoon();
     renderMaterial();
     const ov3 = document.getElementById("siteDetailOverlay");
     if (_currentSiteId && ov3 && ov3.style.display === "flex") showSiteDetail(_currentSiteId);
@@ -8494,16 +8405,39 @@ function smEmit(root) {
   });
 }
 function smSend(rawDb, o) {
+  if (o._sending) return; // pehle se bhej raha hai — double send nahi
+  o._sending = true;
   const r = rawDb.ref(o.path);
   const p = o.op === "set" ? r.set(o.val) : o.op === "update" ? r.update(o.val) : r.remove();
   p.then(() => {
     smOutbox = smOutbox.filter((x) => x.id !== o.id);
     smSaveOutbox();
+    updateSyncBadge();
   }).catch((err) => {
     console.error("Sync error", err);
-    smOutbox = smOutbox.filter((x) => x.id !== o.id);
+    // FAIL hui entry ko outbox se KABHI mat hatao — wo data hai, dobara try hoga
+    o._sending = false;
+    o._tries = (o._tries || 0) + 1;
+    o._failedAt = Date.now();
     smSaveOutbox();
-    alert("⚠️ डेटा सेव नहीं हो पाया: " + (err && err.message ? err.message : err));
+    updateSyncBadge();
+    try { if (typeof window.smToast === "function") window.smToast("⚠️ डेटा सेव नहीं हो पाया — sync pending hai, dobara try ho raha hai"); } catch (e) {}
+    smScheduleRetry();
+  });
+}
+// Fail hui entries ka auto-retry (15 sec baad, aur online aane par)
+let _smRetryTimer = null;
+function smScheduleRetry() {
+  if (_smRetryTimer) return;
+  _smRetryTimer = setTimeout(() => { _smRetryTimer = null; smRetryFailed(); }, 15000);
+}
+function smRetryFailed() {
+  if (typeof db === "undefined" || !db || !db.raw) return;
+  const now = Date.now();
+  smOutbox.slice().forEach((o) => {
+    if (o._sending) return;
+    if (o._failedAt && now - o._failedAt < 10000) return; // abhi-abhi fail hui, thoda ruko
+    smSend(db.raw, o);
   });
 }
 function makeOfflineDb(rawDb) {
@@ -8516,6 +8450,8 @@ function makeOfflineDb(rawDb) {
     if (localStorage.getItem("sm_outbox_v1")) localStorage.removeItem("sm_outbox_v1");
   } catch(e){}
   // replay anything left from last session (idempotent operations)
+  // pichhle session me aadha bheja hua op stuck na rahe — _sending reset karo
+  smOutbox.forEach((o) => { o._sending = false; });
   smOutbox.slice().forEach((o) => smSend(rawDb, o));
   rawDb.ref(".info/connected").on("value", (s) => { smOnline = !!s.val(); updateSyncBadge(); });
   function write(path, op, val) {
@@ -8589,6 +8525,15 @@ function updateSyncBadge() {
   const b = document.getElementById("syncBadge");
   if (!b) return;
   const n = smOutbox.length;
+  const failed = smOutbox.some((o) => o && o._failedAt);
+  b.style.cursor = (failed || n) ? "pointer" : "";
+  b.onclick = (failed || n) ? function () { try { smRetryFailed(); } catch (e) {} } : null;
+  if (failed) {
+    b.style.background = "#FEE2E2";
+    b.style.color = "#991B1B";
+    b.innerHTML = `<span style="font-size:8px;">●</span> SYNC FAIL — dabao retry ke liye`;
+    return;
+  }
   if (smOnline && navigator.onLine) {
     b.style.background = n ? "#FEF3C7" : "#DCFCE7";
     b.style.color = n ? "#92400E" : "#166534";
@@ -8600,6 +8545,7 @@ function updateSyncBadge() {
   }
 }
 window.addEventListener("online", updateSyncBadge);
+window.addEventListener("online", function () { try { smRetryFailed(); } catch (e) {} });
 window.addEventListener("offline", updateSyncBadge);
 // ---- PWA install
 let smInstallEvt = null;
@@ -8622,8 +8568,12 @@ function installApp() {
   smInstallEvt.userChoice.finally(() => { smInstallEvt = null; const btn = document.getElementById("installBtn"); if (btn) btn.style.display = "none"; });
 }
 window.installApp = installApp;
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("SW", e)); });
+// SW: is file ke saath sw.js nahi milta — purana service worker stale (purana) app dikha sakta hai, isliye unregister + uska cache saaf karo
+if ("serviceWorker" in navigator) {
+  try {
+    navigator.serviceWorker.getRegistrations().then((regs) => { regs.forEach((r) => { try { r.unregister(); } catch (e) {} }); });
+    if (window.caches) caches.keys().then((ks) => { ks.forEach((k) => { try { caches.delete(k); } catch (e) {} }); });
+  } catch (e) {}
 }
 // ================= END OFFLINE =================
 // ================= BULK ENTRY =================
@@ -9803,7 +9753,6 @@ if (document.readyState === "loading") {
     else { openPanel('💰 ' + faActive().name + ' - Credit/Debit Ledger', faHtml()); cur.cfg.kind = 'finalamt'; }
     const i = $('faInput'); if (i) setTimeout(() => { if (cur && cur.cfg && cur.cfg.kind === 'finalamt') { i.focus(); i.select(); } }, 120);
   }
-  window.openFinalAmount = function () { faEdit = false; faDraw(); };
   window.redrawFinalAmount = function () { if (cur && cur.cfg && cur.cfg.kind === 'finalamt' && !faEdit) bodyEl.innerHTML = faHtml(); if (typeof window.faRenderBooks === 'function') window.faRenderBooks(); };
   window.faStartEdit = function () { faEdit = true; faDraw(); };
   window.faCancel = function () { faEdit = false; faDraw(); };
@@ -10009,52 +9958,6 @@ if (document.readyState === "loading") {
     } catch(e) { alert("Error: "+e.message); }
   };
 
-  window.bindFixButtons = function() {
-    setTimeout(() => {
-      const b1 = document.getElementById('btnClearCacheFix');
-      const b2 = document.getElementById('btnForceRecalc');
-      if (b1) {
-        b1.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.clearOfflineCacheAndFix(); };
-
-  document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      const d1 = document.getElementById('dashClearCache');
-      const d2 = document.getElementById('dashRecalc');
-      if (d1) { d1.onclick = window.clearOfflineCacheAndFix; console.log('Dash clear bound'); }
-      if (d2) { d2.onclick = window.forceRecalculate; console.log('Dash recalc bound'); }
-    }, 800);
-  });
-  // Also bind after every renderAll
-  const _origRenderAll = window.renderAll || renderAll;
-  // Wrap renderAll to rebind
-  if (typeof renderAll === 'function') {
-    const __origRenderAllForFix = renderAll;
-    window.renderAll = function() {
-      __origRenderAllForFix.apply(this, arguments);
-      setTimeout(() => {
-        const d1 = document.getElementById('dashClearCache');
-        const d2 = document.getElementById('dashRecalc');
-        if (d1 && !d1._bound) { d1.onclick = window.clearOfflineCacheAndFix; d1._bound = true; }
-        if (d2 && !d2._bound) { d2.onclick = window.forceRecalculate; d2._bound = true; }
-      }, 100);
-    };
-  }
-
-        b1.addEventListener('touchend', function(e) { e.preventDefault(); window.clearOfflineCacheAndFix(); }, {passive:false});
-        console.log('Clear button bound');
-      }
-      if (b2) {
-        b2.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.forceRecalculate(); };
-        b2.addEventListener('touchend', function(e) { e.preventDefault(); window.forceRecalculate(); }, {passive:false});
-        console.log('Recalc button bound');
-      }
-      // Also bind dashboard fix buttons if present
-      const db1 = document.getElementById('dashClearCache');
-      const db2 = document.getElementById('dashRecalc');
-      if (db1) db1.onclick = window.clearOfflineCacheAndFix;
-      if (db2) db2.onclick = window.forceRecalculate;
-    }, 200);
-  };
 
   window.openBackupCenter = async function () {
     openPanel('💾 Backup Center', '<div style="text-align:center;padding:30px 0;color:#64748B;font-weight:700">⏳ लोड हो रहा है…</div>');
@@ -10172,7 +10075,7 @@ if (document.readyState === "loading") {
   }
   window.bkConfirmRestore = async function (el) {
     if (!bkPending) return;
-    if (!confirm('⚠️ अभी का data backup के data से बदल जाएगा. पक्का आगे बढ़ें?')) return;
+    if (!confirm('⚠️ Backup me maujood data abhi ke data se badal jayega. Jo data backup me NAHI hai, wo bana rahega. Pukka aage badhen?')) return;
     bkBusyBtn(el, '⏳ Safety backup + restore हो रहा है… (app बंद मत करो)');
     try { await bkRestore(bkPending.data); alert('✅ Restore पूरा हुआ. App दोबारा खुलेगा.'); location.reload(); }
     catch (e) { bkFree(el); alert('❌ Restore नहीं हो पाया: ' + ((e && e.message) || e) + '\nआपका पुराना data सुरक्षित है.'); }
@@ -10556,7 +10459,7 @@ function populatePayFilters(){
       Object.keys(sites||{}).forEach(function(id){
         var house=(sites[id].house||'').trim();
         // Skip 13-digit fake houses in dropdown
-        if(/^\d{12,13}$/.test(house) || /^\d{10,}$/.test(house)) return;
+        if (isFakeSiteEntry(sites[id], id)) return;
         opts+='<option value="'+id+'">'+(sites[id].house||id)+'</option>';
       });
     }catch(e){}
@@ -10590,19 +10493,19 @@ function renderAllSitesPayList(){
     pays=Object.entries(sitePays||{}).map(function(entry){ return {id:entry[0], siteId:entry[1].siteId, date:entry[1].date, amount:entry[1].amount, note:entry[1].note}; });
   }catch(e){}
   // FILTER OUT 13-digit fake entries - ye sites mai nahi hai
+  // Fake site ki pehchan: siteId AUR house DONO 12-13 digit ke number hon (timestamp-jaisi auto-generated entry).
+  // Sirf house number hone se site fake nahi hoti — asli plot number bhi 10+ digit ka ho sakta hai.
+  function isFakeSiteEntry(s, sid){
+    if(!s) return false;
+    var house = (s.house||'').trim();
+    return /^\d{12,13}$/.test(house) && /^\d{12,13}$/.test(String(sid||''));
+  }
   function isFakeEntry(p){
     var sid = p.siteId||'';
     var s = sites[sid];
-    // If site doesn't exist, it's orphaned fake entry
+    // Site hi nahi hai to payment list me chhupao, lekin DELETE kabhi mat karo (site galti se delete hui ho sakti hai)
     if(!s) return true;
-    var house = (s.house||'').trim();
-    // If house is 13 digit number (like 1793026339677), hide it
-    if(/^\d{12,13}$/.test(house)) return true;
-    // If house is pure number with 10+ digits, hide
-    if(/^\d{10,}$/.test(house) && house.length>=10) return true;
-    // If siteId itself is 13 digit but house also 13 digit, hide
-    if(/^\d{12,13}$/.test(sid) && /^\d{12,13}$/.test(house)) return true;
-    return false;
+    return isFakeSiteEntry(s, sid);
   }
   pays = pays.filter(function(p){ return !isFakeEntry(p); });
   
@@ -10646,53 +10549,43 @@ function renderAllSitesPayList(){
 }
 
 // Cleanup function to delete 13-digit fake sites and payments from Firebase
-function cleanupFakeEntries(){
-  if(!confirm('Kya aap 13-digit wali fake entries ko Firebase se delete karna chahte ho?\n\nYe sites mai nahi hai, sirf payment list mai dikh rahi hai.\n\nDelete kar du?')) return;
-  var fakeSiteIds=[];
-  var fakePayIds=[];
-  try{
-    Object.keys(sites||{}).forEach(function(id){
-      var house=(sites[id].house||'').trim();
-      if(/^\d{12,13}$/.test(house) || /^\d{10,}$/.test(house)){
-        fakeSiteIds.push(id);
-      }
-    });
-    Object.entries(sitePays||{}).forEach(function(entry){
-      var pid=entry[0];
-      var p=entry[1];
-      var s=sites[p.siteId];
-      if(!s){
-        fakePayIds.push(pid);
-      } else {
-        var house=(s.house||'').trim();
-        if(/^\d{12,13}$/.test(house) || /^\d{10,}$/.test(house)){
-          fakePayIds.push(pid);
-        }
-      }
-    });
-  }catch(e){}
-  if(fakeSiteIds.length===0 && fakePayIds.length===0){
-    alert('Koi fake 13-digit entry nahi mili, sab clean hai!');
-    return;
+// Cleanup: sirf PAKKA fake entries delete hoti hain (siteId + house dono 12-13 digit).
+  // Pehle safety backup banta hai. Orphaned payments (site gayab) kabhi delete nahi hote — sirf list se chhupte hain.
+  async function cleanupFakeEntries(){
+    try { await bkCreate("safety", "Fake entries cleanup se pehle (auto safety)"); } catch (e) {}
+    var fakeSiteIds = [];
+    var fakePayIds = [];
+    try{
+      Object.keys(sites||{}).forEach(function(id){
+        if (isFakeSiteEntry(sites[id], id)) fakeSiteIds.push(id);
+      });
+      Object.entries(sitePays||{}).forEach(function(entry){
+        var pid = entry[0];
+        var p = entry[1];
+        var s = sites[p.siteId];
+        // Sirf tab delete karo jab site maujood hai AUR fake hai — orphaned payments ko chhedo mat
+        if (s && isFakeSiteEntry(s, p.siteId)) fakePayIds.push(pid);
+      });
+    }catch(e){}
+    if (fakeSiteIds.length === 0 && fakePayIds.length === 0){
+      try { if (typeof window.smToast === "function") window.smToast("Koi fake 13-digit entry nahi mili, sab clean hai!"); else alert("Koi fake 13-digit entry nahi mili, sab clean hai!"); } catch (e) { alert("Koi fake 13-digit entry nahi mili, sab clean hai!"); }
+      return;
+    }
+    if (!confirm("Mil gayi:\n• Fake Sites: " + fakeSiteIds.length + "\n• Fake Payments: " + fakePayIds.length + "\n\nSafety backup ban gaya hai. Inhe delete kar du?")) return;
+    try{
+      fakeSiteIds.forEach(function(id){
+        db.ref("companies/"+company+"/sites/"+id).remove();
+      });
+      fakePayIds.forEach(function(pid){
+        db.ref("companies/"+company+"/sitePayments/"+pid).remove();
+      });
+      try { if (typeof window.smToast === "function") window.smToast("✅ Clean ho gaya! " + (fakeSiteIds.length + fakePayIds.length) + " fake entries delete ho gayi."); } catch (e) {}
+      setTimeout(function(){ location.reload(); }, 1200);
+    }catch(e){
+      alert("Error: " + e.message);
+    }
   }
-  var msg='Mil gayi:\n• Fake Sites: '+fakeSiteIds.length+'\n• Fake Payments: '+fakePayIds.length+'\n\nDelete kar raha hu...';
-  alert(msg);
-  try{
-    fakeSiteIds.forEach(function(id){
-      db.ref('companies/'+company+'/sites/'+id).remove();
-    });
-    fakePayIds.forEach(function(pid){
-      db.ref('companies/'+company+'/sitePayments/'+pid).remove();
-    });
-    setTimeout(function(){
-      alert('✅ Clean ho gaya! '+ (fakeSiteIds.length+fakePayIds.length) +' fake entries delete ho gayi. Page reload kar raha hu.');
-      location.reload();
-    }, 1000);
-  }catch(e){
-    alert('Error: '+e.message);
-  }
-}
-window.cleanupFakeEntries = cleanupFakeEntries;
+  window.cleanupFakeEntries = cleanupFakeEntries;
 
 function exportAllSitesPayList(){
   var siteFilter=document.getElementById('payFilterSite')?.value||'all';
@@ -10729,4 +10622,21 @@ function exportAllSitesPayList(){
 
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+<script>
+// ALERT → TOAST: mamuli alert (validation / success) ab screen rok ke nahi aayenge — neeche toast dikhega.
+// Critical alert (error / delete / reload wale) pehle jaise hi native alert rahenge taaki miss na hon.
+(function () {
+  var nativeAlert = window.alert.bind(window);
+  var CRITICAL = /❌|⚠️|⛔|error|fail|नहीं हो पाया|नहीं हो पायी|दिक्कत|reload|khulega|dobara|delete|हटाना|खतरा/i;
+  window.alert = function (msg) {
+    var s = String(msg == null ? "" : msg);
+    if (CRITICAL.test(s)) { nativeAlert(s); return; }
+    try {
+      if (typeof window.smToast === "function") { window.smToast(s); return; }
+    } catch (e) {}
+    nativeAlert(s);
+  };
+})();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
