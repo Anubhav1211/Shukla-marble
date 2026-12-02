@@ -6540,32 +6540,29 @@ function addExpenseCategory() {
   });
 }
 window.addExpenseCategory = addExpenseCategory;
-// Nikashi → Kharch auto-entry: attendance / extra payment ki nikashi apne aap kharch tab me aati hai.
-// Expense id deterministic hai (nikashi_<kind>_<sourceId>) — dobara save karne pe nayi entry nahi banegi, wahi update hogi.
+// Nikashi → Kharch LEDGER (Total Business Amount) me auto Debit entry: Hazri / extra payment ki nikashi apne aap ledger me aati hai.
+// Ledger id deterministic hai (nikashi_<kind>_<sourceId>) — dobara save karne pe nayi entry nahi banegi, wahi update hogi.
 function syncNikashiExpense(kind, srcId, d) {
   if (!db || !company) return;
   const expId = "nikashi_" + kind + "_" + srcId;
-  const ref = db.ref("companies/" + company + "/expenses/" + expId);
+  const ref = db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + expId);
   const amt = parseFloat(d.amount || 0) || 0;
   if (amt <= 0) { ref.remove(); return; } // nikashi 0 hui to purani auto-entry bhi hat jayegi
   const name = (typeof labs !== "undefined" && labs[d.labourId] && labs[d.labourId].name) || "कारीगर";
   const note = "👷 निकासी — " + name + (d.note ? " (" + d.note + ")" : "");
-  const old = (typeof expenses !== "undefined" && expenses[expId]) || {};
+  const old = (typeof finalAmountData !== "undefined" && finalAmountData.ledgers && finalAmountData.ledgers.total && finalAmountData.ledgers.total.ledger && finalAmountData.ledgers.total.ledger[expId]) || {};
   ref.set({
-    id: expId,
     date: d.date || fmtLocalDate(new Date()),
-    cat: "nikashi",
-    amt: amt,
-    payMode: "cash",
+    type: "debit",
+    amount: amt,
     note: note,
     autoNikashi: kind + ":" + srcId,
-    created: old.created || Date.now(),
-    updated: Date.now()
+    ts: old.ts || Date.now()
   });
 }
 function deleteNikashiExpense(kind, srcId) {
   if (!db || !company) return;
-  db.ref("companies/" + company + "/expenses/" + "nikashi_" + kind + "_" + srcId).remove();
+  db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + "nikashi_" + kind + "_" + srcId).remove();
 }
 function addExpense() {
   const date = document.getElementById("xDate")?.value || fmtLocalDate(new Date());
@@ -10205,7 +10202,7 @@ if (document.readyState === "loading") {
     show();
   };
 })();
-</script><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕<i class="sm-ripple" style="height: 0px; width: 0px; left: 339px; top: 154px;"></i></button></div><div class="sm-edit-body" id="smEditBody"></div></div></div>
+</script><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕<i class="sm-ripple" style="height: 0px; width: 0px; left: 339px; top: 154px;"></i></button></div><div class="sm-edit-body" id="smEditBody"></div></div></div>
 
 <script>
 /* ===== AUTO-FIT PACK: har phone ki screen ke hisab se numbers apne aap fit ho jayein ===== */
