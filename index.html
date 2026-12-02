@@ -1509,9 +1509,9 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 3: LABOURS -->
-  <div id="t-l" style="display: none;" class="sm-page-in">
+  <div id="t-l" style="display: none;">
     <!-- Kaarigar quick actions (one compact row) -->
-    <div class="card sm-stagger" style="animation-delay: 0ms;">
+    <div class="card">
       <div class="tg-row c3">
         <button type="button" class="tg-btn gold" data-box="addLabourBoxMain" onclick="toggleBoxX('addLabourBoxMain')">➕ नया कारीगर</button>
         <button type="button" class="tg-btn gold" data-box="rbListBox" onclick="toggleBoxX('rbListBox'); renderRentBijliLists();">🏠⚡ किराया / बिजली</button>
@@ -1567,7 +1567,7 @@ img, canvas, svg, video { max-width: 100%; }
       </div>
     </div>
 
-    <div class="card sm-stagger" style="animation-delay: 30ms;">
+    <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;"><h3 style="margin: 0; font-size: 15px;">👷 सभी कारीगर सूची</h3><button type="button" class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 7px 11px; font-weight: 800; flex-shrink: 0;" onclick="openAudit()">🔍 हिसाब जाँच</button></div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftKMonth(-1)">◀</button>
@@ -1583,8 +1583,8 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 4: HAZRI / ATTENDANCE -->
-  <div id="t-e" style="display: none;" class="sm-page-in">
-    <div class="card sm-stagger" id="hzTopCard" style="animation-delay: 0ms;">
+  <div id="t-e" style="display: none;">
+    <div class="card" id="hzTopCard">
       <div id="hzDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनो (किसी भी दिन की हाज़री देखो / एडिट करो)</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px;">
@@ -1647,7 +1647,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- EXTRA PAYMENT (same labourer, same day, more than one payment) -->
-    <div class="card sm-stagger" id="whHolderCard" style="display: none; animation-delay: 30ms;">
+    <div class="card" id="whHolderCard" style="display: none;">
       <div id="whBox" style="display: none; margin-top: 12px;">
         <div style="font-size: 11px; color: #94A3B8; font-weight: 600; margin-bottom: 8px;">ऊपर जो निकासी वाला बॉक्स है वो हाज़िरी के साथ एक ही एंट्री है — यहाँ से उसी दिन, उसी कारीगर को दूसरी/तीसरी बार दिया गया पैसा अलग से जोड़ो</div>
         <select id="whLab" class="input"></select>
@@ -1671,7 +1671,7 @@ img, canvas, svg, video { max-width: 100%; }
 
     <div id="missingBox" style="margin-top: 12px;"></div>
 
-    <div class="card sm-stagger" id="hzListCard" style="display: none; animation-delay: 60ms;">
+    <div class="card" id="hzListCard" style="display: none;">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
         <span>📅 हाज़री - <span id="todayDateTxt"></span></span>
         <span id="todayCount" style="background: #EEF2FF; color: #4F46E5; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;"></span>
@@ -1685,7 +1685,7 @@ img, canvas, svg, video { max-width: 100%; }
       <div id="todayTable"></div>
     </div>
 
-    <div class="card sm-stagger" id="hzCalCard" style="display: none; animation-delay: 90ms;">
+    <div class="card" id="hzCalCard" style="display: none;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
         <h3 style="font-size: 14px; margin:0;">🗓️ कैलेंडर - <span id="selLabName2" style="color:#4F46E5;"></span></h3>
         <div style="display:flex;gap:5px;align-items:center;">
@@ -1702,8 +1702,8 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 5: HISAB & RATE CARD -->
-  <div id="t-r" style="display: none;" class="sm-page-in">
-    <div class="card sm-stagger" id="hsTop" style="padding: 12px 14px; animation-delay: 0ms;">
+  <div id="t-r" style="display: none;">
+    <div class="card" id="hsTop" style="padding: 12px 14px;">
       <div style="display: flex; gap: 6px; align-items: center;">
         <button type="button" class="hs-nav" onclick="shiftMonthInput('rMonth', -1)" aria-label="पिछला महीना">◀</button>
         <input id="rMonth" type="month" class="input" style="margin: 0; flex: 1; text-align: center; font-weight: 800;" onchange="syncMonthFrom('rMonth')">
@@ -1721,34 +1721,34 @@ img, canvas, svg, video { max-width: 100%; }
       <input id="rLabSearch" oninput="filterRLab()">
       <button type="button" onclick="makeReport()">रेट कार्ड</button>
     </div>
-    <div id="hsAll"><div class="hs-sums"><div class="hs-sum dena"><small>कुल देना</small><b data-sm-base="21" data-smk="₹0|176" style="white-space: nowrap; flex-shrink: 0; font-size: 21px;">₹0</b></div><div class="hs-sum lena"><small>कुल लेना</small><b data-sm-base="21" data-smk="₹0|176" style="white-space: nowrap; flex-shrink: 0; font-size: 21px;">₹0</b></div></div><div class="hs-list"><div class="hs-empty">कोई कारीगर नहीं</div></div><div style="margin: 12px 14px 0;"><button type="button" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;" onclick="hsShareAll()">📤 सबका हिसाब शेयर करो</button></div></div>
-    <div class="card sm-stagger" id="hsOne" style="display: none; animation-delay: 30ms;">
+    <div id="hsAll"></div>
+    <div class="card" id="hsOne" style="display: none;">
       <div class="hs-pop-actions"><button type="button" class="hs-cal-btn wide" onclick="openHsCal(document.getElementById('rLabour').value, hsMon(), true)">🗓️ कैलेंडर</button></div>
       <div id="reportBox"></div>
     </div>
   </div>
 
   <!-- TAB: BUSINESS EXPENSES (व्यापार खर्च) -->
-  <div id="t-x" style="display: none;" class="sm-page-in">
-    <div class="card sm-stagger" style="padding: 12px 14px; animation-delay: 0ms;">
+  <div id="t-x" style="display: none;">
+    <div class="card" style="padding: 12px 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 800;">💸 व्यापारिक खर्च</h3>
       </div>
       <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">Har hisab ka alag Credit / Debit ledger — kholo, naam badlo ya naya jodo.</div>
-      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color: rgb(22, 163, 74); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="+₹0|175">+₹0</span> • <span style="color: rgb(220, 38, 38); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="-₹0|175">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight: 900; font-size: 17px; color: rgb(22, 101, 52); white-space: nowrap; flex-shrink: 0;" data-sm-base="17" data-smk="₹0|37">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
+      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color:#16A34A;">+₹0</span> • <span style="color:#DC2626;">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:#166534;">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
       <button type="button" class="btn" style="background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="faAddBook()">➕ नया हिसाब जोड़ें</button>
     </div>
   </div>
 
 
   <!-- TAB: MATERIAL (मटेरियल) -->
-  <div id="t-m" style="display: none;" class="sm-page-in">
+  <div id="t-m" style="display: none;">
     <!-- Section Toggle: dynamic (NOVA / ACC / user-added) -->
-    <div class="card sm-stagger" style="padding: 12px; animation-delay: 0ms;">
+    <div class="card" style="padding: 12px;">
       <div id="matNSTabs" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
     </div>
     <!-- Summary -->
-    <div class="card sm-stagger" style="animation-delay: 30ms;">
+    <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
         <h3 style="margin: 0; font-size: 16px; font-weight: 800;">🧱 मटेरियल हिसाब <span id="mNSLabel" style="font-size:11px;background:#4F46E5;color:white;padding:3px 9px;border-radius:20px;vertical-align:middle;">NOVA</span></h3>
         <span id="mPeriodTxt" style="background: #EEF2FF; color: #4F46E5; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;">दिसंबर 2026</span>
@@ -1756,21 +1756,21 @@ img, canvas, svg, video { max-width: 100%; }
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;">
         <div style="background: linear-gradient(145deg, #21242C, #15171C); color: white; padding: 12px 4px; border-radius: 16px; text-align: center;">
           <small style="color: #94A3B8; font-weight: 700; font-size: 10px;">आज का कुल</small><br>
-          <b id="mTodayAmt" style="font-size: 15px; color: rgb(251, 191, 36); white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|104">₹0</b>
+          <b id="mTodayAmt" style="font-size: 15px; color: #FBBF24;">₹0</b>
         </div>
         <div style="background: #FEF3C7; padding: 12px 4px; border-radius: 16px; text-align: center; border: 1.5px solid #FCD34D;">
           <small style="color: #92400E; font-weight: 700; font-size: 10px;">इस महीने</small><br>
-          <b id="mMonthAmt" style="color: rgb(180, 83, 9); font-size: 15px; white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|101">₹0</b>
+          <b id="mMonthAmt" style="color: #B45309; font-size: 15px;">₹0</b>
         </div>
         <div style="background: #DCFCE7; padding: 12px 4px; border-radius: 16px; text-align: center; border: 1.5px solid #BBF7D0;">
           <small style="color: #166534; font-weight: 700; font-size: 10px;">इस साल</small><br>
-          <b id="mYearAmt" style="color: rgb(21, 128, 61); font-size: 15px; white-space: nowrap; flex-shrink: 0;" data-sm-base="15" data-smk="₹0|101">₹0</b>
+          <b id="mYearAmt" style="color: #15803D; font-size: 15px;">₹0</b>
         </div>
       </div>
     </div>
 
     <!-- Payment Received -->
-    <div class="card sm-stagger" id="matPayCard" style="border: 2px solid rgb(232, 213, 166); display: none; animation-delay: 60ms;">
+    <div class="card" id="matPayCard" style="border: 2px solid #E8D5A6; display: none;">
       <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 800;">💰 <span id="mpNSLabel">NOVA</span> से पेमेंट (पेमेंट प्राप्ति)</h3>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;">
         <div style="background: #EEF2FF; padding: 10px 4px; border-radius: 14px; text-align: center;">
@@ -1806,7 +1806,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Item Master -->
-    <div class="card tg-card sm-stagger" style="animation-delay: 90ms;">
+    <div class="card tg-card">
       <button class="btn" style="background: #0F172A; display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('mItemBox')">
         <span>📦 मटेरियल आइटम व रेट (एक बार सेव करें)</span><span id="mItemCount" style="background:#334155;padding:2px 10px;border-radius:20px;font-size:11px;">0 आइटम</span>
       </button>
@@ -1829,7 +1829,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Entry Form -->
-    <div class="card sm-stagger" id="meTopCard" style="animation-delay: 120ms;">
+    <div class="card" id="meTopCard">
       <div id="meDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनें</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
@@ -1865,7 +1865,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- BULK MATERIAL -->
-    <div class="card tg-card sm-stagger" style="animation-delay: 150ms;">
+    <div class="card tg-card">
       <button class="btn" style="background: linear-gradient(135deg, #21242C, #15171C); display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('bmBox'); renderBulkMat(true);">
         <span>📦 एक साथ कई मटेरियल</span><span>▼</span>
       </button>
@@ -1886,7 +1886,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Selected day entries -->
-    <div class="card sm-stagger" style="animation-delay: 180ms;">
+    <div class="card">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
         <span>🧾 मटेरियल - <span id="mDayTxt">02 दिस॰ 2026</span></span>
         <span id="mDayTotal" style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800;">0 एंट्री · ₹0</span>
@@ -1895,7 +1895,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Reports -->
-    <div class="card sm-stagger" id="matReportCard" style="display: none; animation-delay: 210ms;">
+    <div class="card" id="matReportCard" style="display: none;">
       <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 10px;">📊 मटेरियल रिपोर्ट</h3>
       <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
         <button class="ag-subtab m-mode" id="mMode-day" onclick="setMatMode('day')">दिन</button>
@@ -9944,7 +9944,7 @@ if (document.readyState === "loading") {
     return Math.round(h / 24) + ' दिन पहले';
   };
   const bkKB = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-  const bkTypeInfo = { auto: ['Auto', '#DCFCE7', '#166534'], manual: ['Manual', '#DBEAFE', '#1D4ED8'], safety: ['Safety', '#FEF3C7', '#92400E'], legacy: ['पुराना', '#F1F5F9', '#475569'], file: ['File', '#F3E8FF', '#7E22CE'] };
+  const bkTypeInfo = { auto: ['Auto', '#DCFCE7', '#166534'], manual: ['Manual', '#DBEAFE', '#1D4ED8'], safety: ['Safety', '#FEF3C7', '#92400E'], legacy: ['पुराना', '#F1F5F9', '#475569'], monthly: ['Monthly', '#FFEDD5', '#9A3412'], file: ['File', '#F3E8FF', '#7E22CE'] };
   const bkTag = (t) => { const i = bkTypeInfo[t] || bkTypeInfo.manual; return '<span style="display:inline-block;background:' + i[1] + ';color:' + i[2] + ';border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800">' + i[0] + '</span>'; };
   const bkLabel = (k) => { if (BK_LABELS[k]) return BK_LABELS[k]; const b = Object.keys(BK_LABELS).find((x) => k.indexOf(x) === 0); return b ? BK_LABELS[b] + ' (' + k.slice(b.length).replace(/^_/, '') + ')' : k; };
   const bkCountLine = (c) => Object.keys(c || {}).filter((k) => c[k] > 0).sort().map((k) => bkLabel(k) + ' ' + c[k].toLocaleString('en-IN')).join(' • ') || '—';
@@ -10008,7 +10008,7 @@ if (document.readyState === "loading") {
     let head;
     if (err) head = '<div style="color:#B91C1C;font-weight:800">⚠️ Backup list नहीं मिली</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + he(err) + '</div>';
     else if (!lastAny) head = '<div style="color:#B45309;font-weight:800">⚠️ अभी तक कोई backup नहीं बना</div><div style="font-size:12px;color:#64748B;margin-top:4px">नीचे "☁️ अभी Backup" दबाओ.</div>';
-    else head = '<div style="color:' + (old ? '#B45309' : '#166534') + ';font-weight:800">' + (old ? '⚠️ ' : '✅ ') + 'आखिरी backup ' + bkAgo(lastAny.ts) + '</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + bkFmtDT(lastAny.ts) + ' • ' + bkTypeInfo[lastAny.type][0] + (lastAny.device ? ' • ' + he(lastAny.device) : '') + '</div>';
+    else head = '<div style="color:' + (old ? '#B45309' : '#166534') + ';font-weight:800">' + (old ? '⚠️ ' : '✅ ') + 'आखिरी backup ' + bkAgo(lastAny.ts) + '</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + bkFmtDT(lastAny.ts) + ' • ' + (bkTypeInfo[lastAny.type] || bkTypeInfo.manual)[0] + (lastAny.device ? ' • ' + he(lastAny.device) : '') + '</div>';
     const nextAuto = lastAuto ? lastAuto.ts + BK_INTERVAL : null;
     const lines = [];
     if (bad && (!ok || bad.ts > ok.ts)) lines.push('<div style="color:#B91C1C;font-size:12px;font-weight:700;margin-top:8px">❌ पिछला backup fail हुआ (' + bkFmtDT(bad.ts) + '): ' + he(bad.msg) + '</div>');
@@ -10101,7 +10101,7 @@ if (document.readyState === "loading") {
     bodyEl.innerHTML =
       '<button type="button" class="hs-back" onclick="' + (src === 'file' ? 'openBackupCenter()' : 'bkDetails(\'' + src + '\')') + '" style="margin-bottom:10px">← वापस</button>' +
       (bad ? '<div style="background:#FEE2E2;color:#991B1B;border-radius:12px;padding:10px 12px;font-weight:800;font-size:12.5px;margin-bottom:10px">✖ इस backup की integrity जाँच fail हुई — data बदला/खराब हो सकता है. सोच-समझकर आगे बढ़ो.</div>' : '') +
-      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;font-size:12.5px;color:#475569;line-height:1.6">Backup: <b>' + bkFmtDT(loaded.meta.ts) + '</b> (' + bkTypeInfo[loaded.meta.type || 'manual'][0] + ')<br>' + (diff ? '<b style="color:#B45309">' + diff + ' जगह फ़र्क है</b> — नीचे देखो' : 'अभी का data और backup बराबर हैं') + '</div>' +
+      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;font-size:12.5px;color:#475569;line-height:1.6">Backup: <b>' + bkFmtDT(loaded.meta.ts) + '</b> (' + (bkTypeInfo[loaded.meta.type] || bkTypeInfo.manual)[0] + ')<br>' + (diff ? '<b style="color:#B45309">' + diff + ' जगह फ़र्क है</b> — नीचे देखो' : 'अभी का data और backup बराबर हैं') + '</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><th style="text-align:left;font-size:11px;color:#64748B">Data</th><th style="text-align:right;font-size:11px;color:#64748B">अभी</th><th style="text-align:right;font-size:11px;color:#64748B">Backup</th><th></th></tr>' + rowsH + '</table>' +
       '<div style="background:#ECFDF5;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.5">🛟 Restore से पहले अभी का पूरा data अपने आप "Safety" backup में सुरक्षित हो जाएगा — गलती हो तो उसे वापस restore कर सकते हो. (PIN settings नहीं बदलतीं)</div>' +
       '<button type="button" class="btn" id="bkGoBtn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkConfirmRestore(this)">♻️ हाँ, Restore करो</button>' +
@@ -10205,7 +10205,7 @@ if (document.readyState === "loading") {
     show();
   };
 })();
-</script><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕<i class="sm-ripple" style="height: 0px; width: 0px; left: 339px; top: 154px;"></i></button></div><div class="sm-edit-body" id="smEditBody"></div></div></div>
+</script><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle"></b><button type="button" id="smEditX" aria-label="बंद करें">✕</button></div><div class="sm-edit-body" id="smEditBody"></div></div></div><div class="sm-edit-ov" id="smEditOv"><div class="sm-edit-box" role="dialog" aria-modal="true"><div class="sm-edit-head"><b id="smEditTitle">💾 Backup Center</b><button type="button" id="smEditX" aria-label="बंद करें">✕<i class="sm-ripple" style="height: 0px; width: 0px; left: 339px; top: 154px;"></i></button></div><div class="sm-edit-body" id="smEditBody"></div></div></div>
 
 <script>
 /* ===== AUTO-FIT PACK: har phone ki screen ke hisab se numbers apne aap fit ho jayein ===== */
