@@ -1921,8 +1921,8 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB 6: AGREEMENTS -->
-  <div id="t-a" style="display: none;" class="sm-page-in">
-    <div class="card sm-stagger" style="animation-delay: 0ms;">
+  <div id="t-a" style="display: none;">
+    <div class="card">
       <h3 style="text-align: center; margin-top: 0; font-size: 16px; font-weight: 800;">AGREEMENT RATE CARDS</h3>
       <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;">
         <button class="ag-subtab active" id="ag-bt-i" onclick="showAg('i')">🇮🇹 Italian Marble</button>
@@ -2088,7 +2088,7 @@ img, canvas, svg, video { max-width: 100%; }
           <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemIt(5,'single',4)">X</button>
         </div><button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemIt(5,'single')">+ Line</button></div></div></div>
 
-        <div class="card sm-stagger" style="margin: 12px 0px; width: 100%; padding: 8px; animation-delay: 30ms;">
+        <div class="card" style="margin: 12px 0; width: 100%; padding: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <b>Rate Card Preview</b>
             <button type="button" class="btn-sm" id="agPrevBtnIt" style="background: #EEF2FF; color: #4338CA; padding: 6px 12px; font-weight: 800;" onclick="toggleAgPreview('It')">👁️ Preview ▸</button>
@@ -2216,7 +2216,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemTile(3,4)">X</button>
       </div><button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemTile(3)">+ Line</button></div></div></div>
 
-        <div class="card sm-stagger" style="margin: 12px 0px; width: 100%; padding: 8px; animation-delay: 60ms;">
+        <div class="card" style="margin: 12px 0; width: 100%; padding: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
             <b>Rate Card Preview</b>
             <button type="button" class="btn-sm" id="agPrevBtnTile" style="background: #EEF2FF; color: #4338CA; padding: 6px 12px; font-weight: 800;" onclick="toggleAgPreview('Tile')">👁️ Preview ▸</button>
@@ -2272,7 +2272,7 @@ img, canvas, svg, video { max-width: 100%; }
     </div>
 
     <!-- Saved Agreements List -->
-    <div class="card sm-stagger" style="animation-delay: 90ms;">
+    <div class="card">
       <h3 style="text-align: center; margin-top: 0; font-size: 15px;">📁 Saved Agreements</h3>
       <input id="agSearch" class="input" placeholder="🔍 Search House No / Client" oninput="renderSavedList()">
       <div id="savedAgList">Loading...</div>
@@ -2737,6 +2737,7 @@ function whAdd() {
   db.ref("companies/" + company + "/withdrawals/" + id).set({
     labourId: labId, date, amount, note: noteEl?.value || "", ts: Date.now()
   }).then(() => {
+    syncNikashiExpense("wh", id, { date, labourId: labId, amount, note: noteEl?.value || "" });
     if (amtEl) amtEl.value = "";
     if (noteEl) noteEl.value = "";
   });
@@ -2744,6 +2745,7 @@ function whAdd() {
 function whDelete(id) {
   if (!confirm("\u092F\u0939 Extra \u092A\u0947\u092E\u0947\u0902\u091F \u0939\u091F\u093E\u0926\u0947\u0902?")) return;
   db.ref("companies/" + company + "/withdrawals/" + id).remove();
+  deleteNikashiExpense("wh", id);
 }
 function whRenderList() {
   const list = document.getElementById("whList");
@@ -5429,6 +5431,7 @@ function saveHazri() {
     if (typeof toggleBikeAmt === "function") toggleBikeAmt();
     if (eNote) eNote.value = "";
     showHazriHisab([{ id: lab, days, withdraw: parseFloat(String(withd)) || 0, bike, siteName }], date);
+    syncNikashiExpense("ent", eid, { date, labourId: lab, amount: parseFloat(String(withd)) || 0, note: eNote?.value || "" });
     cancelEdit();
   });
 }
@@ -5492,6 +5495,7 @@ function deleteEntry(eid) {
   if (confirm("\u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902?")) {
     db.ref("companies/" + company + "/entries/" + eid).remove().then(() => {
       if (editingId === eid) cancelEdit();
+      deleteNikashiExpense("ent", eid);
     });
   }
 }
@@ -6517,7 +6521,7 @@ window.cancelSitePayEdit = cancelSitePayEdit;
 window.renderSiteCostSelect = renderSiteCostSelect;
 const DEFAULT_EXPENSE_CATEGORIES = {
   petrol: "⛽ पेट्रोल / डीजल", recharge: "📱 मोबाइल / नेट रिचार्ज", repair: "🛠️ मशीन / कटर रिपेयर",
-  tools: "🪚 औजार / ब्लेड / पत्ती खरीद", food: "☕ चाय / नाश्ता / खाना", others: "📦 अन्य विविध खर्च"
+  tools: "🪚 औजार / ब्लेड / पत्ती खरीद", food: "☕ चाय / नाश्ता / खाना", nikashi: "👷 कारीगर निकासी", others: "📦 अन्य विविध खर्च"
 };
 function renderExpenseCategoryOptions() {
   const sel = document.getElementById("xCat"); if (!sel) return;
@@ -6536,6 +6540,33 @@ function addExpenseCategory() {
   });
 }
 window.addExpenseCategory = addExpenseCategory;
+// Nikashi → Kharch auto-entry: attendance / extra payment ki nikashi apne aap kharch tab me aati hai.
+// Expense id deterministic hai (nikashi_<kind>_<sourceId>) — dobara save karne pe nayi entry nahi banegi, wahi update hogi.
+function syncNikashiExpense(kind, srcId, d) {
+  if (!db || !company) return;
+  const expId = "nikashi_" + kind + "_" + srcId;
+  const ref = db.ref("companies/" + company + "/expenses/" + expId);
+  const amt = parseFloat(d.amount || 0) || 0;
+  if (amt <= 0) { ref.remove(); return; } // nikashi 0 hui to purani auto-entry bhi hat jayegi
+  const name = (typeof labs !== "undefined" && labs[d.labourId] && labs[d.labourId].name) || "कारीगर";
+  const note = "👷 निकासी — " + name + (d.note ? " (" + d.note + ")" : "");
+  const old = (typeof expenses !== "undefined" && expenses[expId]) || {};
+  ref.set({
+    id: expId,
+    date: d.date || fmtLocalDate(new Date()),
+    cat: "nikashi",
+    amt: amt,
+    payMode: "cash",
+    note: note,
+    autoNikashi: kind + ":" + srcId,
+    created: old.created || Date.now(),
+    updated: Date.now()
+  });
+}
+function deleteNikashiExpense(kind, srcId) {
+  if (!db || !company) return;
+  db.ref("companies/" + company + "/expenses/" + "nikashi_" + kind + "_" + srcId).remove();
+}
 function addExpense() {
   const date = document.getElementById("xDate")?.value || fmtLocalDate(new Date());
   const cat = document.getElementById("xCat")?.value || "others";
@@ -6558,6 +6589,7 @@ function addExpense() {
     note,
     created: old.created || Date.now()
   };
+  if (wasEdit && old.autoNikashi) obj.autoNikashi = old.autoNikashi; // auto-entry ka link bana rahe
   if (wasEdit) obj.updated = Date.now();
   db.ref("companies/" + company + "/expenses/" + id).set(obj).then(() => {
     const msg = document.getElementById("xMsg");
@@ -6654,6 +6686,7 @@ function renderExpenses() {
     food: { label: "\u2615 \u0916\u093E\u0928\u093E/\u091A\u093E\u092F", cls: "exp-food" },
     others: { label: "\u{1F4E6} \u0905\u0928\u094D\u092F", cls: "exp-others" }
   };
+  catNames.nikashi = { label: "👷 कारीगर निकासी", cls: "exp-others" };
   Object.entries(expenseCategories || {}).forEach(([id, label]) => { catNames[id] = { label, cls: "exp-others" }; });
   const filtered = monthExps.filter(([_, exp]) => {
     const str = `${mEsc(exp.note || "")} ${exp.cat || ""} ${exp.payMode || ""}`.toLowerCase();
@@ -8669,6 +8702,7 @@ function saveBulkHazri() {
       bike: parseFloat(s.bike || 0) || 0,
       note: "", ts: Date.now()
     });
+    syncNikashiExpense("ent", eid, { date, labourId: id, amount: parseFloat(s.withdraw || 0) || 0, note: "" });
     saved.push(labs[id].name);
     savedItems.push({ id, days, withdraw: parseFloat(s.withdraw || 0) || 0, bike: parseFloat(s.bike || 0) || 0, siteName: site && sites[site] ? sites[site].house : "" });
   });
