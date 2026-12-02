@@ -2586,7 +2586,7 @@ function showTab(id) {
 let _smRT = null;
 function smRenderSoon() {
   if (_smRT) return;
-  _smRT = setTimeout(() => { _smRT = null; renderAll(); }, 40);
+  _smRT = setTimeout(() => { _smRT = null; try { renderAll(); } catch (e) { console.error("renderAll", e); try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e2) { console.error("renderDashSites", e2); } } }, 40);
 }
 function startListen() {
   if (!db) return;
@@ -3084,10 +3084,12 @@ function calcSite(siteId) {
   if (si) Object.keys(si.labourMap).forEach((k) => { labourMap[k] = Object.assign({}, si.labourMap[k]); });
   let received = 0;
   Object.values(sitePays).forEach((p) => {
+    if (!p) return;
     if (p.siteId === siteId) received += parseFloat(p.amount || 0);
   });
   let prevCost = 0, extraCost = 0;
   Object.values(siteCosts).forEach((c) => {
+    if (!c) return;
     if (c.siteId !== siteId) return;
     if (c.extra) extraCost += parseFloat(c.amount || 0);
     else prevCost += parseFloat(c.amount || 0);
@@ -3116,7 +3118,7 @@ function siteIdsByActivity() {
       if (A.date !== B.date) return B.date.localeCompare(A.date);
       if (A.cost !== B.cost) return B.cost - A.cost;
     }
-    return (sites[a].house || "").localeCompare(sites[b].house || "");
+    return ((sites[a] && sites[a].house) || "").localeCompare((sites[b] && sites[b].house) || "");
   });
 }
 function showSiteDetail(siteId) {
@@ -3898,10 +3900,10 @@ function renderAll() {
     Object.keys(sites).forEach((sid) => { totalSiteProfit += calcSite(sid).profit; });
     let totalMaterialPayment = 0;
     Object.values(matEntriesBySection).forEach((sectionEntries) => {
-      Object.values(sectionEntries || {}).forEach((e) => { totalMaterialPayment += parseFloat(e.total) || 0; });
+      Object.values(sectionEntries || {}).forEach((e) => { if (e) totalMaterialPayment += parseFloat(e.total) || 0; });
     });
     let totalBizExpense = 0;
-    Object.values(expenses || {}).forEach((e) => { totalBizExpense += parseFloat(e.amt) || 0; });
+    Object.values(expenses || {}).forEach((e) => { if (e) totalBizExpense += parseFloat(e.amt) || 0; });
     const totalProfit = totalSiteProfit + totalMaterialPayment - totalBizExpense;
     const shownProfit = profitViewMode === "month" ? calcMonthlyTotalProfit(mon) : totalProfit;
     kTot.innerText = profitUnlocked ? "\u20B9" + Math.round(shownProfit).toLocaleString("en-IN") : "\u2022\u2022\u2022\u2022";
@@ -4353,7 +4355,7 @@ function renderDashSites() {
     if (dsFilter === "ongoing" && closed) return;
     if (dsFilter === "closed" && !closed) return;
     if (q && !((s.house || "") + " " + (s.client || "") + " " + (s.address || "")).toLowerCase().includes(q)) return;
-    html += siteCardHtml(id);
+    try { html += siteCardHtml(id); } catch (e) { console.error("siteCard", id, e); }
   });
   listEl.innerHTML = html || '<div class="ds-empty">' + (q ? "\u0915\u094B\u0908 \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u0940" : (dsFilter === "closed" ? "\u0915\u094B\u0908 Archived \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902" : "\u0915\u094B\u0908 On Going \u0938\u093E\u0907\u091F \u0928\u0939\u0940\u0902")) + '</div>';
 }
@@ -4568,15 +4570,15 @@ function calcMonthlyTotalProfit(mon) {
   let totalSiteProfit = 0;
   Object.keys(sites).forEach((sid) => {
     let received = 0, cost = 0;
-    Object.values(ents).forEach((e) => { if (e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
-    Object.values(siteCosts).forEach((c) => { if (c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
-    Object.values(sitePays).forEach((p) => { if (p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
+    Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
+    Object.values(siteCosts).forEach((c) => { if (c && c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
+    Object.values(sitePays).forEach((p) => { if (p && p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
     totalSiteProfit += received - cost;
   });
   let totalMaterialPayment = 0;
-  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e.date && e.date.startsWith(mon)) totalMaterialPayment += parseFloat(e.total) || 0; }));
+  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && e.date && e.date.startsWith(mon)) totalMaterialPayment += parseFloat(e.total) || 0; }));
   let totalBizExpense = 0;
-  Object.values(expenses || {}).forEach((e) => { if (e.date && e.date.startsWith(mon)) totalBizExpense += parseFloat(e.amt) || 0; });
+  Object.values(expenses || {}).forEach((e) => { if (e && e.date && e.date.startsWith(mon)) totalBizExpense += parseFloat(e.amt) || 0; });
   return totalSiteProfit + totalMaterialPayment - totalBizExpense;
 }
 function setProfitView(mode) { profitViewMode = mode === "month" ? "month" : "total"; renderAll(); }
@@ -4617,9 +4619,9 @@ function showBreakdownProfit() {
     let amount = 0;
     if (profitViewMode === "month") {
       let received = 0, cost = 0;
-      Object.values(ents).forEach((e) => { if (e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
-      Object.values(siteCosts).forEach((c) => { if (c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
-      Object.values(sitePays).forEach((p) => { if (p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
+      Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
+      Object.values(siteCosts).forEach((c) => { if (c && c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
+      Object.values(sitePays).forEach((p) => { if (p && p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
       amount = received - cost;
     } else {
       amount = calcSite(sid).profit;
@@ -4627,10 +4629,10 @@ function showBreakdownProfit() {
     if (amount !== 0) rows.push({ name: "🏠 " + (sites[sid].house || sid), amount });
   });
   let matTotal = 0;
-  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (profitViewMode === "total" || (e.date && e.date.startsWith(mon))) matTotal += parseFloat(e.total) || 0; }));
+  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) matTotal += parseFloat(e.total) || 0; }));
   if (matTotal !== 0) rows.push({ name: "⚡ मटेरियल पेमेंट", amount: matTotal });
   let bizExpTotal = 0;
-  Object.values(expenses || {}).forEach((e) => { if (profitViewMode === "total" || (e.date && e.date.startsWith(mon))) bizExpTotal += parseFloat(e.amt) || 0; });
+  Object.values(expenses || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) bizExpTotal += parseFloat(e.amt) || 0; });
   if (bizExpTotal !== 0) rows.push({ name: "💸 व्यापार खर्च (minus)", amount: -bizExpTotal });
   showBreakdown(profitViewMode === "month" ? "💰 मासिक मुनाफ़ा का विवरण" : "💰 कुल मुनाफ़ा का विवरण", profitViewMode === "month" ? "चुने हुए महीने का विवरण (खर्च minus)" : "सभी साइट + मटेरियल पेमेंट − व्यापार खर्च (all-time)", rows);
 }
