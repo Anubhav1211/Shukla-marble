@@ -1378,11 +1378,11 @@ img, canvas, svg, video { max-width: 100%; }
 
   <!-- Bottom Navigation -->
   <div class="bottom-nav" data-swipe-ready="1">
-    <button class="tab bnav-item" id="bt-d" onclick="showTab('d')"><span class="ti">📊</span><span class="tl">डैश</span></button>
+    <button class="tab bnav-item active" id="bt-d" onclick="showTab('d')"><span class="ti">📊</span><span class="tl">डैश</span></button>
     <button class="tab bnav-item" id="bt-e" onclick="showTab('e')"><span class="ti">📝</span><span class="tl">हाज़री</span></button>
     <button class="tab bnav-item" id="bt-r" onclick="showTab('r')"><span class="ti">🧾</span><span class="tl">हिसाब</span></button>
     <button class="tab bnav-item" id="bt-l" onclick="showTab('l')"><span class="ti">👷</span><span class="tl">कारीगर</span></button>
-    <button class="tab bnav-item active" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
+    <button class="tab bnav-item" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
     <button class="tab bnav-item" id="bt-m" onclick="showTab('m')"><span class="ti">🧱</span><span class="tl">मटेरियल</span></button>
     <button class="tab bnav-item" id="bt-a" onclick="showTab('a')"><span class="ti">📄</span><span class="tl">एग्रीमेंट</span></button>
     
@@ -1391,7 +1391,7 @@ img, canvas, svg, video { max-width: 100%; }
   
 
   <!-- TAB 1: DASHBOARD -->
-  <div id="t-d" class="sm-page-in" style="display: none;">
+  <div id="t-d" class="sm-page-in" style="display: block;">
     <div class="card sm-stagger" id="dashTopCard" style="padding: 12px 14px; animation-delay: 0ms;">
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 10px;">
         <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 10px 14px;" onclick="shiftDMonth(-1)">◀</button>
@@ -1729,13 +1729,13 @@ img, canvas, svg, video { max-width: 100%; }
   </div>
 
   <!-- TAB: BUSINESS EXPENSES (व्यापार खर्च) -->
-  <div id="t-x" style="display: block;" class="sm-page-in">
-    <div class="card sm-stagger" style="padding: 12px 14px; animation-delay: 0ms;">
+  <div id="t-x" style="display: none;">
+    <div class="card" style="padding: 12px 14px;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 800;">💸 व्यापारिक खर्च</h3>
       </div>
       <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">Har hisab ka alag Credit / Debit ledger — kholo, naam badlo ya naya jodo.</div>
-      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color: rgb(22, 163, 74); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="+₹0|175">+₹0</span> • <span style="color: rgb(220, 38, 38); white-space: nowrap; flex-shrink: 0; font-size: 11px;" data-sm-base="11" data-smk="-₹0|175">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight: 900; font-size: 17px; color: rgb(22, 101, 52); white-space: nowrap; flex-shrink: 0;" data-sm-base="17" data-smk="₹0|37">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn" style="background:#FEF3C7;color:#92400E;margin:0;flex:1;padding:9px;" onclick="faPasswordPopup('total')">🔒 Password लगाओ</button></div></div></div>
+      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 entries • <span style="color:#16A34A;">+₹0</span> • <span style="color:#DC2626;">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:#166534;">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div><div style="display:flex;gap:8px;margin-top:8px;"><button type="button" class="btn" style="background:#FEF3C7;color:#92400E;margin:0;flex:1;padding:9px;" onclick="faPasswordPopup('total')">🔒 Password लगाओ</button></div></div></div>
       <button type="button" class="btn" style="background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="faAddBook()">➕ नया हिसाब जोड़ें</button>
     </div>
   </div>
@@ -9619,13 +9619,8 @@ if (document.readyState === "loading") {
         '<div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">\u2022\u2022\u2022\u2022 entries \u2022 \u2022\u2022\u2022\u2022 \u2022 \u2022\u2022\u2022\u2022</div></div>' +
         '<div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#94A3B8;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:#64748B;">\u2022\u2022\u2022\u2022</div></div>' +
         '</div>' +
-        '<div style="margin-top:10px;background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">\u{1F512} Locked \u2014 password daalo tabhi data dikhega</div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;">' +
-        '<input type="password" id="faPwInput_' + id + '" placeholder="Password daalo" style="flex:1;min-width:0;padding:9px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:13px;font-weight:700;" />' +
-        '<button type="button" class="btn" style="background:#166534;color:white;margin:0;padding:9px 14px;white-space:nowrap;" onclick="faUnlockFromCard(\'' + id + '\')">\u{1F513} Unlock</button>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:8px;">' +
-        '<button type="button" class="btn" style="background:#FEF3C7;color:#92400E;margin:0;flex:1;padding:9px;" onclick="faPasswordPopup(\'' + id + '\')">\u{1F512} Password</button>' +
+        '<div style="display:flex;justify-content:center;margin-top:14px;">' +
+        '<button type="button" class="btn" style="width:58px;height:58px;border-radius:50%;background:#166534;color:white;font-size:27px;margin:0;padding:0;line-height:1;box-shadow:0 4px 14px rgba(22,101,52,0.35);" onclick="faPinPopup(\'' + id + '\',\'open\')">\u{1F441}\uFE0F</button>' +
         '</div></div>';
         return;
       }
@@ -9653,7 +9648,7 @@ if (document.readyState === "loading") {
   window.faOpenBook = function (id) {
     const all = faLedgers();
     if (!all[id]) return;
-    if (faIsLocked(id)) { faAskUnlock(id); return; }
+    if (faIsLocked(id)) { faPinPopup(id, 'open'); return; }
     faActiveId = id;
     faEdit = false;
     faEditLedgerId = null;
@@ -9671,7 +9666,7 @@ if (document.readyState === "loading") {
     const all = faLedgers();
     const book = all[id];
     if (!book) return;
-    if (faIsLocked(id)) { faAskUnlock(id); return; }
+    if (faIsLocked(id)) { faPinPopup(id, 'rename'); return; }
     const nm = (prompt('Is hisab ka naya naam:', book.name || '') || '').trim();
     if (!nm || nm === book.name) return;
     book.name = nm;
@@ -9683,7 +9678,7 @@ if (document.readyState === "loading") {
     if (ids.length <= 1) { alert('Kam se kam ek hisab hona chahiye. Iska naam badal sakte ho, delete nahi.'); return; }
     const book = all[id];
     if (!book) return;
-    if (faIsLocked(id)) { faAskUnlock(id); return; }
+    if (faIsLocked(id)) { faPinPopup(id, 'delete'); return; }
     if (!confirm('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi.')) return;
     delete all[id];
     if (faActiveId === id) faActiveId = Object.keys(all)[0];
@@ -9697,34 +9692,83 @@ if (document.readyState === "loading") {
     if (String(pw || '') === String(book.password)) { faUnlocked.add(id); return true; }
     return false;
   }
-  window.faUnlockFromCard = function (id) {
-    const inp = document.getElementById('faPwInput_' + id);
-    const pw = inp ? inp.value : '';
-    if (!pw) { alert('Password daalo'); return; }
-    if (faUnlockBook(id, pw)) { faRenderBooks(); if (faActiveId === id) faDraw(); }
-    else { alert('\u274C Galat password'); if (inp) { inp.value = ''; inp.focus(); } }
+  window.faTogglePinEye = function (inputId) { const inp = document.getElementById(inputId); if (inp) inp.type = (inp.type === 'password' ? 'text' : 'password'); };
+  // ---- Kharch ledger PIN popup (sirf numbers, sahi PIN daalte hi auto-open) ----
+  var faPinFor = null; var faPinAfter = 'open'; var faPinLen = 4;
+  function faPinDots(v) {
+    const box = document.getElementById('faPinDots');
+    if (!box) return;
+    let h = '';
+    for (let i = 0; i < faPinLen; i++) {
+      h += '<span style="width:14px;height:14px;border-radius:50%;display:inline-block;background:' + (i < (v || '').length ? '#166534' : '#E2E8F0') + ';"></span>';
+    }
+    box.innerHTML = h;
+  }
+  window.faPinPopup = function (id, after) {
+    const book = faLedgers()[id]; if (!book || !book.password) return;
+    faPinFor = id; faPinAfter = after || 'open';
+    const pw = String(book.password);
+    faPinLen = Math.min(Math.max(pw.length, 4), 8);
+    const isNum = /^[0-9]+$/.test(pw);
+    const key = function (d) { return '<button type="button" class="btn" style="margin:0;padding:14px 0;font-size:20px;font-weight:900;background:#F8FAFC;color:#0F172A;border-radius:14px;" onclick="faPinKey(\'' + d + '\')">' + d + '</button>'; };
+    openPanel('\u{1F512} ' + (book.name || 'Hisab'),
+      '<style>@keyframes faShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}</style>' +
+      '<div id="faPinBox" style="text-align:center;padding:6px 2px;">' +
+      '<div style="font-size:36px;">\u{1F512}</div>' +
+      '<div style="font-weight:900;font-size:15px;margin:8px 0 2px;">' + mEsc(book.name || 'Hisab') + '</div>' +
+      '<div style="font-size:12px;color:#64748B;font-weight:600;margin-bottom:14px;">PIN daalo \u2014 sahi hote hi khul jayega</div>' +
+      (isNum ? '<div id="faPinDots" style="display:flex;gap:10px;justify-content:center;margin:2px 0 12px;"></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:6px 6px 6px 12px;"><input type="password" id="faPinField" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="\u2022\u2022\u2022\u2022" oninput="faPinTyped()" style="flex:1;min-width:0;border:none;outline:none;background:transparent;padding:8px 2px;font-size:22px;font-weight:800;letter-spacing:10px;text-align:center;color:#0F172A;" /><button type="button" class="btn" style="background:white;border:1.5px solid #E2E8F0;color:#475569;margin:0;padding:8px 11px;border-radius:10px;" onclick="faTogglePinEye(\'faPinField\')">\u{1F441}\uFE0F</button></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;">' + key('1') + key('2') + key('3') + key('4') + key('5') + key('6') + key('7') + key('8') + key('9') + '<span></span>' + key('0') + '<button type="button" class="btn" style="margin:0;padding:14px 0;font-size:20px;font-weight:900;background:#FEE2E2;color:#991B1B;border-radius:14px;" onclick="faPinBack()">\u232B</button></div>' +
+      '<div id="faPinMsg" style="font-size:12px;font-weight:800;color:#DC2626;min-height:18px;margin-top:10px;"></div>'
+      : '<div style="font-size:12px;font-weight:700;color:#92400E;background:#FEF3C7;border:1.5px solid #FDE68A;padding:10px;border-radius:10px;">Purana password numbers me nahi hai. Password manage se naya numeric PIN set karo.</div><div id="faPinMsg" style="min-height:18px;"></div>') +
+      '<button type="button" class="btn" style="width:100%;background:#FEF3C7;color:#92400E;margin:10px 0 0;padding:11px;" onclick="faPasswordPopup(\'' + id + '\')">\u{1F512} Password badlo / dekho</button></div>');
+    faPinDots('');
+    setTimeout(function () { const f = document.getElementById('faPinField'); if (f) f.focus(); }, 150);
   };
-  window.faUnlockFromDetail = function () {
-    const inp = document.getElementById('faDetailPw');
-    const pw = inp ? inp.value : '';
-    if (faUnlockBook(faActiveId, pw)) { faRenderBooks(); faDraw(); }
-    else { alert('\u274C Galat password'); if (inp) { inp.value = ''; inp.focus(); } }
+  window.faPinKey = function (d) {
+    const inp = document.getElementById('faPinField');
+    if (!inp) return;
+    inp.value = (inp.value || '') + d;
+    faPinTyped();
+    inp.focus();
+  };
+  window.faPinBack = function () {
+    const inp = document.getElementById('faPinField');
+    if (!inp) return;
+    inp.value = (inp.value || '').slice(0, -1);
+    faPinTyped();
+    inp.focus();
+  };
+  window.faPinTyped = function () {
+    const inp = document.getElementById('faPinField');
+    if (!inp) return;
+    let v = (inp.value || '').replace(/[^0-9]/g, '').slice(0, 10);
+    if (v !== inp.value) inp.value = v;
+    faPinDots(v);
+    const id = faPinFor;
+    const book = faLedgers()[id];
+    if (!book || !book.password) return;
+    if (v === String(book.password)) {
+      faUnlocked.add(id);
+      try { userClose(); } catch (e) {}
+      faRenderBooks();
+      if (faPinAfter === 'open') faOpenBook(id);
+      else if (faPinAfter === 'rename') faRenameBook(id);
+      else if (faPinAfter === 'delete') faDeleteBook(id);
+      else if (faActiveId === id) faDraw();
+      return;
+    }
+    if (v.length >= String(book.password).length) {
+      const msg = document.getElementById('faPinMsg');
+      if (msg) msg.textContent = '\u274C Galat PIN';
+      inp.value = '';
+      faPinDots('');
+      const box = document.getElementById('faPinBox');
+      if (box) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = 'faShake 0.3s'; }
+    }
   };
   window.faLockBook = function (id) { faUnlocked.delete(id); faRenderBooks(); if (faActiveId === id) faDraw(); };
-  window.faAskUnlock = function (id) {
-    const book = faLedgers()[id]; if (!book) return;
-    openPanel('\u{1F512} ' + (book.name || 'Hisab') + ' \u2014 Locked',
-      '<div style="text-align:center;padding:10px 4px;"><div style="font-size:34px;">\u{1F512}</div><div style="font-weight:900;font-size:14px;margin:8px 0 4px;">Is hisab ka data locked hai</div><div style="font-size:12px;color:#64748B;font-weight:600;margin-bottom:14px;">Password daalo tabhi khulega</div>' +
-      '<input type="password" id="faAskPw" placeholder="Password daalo" style="width:100%;padding:11px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:14px;font-weight:700;" />' +
-      '<button type="button" class="btn" style="width:100%;background:#166534;color:white;margin:12px 0 0;padding:11px;" onclick="faDoAskUnlock(\'' + id + '\')">\u{1F513} Unlock</button>' +
-      '<button type="button" class="btn" style="width:100%;background:#FEF3C7;color:#92400E;margin:10px 0 0;padding:11px;" onclick="faPasswordPopup(\'' + id + '\')">\u{1F512} Password manage</button></div>');
-  };
-  window.faDoAskUnlock = function (id) {
-    const inp = document.getElementById('faAskPw');
-    const pw = inp ? inp.value : '';
-    if (faUnlockBook(id, pw)) { try { userClose(); } catch (e) {} faRenderBooks(); faOpenBook(id); }
-    else { alert('\u274C Galat password'); if (inp) { inp.value = ''; inp.focus(); } }
-  };
   window.faTogglePwShow = function () { const inp = document.getElementById('faCurPwShow'); if (inp) inp.type = (inp.type === 'password' ? 'text' : 'password'); };
   window.faPasswordPopup = function (id) {
     const book = faLedgers()[id]; if (!book) return;
@@ -9735,9 +9779,9 @@ if (document.readyState === "loading") {
       '<div style="display:flex;gap:8px;margin-bottom:14px;"><input type="password" id="faCurPwShow" value="' + mEsc(book.password || '') + '" readonly style="flex:1;min-width:0;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-weight:800;" />' +
       '<button type="button" class="btn" style="margin:0;padding:10px 12px;" onclick="faTogglePwShow()">\u{1F441}\uFE0F</button></div>' +
       '<div style="font-size:12px;font-weight:800;color:#64748B;margin-bottom:6px;">Badalne / hatane ke liye current password daalo</div>' +
-      '<input type="password" id="faCurPw" placeholder="Current password" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;margin-bottom:14px;" />' : '') +
-      '<div style="font-size:12px;font-weight:800;color:#64748B;margin-bottom:6px;">' + (has ? 'Naya password' : 'Naya password set karo') + '</div>' +
-      '<input type="password" id="faNewPw" placeholder="Naya password" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;margin-bottom:14px;" />' +
+      '<input type="password" inputmode="numeric" pattern="[0-9]*" id="faCurPw" placeholder="Current password" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;margin-bottom:14px;" />' : '') +
+      '<div style="font-size:12px;font-weight:800;color:#64748B;margin-bottom:6px;">' + (has ? 'Naya PIN (sirf numbers)' : 'Naya PIN set karo (sirf numbers)') + '</div>' +
+      '<input type="password" inputmode="numeric" pattern="[0-9]*" id="faNewPw" placeholder="Naya PIN (sirf numbers)" oninput="this.value=this.value.replace(/[^0-9]/g,[])" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;margin-bottom:14px;" />' +
       '<button type="button" class="btn" style="width:100%;background:#166534;color:white;margin:0;padding:11px;" onclick="faSavePassword(\'' + id + '\')">\u2705 ' + (has ? 'Password Badlo' : 'Password Lagao') + '</button>' +
       (has ? '<button type="button" class="btn" style="width:100%;background:#FEE2E2;color:#991B1B;margin:10px 0 0;padding:11px;" onclick="faRemovePassword(\'' + id + '\')">\u{1F5D1}\uFE0F Lock Hatao (password hatao)</button>' : '') +
       '<div style="font-size:11px;color:#94A3B8;font-weight:600;margin-top:12px;text-align:center;">Lock lagne par is hisab ke amounts aur entries chhup jayenge.<br/>Unlock sirf is baar ke liye hoga \u2014 app band karke khologe to dobara lock.</div></div>');
@@ -9747,7 +9791,8 @@ if (document.readyState === "loading") {
     const has = !!book.password;
     const newInp = document.getElementById('faNewPw');
     const nw = newInp ? newInp.value.trim() : '';
-    if (!nw) { alert('Naya password daalo'); return; }
+    if (!nw) { alert('Naya PIN daalo'); return; }
+    if (!/^[0-9]+$/.test(nw)) { alert('Password sirf numbers me rakho — jaise 1234'); return; }
     if (has) {
       const curInp = document.getElementById('faCurPw');
       const cur = curInp ? curInp.value : '';
@@ -9788,7 +9833,7 @@ if (document.readyState === "loading") {
   function faHtml() {
     const faBook = faActive();
     if (faBook && faBook.password && !faUnlocked.has(faActiveId)) {
-      return '<div style="text-align:center;padding:22px 10px;"><div style="font-size:36px;">\u{1F512}</div><div style="font-weight:900;font-size:15px;margin:8px 0 4px;">' + mEsc(faBook.name || 'Hisab') + ' Locked \u0939\u0948</div><div style="font-size:12px;color:#64748B;font-weight:600;margin-bottom:14px;">Password \u0921\u093E\u0932\u094B \u0924\u092D\u0940 entries \u0926\u093F\u0916\u0947\u0902\u0917\u0940</div><input type="password" id="faDetailPw" placeholder="Password \u0921\u093E\u0932\u094B" style="width:100%;padding:11px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:14px;font-weight:700;" /><button type="button" class="btn" style="width:100%;background:#166534;color:white;margin:12px 0 0;padding:11px;" onclick="faUnlockFromDetail()">\u{1F513} Unlock</button><button type="button" class="btn" style="width:100%;background:#FEF3C7;color:#92400E;margin:10px 0 0;padding:11px;" onclick="faPasswordPopup(\'' + faActiveId + '\')">\u{1F512} Password manage</button></div>';
+      return '<div style="text-align:center;padding:30px 10px;"><div style="font-size:36px;">\u{1F512}</div><div style="font-weight:900;font-size:15px;margin:8px 0 4px;">' + mEsc(faBook.name || 'Hisab') + ' Locked \u0939\u0948</div><div style="font-size:12px;color:#64748B;font-weight:600;margin-bottom:18px;">PIN daalne ke liye eye dabao</div><button type="button" class="btn" style="width:64px;height:64px;border-radius:50%;background:#166534;color:white;font-size:30px;margin:0 auto;padding:0;line-height:1;box-shadow:0 4px 14px rgba(22,101,52,0.35);" onclick="faPinPopup(\'' + faActiveId + '\',\'open\')">\u{1F441}\uFE0F</button></div>';
     } const has = faBook && faBook.opening !== undefined && faBook.opening !== null && isFinite(parseFloat(faBook.opening));
     const val = has ? parseFloat(faBook.opening) : 0;
     let upd = '';
