@@ -1358,7 +1358,7 @@ img, canvas, svg, video { max-width: 100%; }
 .sm-edit-body > .card{margin:0 !important;padding:0 !important;border:0 !important;box-shadow:none !important;background:transparent !important}
 .sm-edit-body > .sm-in-edit{margin-top:0 !important}
 @keyframes smEditPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}</style></head>
-<body class="">
+<body class="sm-page-out">
   <!-- Header -->
   <header>
     <div style="font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px;">
@@ -1431,7 +1431,7 @@ img, canvas, svg, video { max-width: 100%; }
 
     <!-- SITES (merged from the old Site tab) -->
     <!-- quickFixBar removed -->
-    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 30ms;">
+    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 45ms;">
       <div class="ds-head">
         <div>
           <div class="ds-title">🏗️ साइट्स</div>
@@ -1492,7 +1492,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn btn-gold" onclick="addSiteCost()">सेव करो</button>
         <div id="scMsg" style="color: #16A34A; font-size: 12px; margin-top: 6px; font-weight: 700;"></div>
       </div>
-      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 60ms;">
+      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 90ms;">
       <div id="addPayBox2" style="display: none; margin-top: 12px;">
         <select id="spSite" class="input"></select>
         <div style="display: flex; gap: 8px;">
@@ -1973,13 +1973,16 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a .t2-signatures{display:flex;justify-content:space-between;align-items:flex-end;padding:18px 24px 2px 24px;margin-top:6px}
 #t-a .t2-sig-box{width:38%;text-align:center}
 #t-a .t2-sig-line{border-top:1px solid #64748b;padding-top:4px;font-size:8.6pt;font-weight:700;color:#1e293b}
-
+/* ===== Classic (Template 1) — reference photo jaisa ===== */
+/* NOTE: app ke global header{...} rule me display:flex + dark gradient + padding hai.
+   Ye override zaroori hai, warna A4 header ka title + blackbar side-by-side ho jate
+   hain aur andar ke texts overlap karte hain. */
 #t-a .a4-sheet.template-classic{background-color:#ffffff;background-image:none}
 #t-a .classic-content{padding:7mm 10mm 5mm 10mm;justify-content:flex-start}
-#t-a .classic-header{text-align:center}
+#t-a .classic-header{text-align:center;display:block;background:none;background-image:none;padding:0;border-bottom:none;color:#1e1e1e}
 #t-a .classic-title{font-family:'Cinzel',Georgia,serif;font-size:27pt;font-weight:800;letter-spacing:0.8px;line-height:1.15;color:#8c6625;text-transform:uppercase;margin:0 0 8px 0}
 #t-a .classic-personal{font-size:10.5pt;font-weight:600;color:#44403c;margin:0 0 6px 0}
-#t-a .classic-blackbar{background-color:#1a1a1a;border-radius:4px;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#t-a .classic-blackbar{background-color:#1a1a1a;border-radius:4px;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;row-gap:4px}
 #t-a .classic-blackbar-left{color:#e8c97a;font-weight:700;font-size:11pt;letter-spacing:0.3px;white-space:nowrap}
 #t-a .classic-blackbar-right{color:#ffffff;font-size:10.5pt;text-align:right}
 #t-a .classic-blackbar-right b{font-weight:700}
@@ -3254,7 +3257,6 @@ function autoFitPreview() {
 }
 
 // WhatsApp PDF Share — A4 sheet ka PDF banake WhatsApp share sheet me bhejta hai.
-// Print button ki jagah yahi ek button hai: ek tap me PDF banta hai + WhatsApp khulta hai.
 async function agNShareWhatsAppPdf() {
     const sheet = document.getElementById("a4Sheet");
     const btn = document.getElementById("agNShareBtn");
@@ -3262,8 +3264,6 @@ async function agNShareWhatsAppPdf() {
     if (!sheet) return;
     if (btn) { btn.disabled = true; btn.innerHTML = "⏳ PDF ban rahi hai..."; }
     try {
-        // Sheet ka clone #t-a ke andar off-screen banate hain taaki scoped CSS clone pe bhi lage
-        // aur dikh rahi sheet ka zoom/scroll capture pe asar na kare.
         const tA = document.getElementById("t-a");
         const holder = document.createElement("div");
         holder.style.cssText = "position:fixed;left:-10000px;top:0;width:210mm;background:#ffffff;overflow:visible;";
@@ -3291,7 +3291,6 @@ async function agNShareWhatsAppPdf() {
             await navigator.share({ files: [file], title: "Shukla Marble Agreement", text: msg });
             showToast("WhatsApp par share ho gaya");
         } else {
-            // Fallback: PDF download + WhatsApp kholo (user chat me PDF attach karke bhej dega)
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url; a.download = fname; a.click();
@@ -3326,7 +3325,6 @@ function renderSectionsEditor() {
     const container = document.getElementById("sectionsEditorList");
     container.innerHTML = "";
 
-    // If Modern Slate Template, render Section 1 (Two-column Italian Marble) editor first
     if (activeTemplate === "modern" && state.italianSection) {
         const itSec = state.italianSection;
         const itCard = document.createElement("div");
@@ -3376,7 +3374,6 @@ function renderSectionsEditor() {
         const secCard = document.createElement("div");
         secCard.className = `rounded-xl border ${section.visible ? "bg-stone-50 border-stone-200" : "bg-stone-100/60 border-stone-200 opacity-70"} p-3.5 space-y-2.5 transition`;
 
-        // Section Header Controls
         let itemsHtml = "";
         section.items.forEach((item, iIdx) => {
             const subRateInput = activeTemplate === "classic"
@@ -3542,12 +3539,10 @@ function renderPreview() {
     checkSinglePageFit();
 }
 
-// Render Template 1: Classic Warm Gold Labour Rate List
 // Render Template 1: Classic — reference photo jaisa: white header, gold Cinzel title,
 // black info bar (gold docTitle + white Work Site), gold line, proper table,
 // NOTE box, signatures, terms, black banner, footer.
 function renderClassicPreview(sheet) {
-    // Optional personal info (off by default) — title ke neeche chhoti line
     let personalHtml = "";
     if (state.showPersonalInfo && (state.contactName.trim() || state.contactPhone.trim())) {
         const sep = (state.contactName.trim() && state.contactPhone.trim()) ? "  •  " : "";
@@ -3555,7 +3550,6 @@ function renderClassicPreview(sheet) {
         personalHtml = `<div class="classic-personal">${escapeHtml(state.contactName.trim())}${sep}${phoneStr}</div>`;
     }
 
-    // Client / Date — sirf bhare hone par, black bar ke neeche chhoti line me
     let extraHtml = "";
     const cName = (state.clientName || "").trim();
     const cDate = (state.agreementDate || "").trim();
@@ -3566,7 +3560,6 @@ function renderClassicPreview(sheet) {
         extraHtml = `<div class="classic-extraline">${parts.join('<span class="classic-extrasep">|</span>')}</div>`;
     }
 
-    // Table: brown header + beige section rows + item rows (halki alternating shade)
     let tableHtml = "";
     let rowAlt = false;
     state.sections.filter(sec => sec.visible).forEach(sec => {
@@ -3586,7 +3579,6 @@ function renderClassicPreview(sheet) {
         });
     });
 
-    // NOTE box — "NOTE:" bold, baaki text normal
     let noteHtml = "";
     const noteRaw = (state.noteText || "").trim();
     if (noteRaw) {
@@ -3596,7 +3588,6 @@ function renderClassicPreview(sheet) {
         noteHtml = `<div class="classic-note">${noteLabel}${noteBody}</div>`;
     }
 
-    // Terms box — "Terms & Conditions:" bold, baaki text normal
     let termsHtml = "";
     const termsRaw = (state.termsText || "").trim();
     if (termsRaw) {
@@ -3673,7 +3664,6 @@ function renderModernPreview(sheet) {
         `;
     }
 
-    // Left & Right Bottom Sections
     const leftSections = state.sections.filter(s => s.visible && s.column !== "right");
     const rightSections = state.sections.filter(s => s.visible && s.column === "right");
 
