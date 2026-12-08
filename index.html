@@ -1929,7 +1929,7 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a::-webkit-scrollbar-thumb,#t-a ::-webkit-scrollbar-thumb{background:#c5a059;border-radius:9999px}
 #t-a::-webkit-scrollbar-thumb:hover,#t-a ::-webkit-scrollbar-thumb:hover{background:#9a7b3e}
 #t-a .a4-wrapper{display:flex;justify-content:center;align-items:flex-start;width:100%;overflow-x:auto;padding-bottom:2rem}
-#t-a .a4-sheet{width:210mm;min-height:297mm;height:297mm;background-color:#ffffff;background-image:radial-gradient(circle at top right,#fdfbf7 0%,#ffffff 45%,#faf6f0 100%);box-shadow:0 12px 35px rgba(0,0,0,0.14);border:1px solid #e5dccb;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transform-origin:top center;transition:transform 0.2s ease}
+#t-a .a4-sheet{width:210mm;min-height:297mm;height:297mm;flex-shrink:0;background-color:#ffffff;background-image:radial-gradient(circle at top right,#fdfbf7 0%,#ffffff 45%,#faf6f0 100%);box-shadow:0 12px 35px rgba(0,0,0,0.14);border:1px solid #e5dccb;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transform-origin:top center;transition:transform 0.2s ease}
 #t-a .a4-inner-border{position:absolute;inset:5mm;border:1.5px solid #c5a059;border-radius:6px;pointer-events:none;z-index:1}
 #t-a .a4-content{position:relative;z-index:2;padding:8.5mm 10mm 0 10mm;display:flex;flex-direction:column;flex:1;justify-content:space-between}
 #t-a .ornament-line{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}
@@ -1974,18 +1974,6 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a .t2-sig-box{width:38%;text-align:center}
 #t-a .t2-sig-line{border-top:1px solid #64748b;padding-top:4px;font-size:8.6pt;font-weight:700;color:#1e293b}
 @media screen and (max-width:1280px){#t-a .a4-wrapper{justify-content:flex-start}}
-@media print{
-@page{size:A4 portrait;margin:0}
-body.ag-new-print{background:#ffffff !important}
-body.ag-new-print header,body.ag-new-print .bottom-nav{display:none !important}
-body.ag-new-print #t-a{display:block !important}
-body.ag-new-print #t-a .no-print{display:none !important}
-body.ag-new-print #t-a .main-layout{display:block !important;padding:0 !important;margin:0 !important;width:210mm !important}
-body.ag-new-print #t-a .preview-pane{width:210mm !important;height:297mm !important;padding:0 !important;margin:0 !important;background:none !important;overflow:visible !important;max-height:none !important}
-body.ag-new-print #t-a .a4-wrapper{padding:0 !important;margin:0 !important;overflow:visible !important;display:block !important}
-body.ag-new-print #t-a .a4-sheet{width:210mm !important;height:297mm !important;min-height:297mm !important;max-height:297mm !important;margin:0 !important;box-shadow:none !important;border:none !important;transform:none !important}
-body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
-}
 /* ===== Tailwind utilities used by the agreement panel — scoped to #t-a ===== */
 #t-a .block{display:block}
 #t-a .flex{display:flex}
@@ -2033,6 +2021,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .px-2\.5{padding-left:10px;padding-right:10px}
 #t-a .px-3{padding-left:12px;padding-right:12px}
 #t-a .px-4{padding-left:16px;padding-right:16px}
+#t-a .px-7{padding-left:28px;padding-right:28px}
 #t-a .py-0\.5{padding-top:2px;padding-bottom:2px}
 #t-a .py-1{padding-top:4px;padding-bottom:4px}
 #t-a .py-1\.5{padding-top:6px;padding-bottom:6px}
@@ -2050,9 +2039,11 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .mt-2{margin-top:8px}
 #t-a .mt-2\.5{margin-top:10px}
 #t-a .mb-1{margin-bottom:4px}
+#t-a .mb-1\.5{margin-bottom:6px}
 #t-a .mb-2{margin-bottom:8px}
 #t-a .mb-3{margin-bottom:12px}
 #t-a .ml-1{margin-left:4px}
+#t-a .mx-2{margin-left:8px;margin-right:8px}
 #t-a .mx-auto{margin-left:auto;margin-right:auto}
 #t-a .w-2{width:8px}
 #t-a .w-3\.5{width:14px}
@@ -2085,6 +2076,15 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .text-base{font-size:16px;line-height:24px}
 #t-a .text-lg{font-size:18px;line-height:28px}
 #t-a .text-\[11px\]{font-size:11px;line-height:16px}
+#t-a .text-\[10\.5pt\]{font-size:10.5pt;line-height:1.3}
+#t-a .text-\[11\.5pt\]{font-size:11.5pt;line-height:1.3}
+#t-a .text-\[10\.2pt\]{font-size:10.2pt;line-height:1.3}
+#t-a .text-\[22pt\]{font-size:22pt;line-height:1.25}
+#t-a .text-\[\#9a7b3e\]{color:#9a7b3e}
+#t-a .text-\[\#8c6625\]{color:#8c6625}
+#t-a .text-black{color:#000000}
+#t-a .bg-\[\#1c1c1c\]{background-color:#1c1c1c}
+#t-a .text-\[\#f5e6c8\]{color:#f5e6c8}
 #t-a .font-medium{font-weight:500}
 #t-a .font-semibold{font-weight:600}
 #t-a .font-bold{font-weight:700}
@@ -2137,6 +2137,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .bg-slate-100\/60{background-color:rgba(241,245,249,0.6)}
 #t-a .bg-slate-100\/80{background-color:rgba(241,245,249,0.8)}
 #t-a .bg-red-600{background-color:#dc2626}
+#t-a .bg-green-600{background-color:#16a34a}
 #t-a .bg-emerald-400{background-color:#34d399}
 #t-a .bg-black\/50{background-color:rgba(0,0,0,0.5)}
 #t-a .bg-white\/70{background-color:rgba(255,255,255,0.7)}
@@ -2174,7 +2175,6 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1)}
 #t-a .shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}
 #t-a .shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,0.25)}
-#t-a .shadow-amber-900\/30{box-shadow:0 10px 15px -3px rgba(120,53,15,0.3),0 4px 6px -4px rgba(120,53,15,0.3)}
 #t-a .transition{transition:all 0.15s ease}
 #t-a .outline-none{outline:none}
 #t-a .accent-amber-600{accent-color:#d97706}
@@ -2192,29 +2192,17 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 #t-a .hover\:bg-amber-700:hover{background-color:#b45309}
 #t-a .hover\:bg-amber-800:hover{background-color:#92400e}
 #t-a .hover\:bg-amber-50\/70:hover{background-color:rgba(255,251,235,0.7)}
+#t-a .hover\:bg-green-700:hover{background-color:#15803d}
 #t-a .hover\:text-red-400:hover{color:#f87171}
 #t-a .hover\:text-red-600:hover{color:#dc2626}
 #t-a .hover\:border-slate-400:hover{border-color:#94a3b8}
 #t-a .hover\:border-amber-500:hover{border-color:#f59e0b}
 #t-a .hover\:border-amber-600:hover{border-color:#d97706}
 #t-a .hover\:border-slate-700:hover{border-color:#334155}
-#t-a .hover\:from-amber-500:hover{background-image:linear-gradient(to right,#f59e0b,#fbbf24)}
 #t-a .focus\:outline-none:focus{outline:none}
 #t-a .focus\:ring-2:focus{box-shadow:0 0 0 2px rgba(245,158,11,0.45)}
 #t-a .focus\:border-amber-500:focus{border-color:#f59e0b}
 #t-a .focus\:border-slate-700:focus{border-color:#334155}
-#t-a .text-\[10\.5pt\]{font-size:10.5pt;line-height:1.3}
-#t-a .text-\[11\.5pt\]{font-size:11.5pt;line-height:1.3}
-#t-a .text-\[10\.2pt\]{font-size:10.2pt;line-height:1.3}
-#t-a .text-\[22pt\]{font-size:22pt;line-height:1.25}
-#t-a .text-\[\#9a7b3e\]{color:#9a7b3e}
-#t-a .text-\[\#8c6625\]{color:#8c6625}
-#t-a .text-black{color:#000000}
-#t-a .bg-\[\#1c1c1c\]{background-color:#1c1c1c}
-#t-a .text-\[\#f5e6c8\]{color:#f5e6c8}
-#t-a .px-7{padding-left:28px;padding-right:28px}
-#t-a .mb-1\.5{margin-bottom:6px}
-#t-a .mx-2{margin-left:8px;margin-right:8px}
 @media (min-width:640px){
 #t-a .sm\:inline{display:inline}
 #t-a .sm\:text-sm{font-size:14px;line-height:20px}
@@ -2240,7 +2228,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
 </style>
 <!-- TAB 6: AGREEMENTS -->
   <div id="t-a" style="display: none;">
-    <!-- Top Navigation / Action Bar (Hidden in Print) -->
+    <!-- Top Navigation / Action Bar -->
     <header class="no-print bg-stone-900 text-white border-b border-amber-600/40 sticky top-0 z-40 shadow-md">
         <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -2249,7 +2237,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
                 </div>
                 <div>
                     <h1 class="font-bold text-base sm:text-lg tracking-wide text-amber-300 leading-tight">Agreement Generator</h1>
-                    <p class="text-xs text-stone-400">Customize &amp; Print A4 Labour Rate Lists</p>
+                    <p class="text-xs text-stone-400">Customize &amp; Share A4 Labour Rate Lists on WhatsApp</p>
                 </div>
             </div>
 
@@ -2275,10 +2263,10 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
                     <span class="hidden sm:inline">Reset Default</span>
                 </button>
 
-                <!-- Print / Save PDF Button -->
-                <button onclick="agNPrint()" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-stone-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-900/30 transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                    <span>Print / Save PDF</span>
+                <!-- WhatsApp PDF Share Button -->
+                <button onclick="agNShareWhatsAppPdf()" type="button" id="agNShareBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    <span>WhatsApp PDF Share</span>
                 </button>
             </div>
         </div>
@@ -2287,7 +2275,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
     <!-- Main Split-Screen Workspace -->
     <main class="main-layout flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 p-0 lg:p-5">
 
-        <!-- LEFT PANEL: Customization Form (Hidden on Print) -->
+        <!-- LEFT PANEL: Customization Form -->
         <section id="agNLeftPanel" class="no-print lg:col-span-5 bg-white lg:rounded-2xl shadow-sm border-b lg:border border-stone-200 p-4 sm:p-5 lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto space-y-5">
 
             <!-- Mobile Tab Switcher (Only visible on small screens) -->
@@ -2724,7 +2712,7 @@ body.ag-new-print #t-a{-webkit-print-color-adjust:exact !important;print-color-a
         <!-- RIGHT PANEL: Live A4 Preview Sheet -->
         <section id="previewPaneContainer" class="preview-pane lg:col-span-7 flex flex-col items-center bg-stone-200/70 lg:rounded-2xl p-3 sm:p-5 border border-stone-300/80 lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto">
 
-            <!-- Preview Controls Bar (Hidden on Print) -->
+            <!-- Preview Controls Bar -->
             <div class="no-print w-full max-w-[210mm] flex items-center justify-between mb-3 px-1">
                 <div class="flex items-center gap-2">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
@@ -3379,16 +3367,58 @@ function autoFitPreview() {
     if (zl) zl.textContent = Math.round(currentZoom * 100) + "%";
 }
 
-// Print with print-only body class so only the A4 sheet prints
-function agNPrint() {
-    document.body.classList.add("ag-new-print");
-    const done = function () {
-        document.body.classList.remove("ag-new-print");
-        window.removeEventListener("afterprint", done);
-    };
-    window.addEventListener("afterprint", done);
-    setTimeout(function () { window.print(); }, 60);
-    setTimeout(done, 5000);
+// WhatsApp PDF Share — A4 sheet ka PDF banake WhatsApp share sheet me bhejta hai.
+// Print button ki jagah yahi ek button hai: ek tap me PDF banta hai + WhatsApp khulta hai.
+async function agNShareWhatsAppPdf() {
+    const sheet = document.getElementById("a4Sheet");
+    const btn = document.getElementById("agNShareBtn");
+    const oldHtml = btn ? btn.innerHTML : "";
+    if (!sheet) return;
+    if (btn) { btn.disabled = true; btn.innerHTML = "⏳ PDF ban rahi hai..."; }
+    try {
+        // Sheet ka clone #t-a ke andar off-screen banate hain taaki scoped CSS clone pe bhi lage
+        // aur dikh rahi sheet ka zoom/scroll capture pe asar na kare.
+        const tA = document.getElementById("t-a");
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:fixed;left:-10000px;top:0;width:210mm;background:#ffffff;overflow:visible;";
+        const clone = sheet.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.style.transform = "none";
+        clone.style.margin = "0";
+        holder.appendChild(clone);
+        tA.appendChild(holder);
+        let canvas;
+        try {
+            await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+            canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: "#ffffff", logging: false });
+        } finally {
+            holder.remove();
+        }
+        const pdf = getJsPdfInstance("p", "mm", "a4");
+        addCanvasToPdfSmart(pdf, canvas);
+        const blob = pdf.output("blob");
+        const siteName = (state.workSite || "Site").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "Site";
+        const fname = "Shukla-Marble-Agreement-" + siteName + "-" + new Date().toISOString().slice(0, 10) + ".pdf";
+        const file = new File([blob], fname, { type: "application/pdf" });
+        const msg = "Shukla Marble Contractor — " + (state.docTitle || "Labour Rate List") + "\nWork Site: " + (state.workSite || "") + "\n\nA4 Agreement PDF attached.";
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "Shukla Marble Agreement", text: msg });
+            showToast("WhatsApp par share ho gaya");
+        } else {
+            // Fallback: PDF download + WhatsApp kholo (user chat me PDF attach karke bhej dega)
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = fname; a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+            window.open("https://wa.me/?text=" + encodeURIComponent(msg + "\n\n(PDF download ho gayi hai — chat me attach karke bhej dein)"), "_blank");
+            showToast("PDF download ho gayi — WhatsApp me attach karke bhejein");
+        }
+    } catch (e) {
+        console.warn("WhatsApp PDF share failed", e);
+        showToast("Share nahi ho paya — dobara try karein");
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+    }
 }
 
 function escapeHtml(s) {
@@ -3982,7 +4012,6 @@ function showToast(msg) {
     _agToastT = setTimeout(function () { t.classList.add("hidden"); }, 2500);
 }
 </script>
-
 <!-- Professional Karigar Profile -->
   <div id="karigarProfileOverlay" class="kp-overlay" onclick="if(event.target===this)closeKarigarProfile()">
     <div class="kp-box" role="dialog" aria-modal="true" aria-labelledby="kpName">
@@ -4325,6 +4354,7 @@ function startListen() {
   });
   db.ref("companies/" + company + "/agreements").on("value", (s) => {
     agreements = s.val() || {};
+    renderSavedList();
   });
   db.ref("companies/" + company + "/expenses").on("value", (s) => {
     expenses = smFixNums(s.val(), { amt: 0 });
@@ -7675,6 +7705,498 @@ function makeReport() {
     </div>
   `;
 }
+function showAg(t) {
+  const agI = document.getElementById("ag-i");
+  const agT = document.getElementById("ag-t");
+  const btI = document.getElementById("ag-bt-i");
+  const btT = document.getElementById("ag-bt-t");
+  if (agI) agI.style.display = t === "i" ? "block" : "none";
+  if (agT) agT.style.display = t === "t" ? "block" : "none";
+  if (btI) btI.classList.toggle("active", t === "i");
+  if (btT) btT.classList.toggle("active", t === "t");
+}
+const italianDefault = [
+  {
+    title: "ITALIAN MARBLE",
+    type: "dual",
+    left: { sub: "Italian Grey/Beige", items: [{ n: "Floor fitting", r: "Rs 60/sq ft" }, { n: "Wall cladding", r: "Rs 100/sq ft" }] },
+    right: { sub: "White Italian", items: [{ n: "Floor fitting", r: "Rs 80/sq ft" }, { n: "Wall cladding", r: "Rs 120/sq ft" }] }
+  },
+  {
+    title: "CUTTING & MOLDING (For Italian Grey and Beige)",
+    type: "single",
+    items: [
+      { n: "Skirting patti (below 12 inch)", r: "Rs 60/R ft" },
+      { n: "Molding - tapar/half round/taccar", r: "Rs 100/R ft" },
+      { n: "45\xB0 degree cutting", r: "Rs 60/R ft" },
+      { n: "Classic molding (as per design)", r: "As per design" },
+      { n: "6mm groove", r: "Rs 60/R ft" },
+      { n: "8mm groove", r: "Rs 60/R ft" },
+      { n: "12mm groove", r: "Rs 100/R ft" }
+    ]
+  },
+  {
+    title: "CUTTING & MOLDING (For White Italian)",
+    type: "single",
+    items: [
+      { n: "Skirting patti (below 12 inch)", r: "Rs 80/R ft" },
+      { n: "Molding - tapar/half round/taccar", r: "Rs 120/R ft" },
+      { n: "45\xB0 degree cutting", r: "Rs 100/R ft" },
+      { n: "Classic molding (as per design)", r: "As per design" },
+      { n: "6mm groove", r: "Rs 80/R ft" },
+      { n: "8mm groove", r: "Rs 80/R ft" },
+      { n: "12mm groove", r: "Rs 120/R ft" }
+    ]
+  },
+  {
+    title: "GRANITE",
+    type: "single",
+    items: [
+      { n: "Granite fitting (big size, 16mm)", r: "Rs 50/R ft" },
+      { n: "Designer granite patti", r: "Rs 25/R ft" },
+      { n: "Granite molding", r: "Same as italian" }
+    ]
+  },
+  {
+    title: "TILE WORK (Separate Section)",
+    type: "single",
+    items: [
+      { n: "Tile fitting (on-site)", r: "As per tile size" },
+      { n: "Tile fitting All Sizes", r: "Rs 50/sq ft" },
+      { n: "Tile patti", r: "Rs 50/R ft" }
+    ]
+  },
+  {
+    title: "EXTRA WORK",
+    type: "single",
+    items: [
+      { n: "Manhole steel fitting", r: "Rs 800/pc" },
+      { n: "Epoxy grouting", r: "Rs 100/sq ft" },
+      { n: "Counter washbasin (simple)", r: "Rs 1500/pc" },
+      { n: "Sink fitting", r: "Rs 500/pc" },
+      { n: "Fibermesh grinding (50% area)", r: "Rs 10/sq ft" }
+    ]
+  }
+];
+function safeLoad(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : JSON.parse(JSON.stringify(d)); } catch (e) { return JSON.parse(JSON.stringify(d)); } }
+function safeSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+let italianData = safeLoad("shukla_italian_v27", italianDefault);
+let agOpen = { it: {}, tile: {} };
+function toggleAgSec(kind, si, head) {
+  agOpen[kind][si] = !agOpen[kind][si];
+  const body = head.nextElementSibling;
+  if (body) body.style.display = agOpen[kind][si] ? "block" : "none";
+  const chev = head.querySelector(".chev");
+  if (chev) chev.textContent = agOpen[kind][si] ? "\u25BE" : "\u25B8";
+}
+window.toggleAgSec = toggleAgSec;
+function renderEditorItalian() {
+  const ed = document.getElementById("editorItalian");
+  if (!ed) return;
+  ed.innerHTML = "";
+  italianData.forEach((sec, si) => {
+    const _open = !!agOpen.it[si];
+    const _cnt = sec.type === "dual" ? ((sec.left?.items?.length || 0) + (sec.right?.items?.length || 0)) : (sec.items?.length || 0);
+    let html = `<div class="ag-edit-box">
+      <div class="ag-sec-head" onclick="toggleAgSec('it', ${si}, this)"><b>${mEsc(sec.title) || "Section"}</b><small>${_cnt} \u0932\u093E\u0907\u0928</small><span class="chev">${_open ? "\u25BE" : "\u25B8"}</span></div>
+      <div class="ag-sec-body" style="display:${_open ? "block" : "none"}">
+      <input class="input" value="${mEsc(sec.title)}" oninput="italianData[${si}].title=this.value;renderItalian()" placeholder="Section Title">
+      <button class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:6px 10px;margin-top:6px" onclick="removeSecIt(${si})">\u274C Delete</button>`;
+    if (sec.type === "dual") {
+      ["left", "right"].forEach((side) => {
+        html += `<div style="border:1.5px solid #EEF2FF;margin:8px 0;padding:8px;border-radius:12px">
+          <b>${side.toUpperCase()}: ${sec[side].sub}</b>
+          <input class="input" value="${sec[side].sub}" oninput="italianData[${si}]['${side}'].sub=this.value;renderItalian()">`;
+        sec[side].items.forEach((it, ii) => {
+          html += `<div class="ag-item-row">
+            <input class="input" value="${it.n}" oninput="italianData[${si}]['${side}'].items[${ii}].n=this.value;renderItalian()" placeholder="Work">
+            <input class="input" value="${it.r}" oninput="italianData[${si}]['${side}'].items[${ii}].r=this.value;renderItalian()" placeholder="Rate">
+            <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemIt(${si},'${side}',${ii})">X</button>
+          </div>`;
+        });
+        html += `<button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemIt(${si},'${side}')">+ Line</button></div>`;
+      });
+    } else {
+      sec.items.forEach((it, ii) => {
+        html += `<div class="ag-item-row">
+          <input class="input" value="${it.n}" oninput="italianData[${si}].items[${ii}].n=this.value;renderItalian()" placeholder="Work">
+          <input class="input" value="${it.r}" oninput="italianData[${si}].items[${ii}].r=this.value;renderItalian()" placeholder="Rate">
+          <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemIt(${si},'single',${ii})">X</button>
+        </div>`;
+      });
+      html += `<button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemIt(${si},'single')">+ Line</button>`;
+    }
+    html += `</div></div>`;
+    ed.innerHTML += html;
+  });
+}
+function renderItalian() {
+  const body = document.getElementById("italianPreviewBody");
+  if (!body) return;
+  const cSite = document.getElementById("cSite");
+  const cName = document.getElementById("cName");
+  const cPhone = document.getElementById("cPhone");
+  const cDate = document.getElementById("cDate");
+  const site = cSite?.value || "";
+  const name = cName?.value || "";
+  const phone = cPhone?.value || "";
+  const dateVal = cDate?.value || "";
+  const dateTxt = dateVal ? new Date(dateVal).toLocaleDateString("en-IN") : (/* @__PURE__ */ new Date()).toLocaleDateString("en-IN");
+  const top = `<div style="display:flex;flex-wrap:wrap;gap:12px;background:#0F172A;color:#FFFFFF;padding:10px 14px;font-size:11.5px;font-weight:700;border-bottom:2px solid #F59E0B">
+    <span>\u{1F3DB}\uFE0F Work Site: ${site || "____"}</span>
+    <span>\u{1F464} Client: ${name || "____"}</span>
+    <span>\u{1F4F1} Ph: ${phone || "____"}</span>
+    <span>\u{1F4C5} Date: ${dateTxt}</span>
+  </div>`;
+  let html = top;
+  const s0 = italianData[0];
+  html += `<div class="italian-sec-title">ITALIAN MARBLE</div><div class="italian-grid"><div class="italian-col"><div style="font-weight:900;text-align:center;text-decoration:underline;font-size:12px">${s0.left.sub}</div>`;
+  s0.left.items.forEach((it) => {
+    html += `<div class="italian-item"><span>\u2022 ${it.n}</span><span><b>${it.r}</b></span></div>`;
+  });
+  html += `</div><div class="italian-col"><div style="font-weight:900;text-align:center;text-decoration:underline;font-size:12px">${s0.right.sub}</div>`;
+  s0.right.items.forEach((it) => {
+    html += `<div class="italian-item"><span>\u2022 ${it.n}</span><span><b>${it.r}</b></span></div>`;
+  });
+  html += `</div></div>`;
+  for (let i = 1; i < italianData.length; i++) {
+    const sec = italianData[i];
+    html += `<div class="italian-sec-title">${mEsc(sec.title)}</div><div class="italian-col" style="border:0.5px solid #FCD34D">`;
+    (sec.items || []).forEach((it) => {
+      html += `<div class="italian-item"><span>\u2022 ${it.n}</span><span><b>${it.r}</b></span></div>`;
+    });
+    html += `</div>`;
+  }
+  body.innerHTML = html;
+  safeSave("shukla_italian_v27", italianData);
+}
+function addItemIt(si, side) {
+  if (side === "single") italianData[si].items.push({ n: "", r: "" });
+  else italianData[si][side].items.push({ n: "", r: "" });
+  renderEditorItalian();
+  renderItalian();
+}
+function removeItemIt(si, side, ii) {
+  if (side === "single") italianData[si].items.splice(ii, 1);
+  else italianData[si][side].items.splice(ii, 1);
+  renderEditorItalian();
+  renderItalian();
+}
+function removeSecIt(si) {
+  if (confirm("Delete?")) {
+    agOpen.it = {};
+    italianData.splice(si, 1);
+    renderEditorItalian();
+    renderItalian();
+  }
+}
+function addSecItalian() {
+  italianData.push({ title: "NEW SECTION", type: "single", items: [{ n: "", r: "" }] });
+  agOpen.it[italianData.length - 1] = true;
+  renderEditorItalian();
+  renderItalian();
+}
+function resetItalian() {
+  if (confirm("Reset?")) {
+    italianData = JSON.parse(JSON.stringify(italianDefault));
+    agOpen.it = {};
+    renderEditorItalian();
+    renderItalian();
+  }
+}
+const tileDefault = [
+  {
+    title: "SECTION 1 \u2022 BATHROOM WORK",
+    items: [
+      { n: "Wall & Floor Tile (6x4)", r: "Rs 58/sq ft" },
+      { n: "Patti", r: "Rs 58/R ft" },
+      { n: "Epoxy", r: "Rs 10/R ft" }
+    ]
+  },
+  {
+    title: "SECTION 2 \u2022 FLOORING (Without PCC)",
+    items: [
+      { n: "Floor Tile (6x4)", r: "Rs 48/sq ft" },
+      { n: "Skirting", r: "Rs 48/R ft" },
+      { n: "Floor Tile (2x2) 9mm", r: "Rs 40/sq ft" },
+      { n: "Floor Tile (2x2) 15mm", r: "Rs 50/sq ft" }
+    ]
+  },
+  {
+    title: "SECTION 3 \u2022 GRANITE WORK",
+    items: [
+      { n: "Granite Floor & Stair", r: "Rs 50/ft" },
+      { n: "Wall Cladding / Window Frame", r: "Rs 100/ft" },
+      { n: "Granite Moulding Without Polish", r: "Rs 30/R ft" },
+      { n: "Granite Moulding With Polish", r: "Rs 50/R ft" },
+      { n: "Kitchen Slab Composite", r: "Rs 100/ft" },
+      { n: "Patti (design based)", r: "Rs 100/R ft" },
+      { n: "Elevation Tile/Marble", r: "Rs 100+ onwards" }
+    ]
+  },
+  {
+    title: "SECTION 4 \u2022 EXTRA CHARGES",
+    items: [
+      { n: "L Corner Cutting", r: "Rs 45/R ft" },
+      { n: "45\xB0 Degree Cutting", r: "Rs 100/R ft" },
+      { n: "Counter Washbasin Cutting", r: "Rs 800/pc extra" },
+      { n: "Manhole Steel Fitting", r: "Rs 1000 extra" },
+      { n: "Wall Grinding (painted wall)", r: "Rs 10/ft" }
+    ]
+  }
+];
+let tileData = safeLoad("shukla_tile_v27", tileDefault);
+function renderEditorTile() {
+  const ed = document.getElementById("editorTile");
+  if (!ed) return;
+  ed.innerHTML = "";
+  tileData.forEach((sec, si) => {
+    const _open = !!agOpen.tile[si];
+    let html = `<div class="ag-edit-box">
+      <div class="ag-sec-head" onclick="toggleAgSec('tile', ${si}, this)"><b>${mEsc(sec.title) || "Section"}</b><small>${sec.items?.length || 0} \u0932\u093E\u0907\u0928</small><span class="chev">${_open ? "\u25BE" : "\u25B8"}</span></div>
+      <div class="ag-sec-body" style="display:${_open ? "block" : "none"}">
+      <input class="input" value="${mEsc(sec.title)}" oninput="tileData[${si}].title=this.value;renderTile()" placeholder="Section Title">
+      <button class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:6px 10px;margin-top:6px" onclick="removeSecTile(${si})">\u274C Delete</button>`;
+    sec.items.forEach((it, ii) => {
+      html += `<div class="ag-item-row">
+        <input class="input" value="${it.n}" oninput="tileData[${si}].items[${ii}].n=this.value;renderTile()">
+        <input class="input" value="${it.r}" oninput="tileData[${si}].items[${ii}].r=this.value;renderTile()">
+        <button class="btn-sm" style="background:#FEE2E2" onclick="removeItemTile(${si},${ii})">X</button>
+      </div>`;
+    });
+    html += `<button class="btn-sm" style="background:#EEF2FF;color:#6366F1" onclick="addItemTile(${si})">+ Line</button></div></div>`;
+    ed.innerHTML += html;
+  });
+}
+function renderTile() {
+  const body = document.getElementById("tilePreviewBody");
+  if (!body) return;
+  const tSite = document.getElementById("tSite");
+  const tMob = document.getElementById("tMob");
+  const tDate = document.getElementById("tDate");
+  const site = tSite?.value || "";
+  const mob = tMob?.value || "";
+  const d = tDate?.value || "";
+  const dTxt = d ? new Date(d).toLocaleDateString("en-IN") : "2026";
+  let html = `
+    <div class="tile-head">
+      <h2>SHUKLA MARBLE CONTRACTOR</h2>
+      <div style="font-size:13px;color:#1E293B;font-weight:600">Krishan Gopal Shukla \u2022 Tile & Marble Specialist</div>
+      <div style="font-size:11px;color:#64748B">Mob: ${mob || "____"}</div>
+      <div class="tile-badge">Labour Rate List \u2022 ${dTxt}</div>
+      <div style="color:#8C5E2F;font-weight:700;font-size:12px;margin-top:4px">\u{1F4CD} Work Site: ${site || "____"}</div>
+    </div>
+  `;
+  tileData.forEach((sec, idx) => {
+    const icons = ["\u{1F6C1}", "\u{1F9F1}", "\u{1FAA8}", "\u2699\uFE0F"];
+    html += `
+      <div class="tile-sec">
+        <div class="tile-sec-h">
+          <i>${icons[idx] || "\u2022"}</i> ${mEsc(sec.title)}
+        </div>
+        <div class="tile-sec-b">
+    `;
+    sec.items.forEach((it) => {
+      html += `<div class="tile-row"><span>\u2022 ${it.n}</span><span><b>${it.r}</b></span></div>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `
+    <div style="margin:12px 14px;background:#FFF9EB;padding:10px 14px;border-radius:10px;font-size:11px;border:1px dashed #D4AF37;color:#92400E">
+      \u{1F4A1} <b>NOTE:</b> Patti less than 12 inch will be calculated in running feet.
+    </div>
+    <div style="background:#0F1E3D;color:#E8D5B5;text-align:center;padding:10px;font-size:11.5px;letter-spacing:1.5px;font-weight:700">
+      Professional \u2022 Reliable \u2022 Quality Work
+    </div>
+  `;
+  body.innerHTML = html;
+  safeSave("shukla_tile_v27", tileData);
+}
+function addItemTile(si) {
+  tileData[si].items.push({ n: "", r: "" });
+  renderEditorTile();
+  renderTile();
+}
+function removeItemTile(si, ii) {
+  tileData[si].items.splice(ii, 1);
+  renderEditorTile();
+  renderTile();
+}
+function removeSecTile(si) {
+  if (confirm("Delete?")) {
+    agOpen.tile = {};
+    tileData.splice(si, 1);
+    renderEditorTile();
+    renderTile();
+  }
+}
+function addSecTile() {
+  tileData.push({ title: "NEW SECTION", items: [{ n: "", r: "" }] });
+  agOpen.tile[tileData.length - 1] = true;
+  renderEditorTile();
+  renderTile();
+}
+function resetTile() {
+  if (confirm("Reset?")) {
+    tileData = JSON.parse(JSON.stringify(tileDefault));
+    agOpen.tile = {};
+    renderEditorTile();
+    renderTile();
+  }
+}
+async function shareImg(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false
+    });
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], `Shukla-Marble-${id}-${Date.now()}.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Shukla Marble Rate Card" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Shukla-Marble-${id}-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        alert("\u2705 Rate Card \u0921\u093E\u0909\u0928\u0932\u094B\u0921 \u0939\u094B \u0917\u092F\u093E! \u0905\u092C WhatsApp \u092A\u0930 \u092D\u0947\u091C\u0947\u0902\u0964");
+        setTimeout(() => URL.revokeObjectURL(url), 2e3);
+      }
+    }, "image/png");
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+function saveAgreement(type) {
+  const id = editingAgId || Date.now().toString();
+  const obj = { type, created: Date.now(), date: fmtLocalDate(new Date()) };
+  if (type === "italian") {
+    const cSite = document.getElementById("cSite");
+    const cName = document.getElementById("cName");
+    const cPhone = document.getElementById("cPhone");
+    const cDate = document.getElementById("cDate");
+    obj.site = cSite?.value || "";
+    obj.client = cName?.value || "";
+    obj.phone = cPhone?.value || "";
+    obj.agDate = cDate?.value || "";
+    obj.data = JSON.parse(JSON.stringify(italianData));
+  } else {
+    const tSite = document.getElementById("tSite");
+    const tMob = document.getElementById("tMob");
+    const tDate = document.getElementById("tDate");
+    obj.site = tSite?.value || "";
+    obj.mob = tMob?.value || "";
+    obj.agDate = tDate?.value || "";
+    obj.data = JSON.parse(JSON.stringify(tileData));
+  }
+  db.ref("companies/" + company + "/agreements/" + id).set(obj).then(() => {
+    editingAgId = null;
+    alert("\u2705 Website par save ho gaya!");
+  });
+}
+function renderSavedList() {
+  const agSearch = document.getElementById("agSearch");
+  const q = (agSearch?.value || "").toLowerCase();
+  const box = document.getElementById("savedAgList");
+  if (!box) return;
+  const list = Object.entries(agreements).sort((a, b) => (b[1].created || 0) - (a[1].created || 0));
+  let html = "";
+  list.forEach(([aid, ag]) => {
+    const searchStr = ((ag.site || "") + " " + (ag.client || "") + " " + (ag.type || "")).toLowerCase();
+    if (q && !searchStr.includes(q)) return;
+    const d = ag.agDate ? new Date(ag.agDate).toLocaleDateString("en-IN") : ag.date || new Date(ag.created || Date.now()).toLocaleDateString("en-IN");
+    const badge = ag.type === "italian" ? "\u{1F1EE}\u{1F1F9} Italian" : "\u{1F9F1} Tile";
+    const siteTxt = ag.site || ag.client || "No Name";
+    html += `
+      <div class="saved-ag-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <b>${badge} - ${siteTxt}</b><br>
+            <small style="color:#64748B">${d} ${mEsc(ag.client ? "- " + ag.client : "")} ${mEsc(ag.phone ? "- " + ag.phone : "")} ${ag.mob ? "- " + ag.mob : ""}</small>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn-sm" style="background:#DBEAFE;color:#1E40AF" onclick="editSavedAg('${aid}')">Edit</button>
+            <button class="btn-sm" style="background:#DCFCE7;color:#166534" onclick="shareSavedAg('${aid}')">Share</button>
+            <button class="btn-sm" style="background:#FEE2E2;color:#991B1B" onclick="deleteSavedAg('${aid}')">X</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  box.innerHTML = html || '<div style="color:#94A3B8;padding:10px">\u0915\u094B\u0908 saved agreement \u0928\u0939\u0940\u0902 \u0939\u0948</div>';
+}
+function editSavedAg(aid) {
+  const ag = agreements[aid];
+  if (!ag) return;
+  editingAgId = aid;
+  if (ag.type === "italian") {
+    showAg("i");
+    italianData = JSON.parse(JSON.stringify(ag.data));
+    const cSite = document.getElementById("cSite");
+    const cName = document.getElementById("cName");
+    const cPhone = document.getElementById("cPhone");
+    const cDate = document.getElementById("cDate");
+    if (cSite) cSite.value = ag.site || "";
+    if (cName) cName.value = ag.client || "";
+    if (cPhone) cPhone.value = ag.phone || "";
+    if (cDate) cDate.value = ag.agDate || "";
+    renderEditorItalian();
+    renderItalian();
+    showTab("a");
+  } else {
+    showAg("t");
+    tileData = JSON.parse(JSON.stringify(ag.data));
+    const tSite = document.getElementById("tSite");
+    const tMob = document.getElementById("tMob");
+    const tDate = document.getElementById("tDate");
+    if (tSite) tSite.value = ag.site || "";
+    if (tMob) tMob.value = ag.mob || "";
+    if (tDate) tDate.value = ag.agDate || "";
+    renderEditorTile();
+    renderTile();
+    showTab("a");
+  }
+}
+function shareSavedAg(aid) {
+  const ag = agreements[aid];
+  if (!ag) return;
+  if (ag.type === "italian") {
+    italianData = JSON.parse(JSON.stringify(ag.data));
+    const cSite = document.getElementById("cSite");
+    const cName = document.getElementById("cName");
+    const cPhone = document.getElementById("cPhone");
+    const cDate = document.getElementById("cDate");
+    if (cSite) cSite.value = ag.site || "";
+    if (cName) cName.value = ag.client || "";
+    if (cPhone) cPhone.value = ag.phone || "";
+    if (cDate) cDate.value = ag.agDate || "";
+    renderItalian();
+    setTimeout(() => shareImg("italianCard"), 500);
+  } else {
+    tileData = JSON.parse(JSON.stringify(ag.data));
+    const tSite = document.getElementById("tSite");
+    const tMob = document.getElementById("tMob");
+    const tDate = document.getElementById("tDate");
+    if (tSite) tSite.value = ag.site || "";
+    if (tMob) tMob.value = ag.mob || "";
+    if (tDate) tDate.value = ag.agDate || "";
+    renderTile();
+    setTimeout(() => shareImg("tileCard"), 500);
+  }
+}
+function deleteSavedAg(aid) {
+  if (confirm("Delete?")) {
+    db.ref("companies/" + company + "/agreements/" + aid).remove();
+  }
+}
 window.toggleBox = toggleBox;
 window.showTab = showTab;
 window.startListen = startListen;
@@ -7714,6 +8236,27 @@ window.cancelEdit = cancelEdit;
 window.deleteEntry = deleteEntry;
 window.shareAsImage = shareAsImage;
 window.makeReport = makeReport;
+window.showAg = showAg;
+window.renderEditorItalian = renderEditorItalian;
+window.renderItalian = renderItalian;
+window.addItemIt = addItemIt;
+window.removeItemIt = removeItemIt;
+window.removeSecIt = removeSecIt;
+window.addSecItalian = addSecItalian;
+window.resetItalian = resetItalian;
+window.renderEditorTile = renderEditorTile;
+window.renderTile = renderTile;
+window.addItemTile = addItemTile;
+window.removeItemTile = removeItemTile;
+window.removeSecTile = removeSecTile;
+window.addSecTile = addSecTile;
+window.resetTile = resetTile;
+window.shareImg = shareImg;
+window.saveAgreement = saveAgreement;
+window.renderSavedList = renderSavedList;
+window.editSavedAg = editSavedAg;
+window.shareSavedAg = shareSavedAg;
+window.deleteSavedAg = deleteSavedAg;
 window.addSiteCost = addSiteCost;
 window.deleteSiteCost = deleteSiteCost;
 window.shiftEDate = shiftEDate;
@@ -8264,7 +8807,24 @@ async function downloadRateCardPdf() {
     shareAsImage();
   }
 }
-async function printPdfReport() {
+async function downloadAgreementPdf(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  try {
+    const canvas = await html2canvas(card, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff"
+    });
+    const pdf = getJsPdfInstance("p", "mm", "a4");
+    addCanvasToPdfSmart(pdf, canvas);
+    pdf.save(`Shukla_Marble_Agreement_${id}_${fmtLocalDate(new Date())}.pdf`);
+  } catch (err) {
+    console.error("Agreement PDF error:", err);
+    shareImg(id);
+  }
+}
+function printPdfReport() {
   window.print();
 }
 function downloadExcelBackup() {
@@ -8351,6 +8911,7 @@ window.closePdfBackup = closePdfBackup;
 window.renderPdfPreview = renderPdfPreview;
 window.downloadMonthlyPdf = downloadMonthlyPdf;
 window.downloadRateCardPdf = downloadRateCardPdf;
+window.downloadAgreementPdf = downloadAgreementPdf;
 window.printPdfReport = printPdfReport;
 window.downloadExcelBackup = downloadExcelBackup;
 window.exportExcel = downloadExcelBackup;
@@ -10133,6 +10694,17 @@ function bootstrap() {
   const mrMonth = document.getElementById("mrMonth");
   if (mrMonth) mrMonth.value = fmtLocalDate(new Date()).slice(0, 7);
   renderMaterial();
+  renderEditorItalian();
+  renderItalian();
+  renderEditorTile();
+  renderTile();
+  document.getElementById("cSite")?.addEventListener("input", renderItalian);
+  document.getElementById("cName")?.addEventListener("input", renderItalian);
+  document.getElementById("cPhone")?.addEventListener("input", renderItalian);
+  document.getElementById("cDate")?.addEventListener("change", renderItalian);
+  document.getElementById("tSite")?.addEventListener("input", renderTile);
+  document.getElementById("tMob")?.addEventListener("input", renderTile);
+  document.getElementById("tDate")?.addEventListener("change", renderTile);
   initFirebase();
 scheduleAutoBackup();
   guardPinProtectedFns();
@@ -11550,7 +12122,30 @@ if (document.readyState === "loading") {
 })();
 </script>
 
-
+<script>
+/* ===== Agreement preview: collapsed by default, auto-opens for PDF / WhatsApp export ===== */
+(function () {
+  function toggleAgPreview(k, force) {
+    const body = document.getElementById("agPrevBody" + k), btn = document.getElementById("agPrevBtn" + k);
+    if (!body) return;
+    const open = force !== undefined ? force : (body.style.display === "none");
+    body.style.display = open ? "block" : "none";
+    if (btn) btn.textContent = open ? "\u{1F441}\uFE0F Preview \u25BE" : "\u{1F441}\uFE0F Preview \u25B8";
+  }
+  window.toggleAgPreview = toggleAgPreview;
+  async function ensureAgPreview(id) {
+    const k = id === "italianCard" ? "It" : id === "tileCard" ? "Tile" : null;
+    if (!k) return;
+    const body = document.getElementById("agPrevBody" + k);
+    if (body && body.style.display === "none") { toggleAgPreview(k, true); await new Promise((r) => setTimeout(r, 200)); }
+  }
+  ["shareImg", "downloadAgreementPdf"].forEach((n) => {
+    const f = window[n];
+    if (typeof f !== "function") return;
+    window[n] = async function (id) { await ensureAgPreview(id); return f.apply(this, arguments); };
+  });
+})();
+</script>
 
 <script>
 /* ===== html2canvas inside popups: capture an off-screen clone (popup scroll/clip never affects the PDF/image) ===== */
