@@ -8811,8 +8811,8 @@ window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
-const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "materialSections", "settings", "finalAmount"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट" };
+const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "settings", "finalAmount"];
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट" };
 const BK_HIDE_COUNT = { settings: 1, finalAmount: 1 };
 let bkBusy = false;
 
@@ -8875,6 +8875,15 @@ async function bkSnapshot() {
   const parts = await Promise.all(keys.map((k) => root.child(k).once("value").then((s) => [k, s.val()])));
   const data = {};
   parts.forEach(([k, v]) => { if (v !== null && v !== undefined) data[k] = v; });
+  // NEW Agreement Generator (Classic/Modern) ka data sirf localStorage me hota hai — isko bhi backup me daalo
+  try {
+    const ag = {};
+    const dr = localStorage.getItem("shukla_marble_current_drafts_v2");
+    const sv = localStorage.getItem("shukla_marble_saved_agreements_v2");
+    if (dr) { try { ag.drafts = JSON.parse(dr); } catch (e) {} }
+    if (sv) { try { ag.savedSites = JSON.parse(sv); } catch (e) {} }
+    if (Object.keys(ag).length) data.agreementGenerator = ag;
+  } catch (e) {}
   return data;
 }
 function bkCounts(data) {
@@ -8882,6 +8891,7 @@ function bkCounts(data) {
   Object.keys(data || {}).forEach((k) => {
     if (k[0] === "_" || BK_HIDE_COUNT[k]) return;
     const v = data[k];
+    if (k === "agreementGenerator") { const s = v && Array.isArray(v.savedSites) ? v.savedSites.length : 0; const d = v && v.drafts && typeof v.drafts === "object" ? Object.keys(v.drafts).length : 0; c[k] = s + d; return; }
     if (v && typeof v === "object") c[k] = Object.keys(v).length;
   });
   return c;
@@ -8981,7 +8991,17 @@ async function bkRestore(data) {
   const jobs = [];
   Object.keys(data).forEach((k) => {
     if (!k || k[0] === "_" || k === "settings") return;
-    if (data[k] !== undefined && data[k] !== null) jobs.push(root.child(k).set(data[k]));
+    if (data[k] !== undefined && data[k] !== null) {
+      if (k === "agreementGenerator") {
+        // Naya Agreement Generator ka data localStorage me wapas daalo — Firebase me nahi
+        try {
+          if (data[k].drafts) localStorage.setItem("shukla_marble_current_drafts_v2", JSON.stringify(data[k].drafts));
+          if (data[k].savedSites) localStorage.setItem("shukla_marble_saved_agreements_v2", JSON.stringify(data[k].savedSites));
+        } catch (e) {}
+        return;
+      }
+      jobs.push(root.child(k).set(data[k]));
+    }
   });
   await Promise.all(jobs);
   try {
