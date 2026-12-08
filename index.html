@@ -1358,7 +1358,7 @@ img, canvas, svg, video { max-width: 100%; }
 .sm-edit-body > .card{margin:0 !important;padding:0 !important;border:0 !important;box-shadow:none !important;background:transparent !important}
 .sm-edit-body > .sm-in-edit{margin-top:0 !important}
 @keyframes smEditPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}</style></head>
-<body class="sm-page-out">
+<body class="">
   <!-- Header -->
   <header>
     <div style="font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px;">
@@ -1431,7 +1431,7 @@ img, canvas, svg, video { max-width: 100%; }
 
     <!-- SITES (merged from the old Site tab) -->
     <!-- quickFixBar removed -->
-    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 45ms;">
+    <div class="card ds-card sm-stagger" id="dsCard" style="animation-delay: 30ms;">
       <div class="ds-head">
         <div>
           <div class="ds-title">🏗️ साइट्स</div>
@@ -1492,7 +1492,7 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn btn-gold" onclick="addSiteCost()">सेव करो</button>
         <div id="scMsg" style="color: #16A34A; font-size: 12px; margin-top: 6px; font-weight: 700;"></div>
       </div>
-      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 90ms;">
+      <div class="card sm-stagger" id="payHolderCard" style="display: none; animation-delay: 60ms;">
       <div id="addPayBox2" style="display: none; margin-top: 12px;">
         <select id="spSite" class="input"></select>
         <div style="display: flex; gap: 8px;">
@@ -2078,16 +2078,20 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a .mb-3{margin-bottom:12px}
 #t-a .ml-1{margin-left:4px}
 #t-a .mx-2{margin-left:8px;margin-right:8px}
+#t-a .mx-3{margin-left:12px;margin-right:12px}
 #t-a .mx-auto{margin-left:auto;margin-right:auto}
+#t-a .mt-3{margin-top:12px}
 #t-a .w-2{width:8px}
 #t-a .w-3\.5{width:14px}
 #t-a .w-4{width:16px}
 #t-a .w-6{width:24px}
+#t-a .w-8{width:32px}
 #t-a .w-9{width:36px}
 #t-a .h-2{height:8px}
 #t-a .h-3\.5{height:14px}
 #t-a .h-4{height:16px}
 #t-a .h-6{height:24px}
+#t-a .h-8{height:32px}
 #t-a .h-9{height:36px}
 #t-a .w-full{width:100%}
 #t-a .min-w-0{min-width:0}
@@ -2239,6 +2243,8 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a .focus\:border-slate-700:focus{border-color:#334155}
 @media (min-width:640px){
 #t-a .sm\:inline{display:inline}
+#t-a .sm\:inline-flex{display:inline-flex}
+#t-a .sm\:block{display:block}
 #t-a .sm\:text-sm{font-size:14px;line-height:20px}
 #t-a .sm\:text-lg{font-size:18px;line-height:28px}
 #t-a .sm\:p-5{padding:20px}
@@ -2246,6 +2252,12 @@ img, canvas, svg, video { max-width: 100%; }
 #t-a .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #t-a .sm\:col-span-2{grid-column:span 2 / span 2}
 #t-a .sm\:max-w-\[200px\]{max-width:200px}
+#t-a .sm\:px-3{padding-left:12px;padding-right:12px}
+#t-a .sm\:px-4{padding-left:16px;padding-right:16px}
+#t-a .sm\:py-2{padding-top:8px;padding-bottom:8px}
+#t-a .sm\:py-3{padding-top:12px;padding-bottom:12px}
+#t-a .sm\:w-9{width:36px}
+#t-a .sm\:h-9{height:36px}
 }
 @media (min-width:1024px){
 #t-a .lg\:hidden{display:none}
@@ -2262,16 +2274,16 @@ img, canvas, svg, video { max-width: 100%; }
 </style>
 <!-- TAB 6: AGREEMENTS -->
   <div id="t-a" style="display: none;">
-    <!-- Top Navigation / Action Bar -->
+    <!-- Top Navigation / Action Bar — mobile pe compact -->
     <header class="no-print bg-stone-900 text-white border-b border-amber-600/40 sticky top-0 z-40 shadow-md">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center font-serif-luxury font-bold text-lg text-white shadow">
+        <div class="max-w-[1600px] mx-auto px-3 py-2 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center font-serif-luxury font-bold text-base sm:text-lg text-white shadow">
                     S
                 </div>
                 <div>
-                    <h1 class="font-bold text-base sm:text-lg tracking-wide text-amber-300 leading-tight">Agreement Generator</h1>
-                    <p class="text-xs text-stone-400">Customize &amp; Share A4 Labour Rate Lists on WhatsApp</p>
+                    <h1 class="font-bold text-sm sm:text-lg tracking-wide text-amber-300 leading-tight">Agreement Generator</h1>
+                    <p class="text-xs text-stone-400 hidden sm:block">Customize &amp; Share A4 Labour Rate Lists on WhatsApp</p>
                 </div>
             </div>
 
@@ -2286,19 +2298,19 @@ img, canvas, svg, video { max-width: 100%; }
                 </div>
 
                 <!-- Save Site Preset Button -->
-                <button onclick="openSaveModal()" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-amber-200 transition cursor-pointer">
+                <button onclick="openSaveModal()" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-amber-200 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                     <span>Save Site</span>
                 </button>
 
                 <!-- Reset Button -->
-                <button onclick="openResetModal()" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-stone-300 transition cursor-pointer">
+                <button onclick="openResetModal()" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-stone-300 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     <span class="hidden sm:inline">Reset Default</span>
                 </button>
 
                 <!-- WhatsApp PDF Share Button -->
-                <button onclick="agNShareWhatsAppPdf()" type="button" id="agNShareBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                <button onclick="agNShareWhatsAppPdf()" type="button" id="agNShareBtn" class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                     <span>WhatsApp PDF Share</span>
                 </button>
@@ -2306,17 +2318,17 @@ img, canvas, svg, video { max-width: 100%; }
         </div>
     </header>
 
+    <!-- Mobile Tab Switcher — PANELS KE BAHAR, taaki Preview se wapas Edit pe hamesha aa sake -->
+    <div class="no-print flex lg:hidden bg-stone-100 p-1 rounded-xl mx-3 mt-3">
+        <button id="tabEditBtn" onclick="switchMobileView('edit')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-amber-800 shadow-sm">1. Edit Details</button>
+        <button id="tabPreviewBtn" onclick="switchMobileView('preview')" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-600">2. View A4 Preview</button>
+    </div>
+
     <!-- Main Split-Screen Workspace -->
     <main class="main-layout flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 p-0 lg:p-5">
 
         <!-- LEFT PANEL: Customization Form -->
         <section id="agNLeftPanel" class="no-print lg:col-span-5 bg-white lg:rounded-2xl shadow-sm border-b lg:border border-stone-200 p-4 sm:p-5 lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto space-y-5">
-
-            <!-- Mobile Tab Switcher (Only visible on small screens) -->
-            <div class="flex lg:hidden bg-stone-100 p-1 rounded-xl mb-2">
-                <button id="tabEditBtn" onclick="switchMobileView('edit')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-amber-800 shadow-sm">1. Edit Details</button>
-                <button id="tabPreviewBtn" onclick="switchMobileView('preview')" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-600">2. View A4 Preview</button>
-            </div>
 
             <div id="editorFormContainer" class="space-y-5">
                 <!-- Template Switcher Card -->
@@ -2744,12 +2756,12 @@ img, canvas, svg, video { max-width: 100%; }
         </section>
 
         <!-- RIGHT PANEL: Live A4 Preview Sheet -->
-        <section id="previewPaneContainer" class="preview-pane lg:col-span-7 flex flex-col items-center bg-stone-200/70 lg:rounded-2xl p-3 sm:p-5 border border-stone-300/80 lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto">
+        <section id="previewPaneContainer" class="preview-pane lg:col-span-7 flex flex-col items-center bg-stone-200/70 lg:rounded-2xl p-3 sm:p-5 border border-stone-300/80 lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto" style="display: none;">
 
             <!-- Preview Controls Bar -->
             <div class="no-print w-full max-w-[210mm] flex items-center justify-between mb-3 px-1">
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+                    <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
                         A4 Sheet Preview (210mm × 297mm)
                     </span>
                     <span id="fitStatusBadge" class="text-xs font-medium text-emerald-700 hidden sm:inline">✓ Fits 1 Page Cleanly</span>
@@ -2758,7 +2770,7 @@ img, canvas, svg, video { max-width: 100%; }
                 <!-- Zoom Controls for Preview -->
                 <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-stone-300 shadow-xs">
                     <button type="button" onclick="adjustPreviewZoom(-0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="Zoom Out">-</button>
-                    <span id="zoomLevelText" class="text-xs font-semibold text-stone-700 min-w-[42px] text-center">-1%</span>
+                    <span id="zoomLevelText" class="text-xs font-semibold text-stone-700 min-w-[42px] text-center">100%</span>
                     <button type="button" onclick="adjustPreviewZoom(0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="Zoom In">+</button>
                     <button type="button" onclick="autoFitPreview()" class="ml-1 px-1.5 py-0.5 text-[11px] bg-stone-100 hover:bg-stone-200 rounded text-stone-700 font-medium">Fit</button>
                 </div>
@@ -2766,7 +2778,7 @@ img, canvas, svg, video { max-width: 100%; }
 
             <!-- Actual A4 Page Container -->
             <div class="a4-wrapper" id="a4Wrapper">
-                <div class="a4-sheet template-classic" id="a4Sheet" style="transform: scale(-0.01);">
+                <div class="a4-sheet template-classic" id="a4Sheet">
         <div class="a4-content classic-content">
             <header class="classic-header">
                 <h1 class="classic-title">SHUKLA MARBLE CONTRACTOR</h1>
@@ -3089,6 +3101,8 @@ window.addEventListener("DOMContentLoaded", () => {
     renderSectionsEditor();
     renderPreview();
     autoFitPreview();
+    // Mobile pe shuru me Edit view dikhao, Preview chhupa rahega
+    if (window.innerWidth < 1024) { switchMobileView("edit"); }
 });
 
 window.addEventListener("resize", () => {
@@ -3215,7 +3229,8 @@ function toggleOptionalContact(checked) {
     renderPreview();
 }
 
-// Mobile: switch between Edit form and A4 Preview
+// Mobile: switch between Edit form and A4 Preview.
+// Tab buttons panels ke BAHAR hain, isliye Preview se wapas Edit pe hamesha aa sakte ho.
 function switchMobileView(view) {
     const ed = document.getElementById("agNLeftPanel");
     const pv = document.getElementById("previewPaneContainer");
@@ -3232,28 +3247,47 @@ function switchMobileView(view) {
         if (pv) pv.style.display = "";
         if (bE) bE.className = "flex-1 py-2 text-xs font-bold rounded-lg text-stone-600";
         if (bP) bP.className = "flex-1 py-2 text-xs font-bold rounded-lg bg-white text-amber-800 shadow-sm";
+        // Preview ab visible hai — scale dobara nikalo taaki poora A4 ek screen me fit ho
+        requestAnimationFrame(function () { autoFitPreview(); });
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 }
 
-// Preview zoom controls
-function adjustPreviewZoom(delta) {
-    currentZoom = Math.min(1.6, Math.max(0.35, +(currentZoom + delta).toFixed(2)));
+// Preview zoom — ek hi jagah scale + wrapper height set hota hai.
+// (transform layout height nahi badalta, isliye wrapper ki height khud set karni padti hai,
+// warna sheet ke neeche badi khali jagah ban jati hai aur scroll karna padta hai.)
+function applyPreviewScale(scale) {
+    currentZoom = Math.min(1.6, Math.max(0.2, +scale.toFixed(3)));
     const sheet = document.getElementById("a4Sheet");
+    const wrap = document.getElementById("a4Wrapper");
     if (sheet) sheet.style.transform = "scale(" + currentZoom + ")";
     const zl = document.getElementById("zoomLevelText");
     if (zl) zl.textContent = Math.round(currentZoom * 100) + "%";
+    if (wrap && sheet && sheet.offsetHeight > 0) {
+        wrap.style.height = Math.round(sheet.offsetHeight * currentZoom) + "px";
+        wrap.style.paddingBottom = "0";
+    }
+}
+
+function adjustPreviewZoom(delta) {
+    applyPreviewScale(currentZoom + delta);
 }
 
 function autoFitPreview() {
     const wrap = document.getElementById("a4Wrapper");
     const sheet = document.getElementById("a4Sheet");
     if (!wrap || !sheet) return;
-    const avail = wrap.clientWidth - 8;
-    const full = 794; // 210mm at 96dpi
-    currentZoom = Math.min(1, +(avail / full).toFixed(3));
-    sheet.style.transform = "scale(" + currentZoom + ")";
-    const zl = document.getElementById("zoomLevelText");
-    if (zl) zl.textContent = Math.round(currentZoom * 100) + "%";
+    const availW = wrap.clientWidth - 8;
+    if (availW <= 0) return; // preview hidden hai — switchMobileView se dobara call hoga
+    const fullW = 794; // 210mm at 96dpi
+    let scale = availW / fullW;
+    // Mobile preview me poora A4 ek screen me fit karo (width + height dono se)
+    if (window.innerWidth < 1024 && sheet.offsetHeight > 0) {
+        const chrome = 300; // app header + panel header + tabs + controls bar
+        const availH = window.innerHeight - chrome;
+        if (availH > 200) scale = Math.min(scale, availH / sheet.offsetHeight);
+    }
+    applyPreviewScale(Math.min(1, scale));
 }
 
 // WhatsApp PDF Share — A4 sheet ka PDF banake WhatsApp share sheet me bhejta hai.
