@@ -1888,7 +1888,7 @@ img, canvas, svg, video { max-width: 100%; }
     <!-- Selected day entries -->
     <div class="card">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-        <span>🧾 मटेरियल - <span id="mDayTxt">08 दिस॰ 2026</span></span>
+        <span>🧾 मटेरियल - <span id="mDayTxt">10 दिस॰ 2026</span></span>
         <span id="mDayTotal" style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800;">0 एंट्री · ₹0</span>
       </h3>
       <div id="mDayList"><div style="color:#94A3B8;padding:12px;text-align:center;font-size:12px;">इस तारीख को कोई मटेरियल एंट्री नहीं</div></div>
@@ -6522,7 +6522,6 @@ function uploadLastBillPdf(input, siteId) {
   const file = input && input.files && input.files[0];
   if (!file) return;
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); input.value = ""; return; }
-  if (file.size > 2 * 1024 * 1024) { alert("PDF bahut bada hai. 2MB se chhota PDF chuno."); input.value = ""; return; }
   const reader = new FileReader();
   reader.onload = function () {
     const dataUrl = reader.result;
@@ -6539,7 +6538,6 @@ function makeBillPdfFromPhotos(input, siteId) {
   const files = Array.from((input && input.files) || []).filter(function (f) { return f.type && f.type.indexOf("image/") === 0; });
   if (input) input.value = "";
   if (!files.length) { alert("Koi photo select nahi hui."); return; }
-  if (files.length > 8) { alert("Zyada se zyada 8 photos ek saath chuno."); return; }
   const todayStr = new Date().toISOString().slice(0, 10);
   let photoPdfName = prompt("Is PDF ka naam kya rakhein?", "Bill-Photos-" + todayStr);
   if (photoPdfName === null) return;
@@ -6590,7 +6588,6 @@ function makeBillPdfFromPhotos(input, siteId) {
       });
       const dataUrl = pdf.output("dataurlstring");
       const b64 = dataUrl.split(",")[1] || "";
-      if (Math.round(b64.length * 0.75) > 2 * 1024 * 1024) { alert("PDF 2MB se bada ho gaya. Kam photos chuno."); return; }
       const raw = (sites[siteId] && sites[siteId].billPdfs) || [];
       const arr = Array.isArray(raw) ? raw.slice() : Object.values(raw);
       arr.push({ id: "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name: photoPdfName, date: photoPdfDate, pdf: dataUrl });
@@ -6626,7 +6623,6 @@ function addSiteBillPdf(input, siteId) {
   if (input) input.value = "";
   if (!file) return;
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); return; }
-  if (file.size > 2 * 1024 * 1024) { alert("PDF bahut bada hai. 2MB se chhota PDF chuno."); return; }
   const today = new Date().toISOString().slice(0, 10);
   let d = prompt("Is Bill PDF ki date kya hai? (YYYY-MM-DD)", today);
   if (d === null) return;
