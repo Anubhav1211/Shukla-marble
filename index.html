@@ -1888,7 +1888,7 @@ img, canvas, svg, video { max-width: 100%; }
     <!-- Selected day entries -->
     <div class="card">
       <h3 style="font-size: 14px; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-        <span>🧾 मटेरियल - <span id="mDayTxt">10 दिस॰ 2026</span></span>
+        <span>🧾 मटेरियल - <span id="mDayTxt">13 दिस॰ 2026</span></span>
         <span id="mDayTotal" style="background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 800;">0 एंट्री · ₹0</span>
       </h3>
       <div id="mDayList"><div style="color:#94A3B8;padding:12px;text-align:center;font-size:12px;">इस तारीख को कोई मटेरियल एंट्री नहीं</div></div>
@@ -6534,9 +6534,66 @@ function uploadLastBillPdf(input, siteId) {
   reader.onerror = function () { alert("PDF read nahi ho paya, dobara try karo."); };
   reader.readAsDataURL(file);
 }
+var billPhotosOrder = [];
+var billPhotosSiteId = null;
+var billPhotosUrls = [];
 function makeBillPdfFromPhotos(input, siteId) {
   const files = Array.from((input && input.files) || []).filter(function (f) { return f.type && f.type.indexOf("image/") === 0; });
   if (input) input.value = "";
+  if (!files.length) { alert("Koi photo select nahi hui."); return; }
+  billPhotosOrder = files;
+  billPhotosSiteId = siteId;
+  renderBillPhotosOrder();
+}
+function renderBillPhotosOrder() {
+  billPhotosUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  billPhotosUrls = [];
+  var box = document.getElementById("billPhotosOrderBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "billPhotosOrderBox";
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;border-top:3px solid #7C3AED;max-height:72vh;overflow:auto;padding:12px;box-shadow:0 -4px 24px rgba(0,0,0,.3);";
+    document.body.appendChild(box);
+  }
+  if (!billPhotosOrder.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.style.display = "block";
+  var html = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;"><b style="font-size:14px;">📷 Photos ka order set karo</b><span style="font-size:11px;color:#666;">↑ ↓ se order badlo, phir PDF Banao dabao</span></div>';
+  billPhotosOrder.forEach(function (f, idx) {
+    var url = URL.createObjectURL(f);
+    billPhotosUrls.push(url);
+    var nm = (f.name || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    html += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee;">'
+      + '<span style="font-weight:800;width:24px;text-align:center;font-size:14px;">' + (idx + 1) + '</span>'
+      + '<img src="' + url + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid #ddd;">'
+      + '<span style="flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + nm + '</span>'
+      + '<button type="button" onclick="moveBillPhoto(' + idx + ',-1)" ' + (idx === 0 ? "disabled" : "") + ' style="padding:5px 9px;border-radius:7px;border:1px solid #ddd;background:#fff;font-weight:800;">↑</button>'
+      + '<button type="button" onclick="moveBillPhoto(' + idx + ',1)" ' + (idx === billPhotosOrder.length - 1 ? "disabled" : "") + ' style="padding:5px 9px;border-radius:7px;border:1px solid #ddd;background:#fff;font-weight:800;">↓</button>'
+      + '<button type="button" onclick="removeBillPhoto(' + idx + ')" style="padding:5px 9px;border-radius:7px;border:1px solid #ddd;background:#fff;font-weight:800;">✕</button>'
+      + "</div>";
+  });
+  html += '<div style="display:flex;gap:8px;margin-top:10px;">'
+    + '<button type="button" onclick="buildBillPdfFromOrderedPhotos()" style="flex:1;background:#7C3AED;color:#fff;border:0;padding:11px;border-radius:10px;font-weight:800;font-size:14px;">✅ Isi Order me PDF Banao</button>'
+    + '<button type="button" onclick="cancelBillPhotosOrder()" style="background:#eee;border:0;padding:11px 14px;border-radius:10px;font-weight:800;">❌ Cancel</button>'
+    + "</div>";
+  box.innerHTML = html;
+}
+function moveBillPhoto(idx, dir) {
+  var n = idx + dir;
+  if (n < 0 || n >= billPhotosOrder.length) return;
+  var t = billPhotosOrder[idx]; billPhotosOrder[idx] = billPhotosOrder[n]; billPhotosOrder[n] = t;
+  renderBillPhotosOrder();
+}
+function removeBillPhoto(idx) {
+  billPhotosOrder.splice(idx, 1);
+  renderBillPhotosOrder();
+}
+function cancelBillPhotosOrder() {
+  billPhotosOrder = []; billPhotosSiteId = null;
+  renderBillPhotosOrder();
+}
+function buildBillPdfFromOrderedPhotos() {
+  const files = billPhotosOrder.slice();
+  const siteId = billPhotosSiteId;
   if (!files.length) { alert("Koi photo select nahi hui."); return; }
   const todayStr = new Date().toISOString().slice(0, 10);
   let photoPdfName = prompt("Is PDF ka naam kya rakhein?", "Bill-Photos-" + todayStr);
@@ -6547,9 +6604,8 @@ function makeBillPdfFromPhotos(input, siteId) {
   if (photoPdfDate === null) return;
   photoPdfDate = (photoPdfDate || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(photoPdfDate)) { alert("Date sahi format me likho: YYYY-MM-DD (jaise 2026-11-22)"); return; }
-  const lblSpan = input && input.parentElement ? input.parentElement.querySelector("span") : null;
-  const oldTxt = lblSpan ? lblSpan.textContent : "";
-  if (lblSpan) lblSpan.textContent = "⏳ PDF ban raha hai...";
+  var box = document.getElementById("billPhotosOrderBox");
+  if (box) box.innerHTML = '<div style="padding:18px;text-align:center;font-weight:800;font-size:14px;">⏳ PDF ban raha hai...</div>';
   function compressOne(file) {
     return new Promise(function (resolve, reject) {
       const url = URL.createObjectURL(file);
@@ -6594,13 +6650,14 @@ function makeBillPdfFromPhotos(input, siteId) {
       if (sites[siteId]) sites[siteId].billPdfs = arr;
       db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {
         try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
+        billPhotosOrder = []; billPhotosSiteId = null;
+        renderBillPhotosOrder();
         showSiteDetail(siteId);
       });
     } catch (e) {
       console.error("Bill photos PDF error:", e);
       alert("Photos se PDF nahi ban paya, dobara try karo.");
-    } finally {
-      if (lblSpan) lblSpan.textContent = oldTxt;
+      renderBillPhotosOrder();
     }
   })();
 }
