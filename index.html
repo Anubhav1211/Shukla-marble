@@ -1235,6 +1235,7 @@ img, canvas, svg, video { max-width: 100%; }
 .hz-tile.t-single .ic { background: rgba(255, 255, 255, 0.35); }
 .hz-tile.t-list { background: linear-gradient(145deg, #22A559, #166534); }
 .hz-tile.t-cal { background: linear-gradient(145deg, #6D70F5, #4338CA); }
+.hz-tile.t-wa { background: linear-gradient(145deg, #128C4B, #075E33); grid-column: span 2; min-height: 76px; }
 
 .ds-card { padding: 16px; }
 .ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
@@ -1428,6 +1429,7 @@ img, canvas, svg, video { max-width: 100%; }
       </div>
 
     </div>
+
 
     <!-- SITES (merged from the old Site tab) -->
     <!-- quickFixBar removed -->
@@ -1638,12 +1640,20 @@ img, canvas, svg, video { max-width: 100%; }
         <button class="btn btn-save" onclick="saveBulkHazri()">💾 सबकी हाज़री सेव करें</button>
         <div id="bhMsg" style="font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
       </div>
+      <div id="waImportBox" style="display: none; margin-top: 12px;">
+        <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 Site se aaya WhatsApp message yahan paste karo</div>
+        <textarea id="waImportText" class="input" rows="7" placeholder="🏠 Montfort school&#10;📅 17 दिसंबर 2026&#10;• Gouri – P&#10;• Manish – A&#10;&#10;ya&#10;&#10;16 December 2026&#10;78/8&#10;Usman p 1500&#10;Brijesh p" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+        <button type="button" class="btn btn-save" onclick="waImportParse()">👀 Preview बनाओ</button>
+        <div id="waImportMsg" style="font-size:12px;margin-top:6px;font-weight:700;text-align:center"></div>
+        <div id="waImportPreview"></div>
+      </div>
     </div>
     <div class="hz-tiles" id="hzToggles">
       <button type="button" class="hz-tile t-bulk" onclick="openHzPanel('bulk')"><span class="ic">👥</span><span><b>सबकी हाज़री</b><small>एक साथ, सबकी</small></span></button>
       <button type="button" class="hz-tile t-single" onclick="openHzPanel('single')"><span class="ic">👤</span><span><b>एक दिहाड़ी</b><small>एक कारीगर, एक बार</small></span></button>
       <button type="button" class="hz-tile t-list" onclick="openHzPanel('list')"><span class="ic">📋</span><span><b>हाज़री सूची</b><small id="hzTileCount">आज की हाज़री</small></span></button>
       <button type="button" class="hz-tile t-cal" onclick="openHzPanel('cal')"><span class="ic">🗓️</span><span><b>कैलेंडर</b><small>महीने का हिसाब</small></span></button>
+      <button type="button" class="hz-tile t-wa" onclick="toggleWaImport()"><span class="ic">💬</span><span><b>WhatsApp message से हाज़री</b><small>Site wala message paste karo — preview karke ek tap mein save</small></span></button>
     </div>
 
     <!-- EXTRA PAYMENT (same labourer, same day, more than one payment) -->
@@ -10422,6 +10432,309 @@ function saveBulkHazri() {
   setTimeout(() => renderBulkHazri(true), 50);
   setTimeout(() => { msg.innerHTML = ""; }, 6000);
 }
+// ================= WHATSAPP HAZRI IMPORT =================
+/* WA_IMPORT_PARSER_START */
+// Pure parser (no DOM / no Firebase) — unit-tested in tests/wa-import.test.js
+function waNormText(s) {
+  return String(s == null ? "" : s)
+    .replace(/[०-९]/g, (c) => "०१२३४५६७८९".indexOf(c))
+    .replace(/[*_~`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function waNormKey(s) {
+  return waNormText(s).toLowerCase().replace(/[.\-_/(),]/g, " ").replace(/\s+/g, " ").trim();
+}
+const WA_MONTHS = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
+  may: 5, june: 6, jun: 6, july: 7, jul: 7, august: 8, aug: 8,
+  september: 9, sept: 9, sep: 9, october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12,
+  "जनवरी": 1, "फ़रवरी": 2, "फरवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6,
+  "जुलाई": 7, "अगस्त": 8, "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10, "नवंबर": 11, "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12
+};
+function waMakeDate(y, m, d) {
+  y = parseInt(y, 10); m = parseInt(m, 10); d = parseInt(d, 10);
+  if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return "";
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+  return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+function waParseDateLine(line) {
+  const s = waNormText(line);
+  let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return waMakeDate(m[1], m[2], m[3]);
+  m = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  if (m) return waMakeDate(m[3], m[2], m[1]);
+  m = s.match(/(\d{1,2})\s+([A-Za-z\u0900-\u097F]+)\s+(\d{4})/);
+  if (m && WA_MONTHS[m[2].toLowerCase()]) return waMakeDate(m[3], WA_MONTHS[m[2].toLowerCase()], m[1]);
+  m = s.match(/([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/);
+  if (m && WA_MONTHS[m[1].toLowerCase()]) return waMakeDate(m[3], WA_MONTHS[m[1].toLowerCase()], m[2]);
+  return "";
+}
+function waStatusDays(tok) {
+  const t = String(tok || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (t === "P" || t === "PRESENT" || t === "हाज़िर" || t === "हाजिर") return 1;
+  if (t === "A" || t === "ABSENT" || t === "छुट्टी") return 0;
+  if (t === "H" || t === "HALF" || t === "आधा") return 0.5;
+  if (t === "P1/2" || t === "1.5") return 1.5;
+  if (t === "P/2") return 0.5;
+  if (t === "2P" || t === "2") return 2;
+  return null;
+}
+function parseWaHazriMessage(text) {
+  const out = { date: "", siteText: "", rows: [], warnings: [] };
+  const rawLines = String(text || "").split(/\r?\n/);
+  rawLines.forEach((raw) => {
+    let line = waNormText(raw.replace(/^[\s•·▪◦\-–—*]+/, ""));
+    if (!line || /^[─\-–—=_]{3,}$/.test(line)) return;
+    const date = waParseDateLine(line);
+    // A line that is (mostly) just a date
+    if (date && line.replace(/📅|date|तारीख|दिनांक/gi, "").trim().length <= 22 && !/[–—:]\s*[PAH]\b/i.test(line)) {
+      if (!out.date) out.date = date;
+      return;
+    }
+    // Explicit site header: "🏠 ..." ya "Site: ..." / "साइट ..."
+    if (/🏠|🏗/.test(raw) || /^(site|साइट)\b/i.test(line)) {
+      const st = waNormText(line.replace(/🏠|🏗️|^(site|साइट)\s*[:\-–—]?/i, ""));
+      if (st && !out.siteText) out.siteText = st;
+      return;
+    }
+    // Worker line: Name – P / Name p / Name P 1500 / Name – P ₹1500
+    const wm = line.match(/^(.+?)[\s:–—-]+(P1\/2|P\/2|2P|P|A|H|1\.5|2|present|absent|half|हाज़िर|हाजिर|छुट्टी|आधा)\b\s*(?:(?:निकासी|nikasi|rs\.?|₹)\s*)?([0-9][0-9,]*\.?[0-9]*)?\s*(?:₹|rs\.?)?$/i);
+    if (wm) {
+      const name = waNormText(wm[1].replace(/^[•·\-–—\s]+/, ""));
+      const days = waStatusDays(wm[2]);
+      if (name && days !== null && !/^\d+$/.test(name)) {
+        out.rows.push({
+          name,
+          days,
+          status: days === 1 ? "P" : days === 0 ? "A" : days === 0.5 ? "H" : String(days),
+          withdraw: wm[3] ? (parseFloat(String(wm[3]).replace(/,/g, "")) || 0) : 0
+        });
+        return;
+      }
+    }
+    // Site header: first non-date, non-worker line
+    const siteLine = waNormText(line.replace(/🏠|🏗️|site|साइट/gi, "").replace(/^[:\-–—\s]+/, ""));
+    if (siteLine && !out.siteText) { out.siteText = siteLine; return; }
+    if (siteLine) out.warnings.push("समझ नहीं आया: " + line);
+  });
+  if (!out.rows.length) out.warnings.push("कोई कारीगर वाली लाइन नहीं मिली (जैसे: Usman p)");
+  return out;
+}
+function waMatchByName(name, items) {
+  // items: [{id, label}] -> {id, ambiguous:[ids]}
+  const key = waNormKey(name);
+  if (!key) return { id: "", ambiguous: [] };
+  const norm = items.map((it) => ({ id: it.id, k: waNormKey(it.label) }));
+  let hits = norm.filter((x) => x.k === key);
+  if (!hits.length) hits = norm.filter((x) => x.k.startsWith(key + " ") || key.startsWith(x.k + " "));
+  if (!hits.length) {
+    const first = key.split(" ")[0];
+    hits = norm.filter((x) => x.k.split(" ")[0] === first);
+  }
+  if (!hits.length) hits = norm.filter((x) => x.k.includes(key) || key.includes(x.k));
+  if (hits.length === 1) return { id: hits[0].id, ambiguous: [] };
+  if (hits.length > 1) {
+    const exact = hits.filter((x) => x.k === key);
+    if (exact.length === 1) return { id: exact[0].id, ambiguous: [] };
+    return { id: "", ambiguous: hits.map((x) => x.id) };
+  }
+  return { id: "", ambiguous: [] };
+}
+/* WA_IMPORT_PARSER_END */
+
+let waImportState = null;
+function waActiveLabItems() {
+  return Object.keys(labs || {}).filter((id) => labs[id] && !labs[id].archived)
+    .sort((a, b) => (labs[a].name || "").localeCompare(labs[b].name || ""))
+    .map((id) => ({ id, label: labs[id].name || "" }));
+}
+function waSiteItems() {
+  return Object.keys(sites || {}).map((id) => ({ id, label: (sites[id] && sites[id].house) || "" }));
+}
+function waExistingFor(date, labourId) {
+  return Object.entries(ents || {}).filter(([, e]) => e && e.date === date && e.labourId === labourId);
+}
+function toggleWaImport() {
+  const box = document.getElementById("waImportBox");
+  if (!box) return;
+  const open = box.style.display === "none" || box.style.display === "";
+  box.style.display = open ? "block" : "none";
+  if (open) {
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    const ta = document.getElementById("waImportText");
+    if (ta) setTimeout(() => ta.focus(), 250);
+  }
+}
+window.toggleWaImport = toggleWaImport;
+function waImportParse() {
+  const ta = document.getElementById("waImportText");
+  const msg = document.getElementById("waImportMsg");
+  const parsed = parseWaHazriMessage(ta ? ta.value : "");
+  if (!parsed.rows.length) {
+    if (msg) { msg.style.color = "#B91C1C"; msg.innerText = "⚠️ " + (parsed.warnings[0] || "Message samajh nahi aaya"); }
+    return;
+  }
+  const siteMatch = parsed.siteText ? waMatchByName(parsed.siteText, waSiteItems()) : { id: "", ambiguous: [] };
+  waImportState = {
+    date: parsed.date || (document.getElementById("eDate")?.value || fmtLocalDate(new Date())),
+    siteText: parsed.siteText || "",
+    siteId: siteMatch.id || "",
+    warnings: parsed.warnings.slice(),
+    rows: parsed.rows.map((r) => {
+      const m = waMatchByName(r.name, waActiveLabItems());
+      return {
+        rawName: r.name, labourId: m.id || "", ambiguous: m.ambiguous || [],
+        days: r.days, withdraw: r.withdraw || 0,
+        action: "save", existingId: "", existingCount: 0, existingText: ""
+      };
+    })
+  };
+  waImportRefreshExisting(true);
+  waImportRenderPreview();
+  if (msg) { msg.style.color = "#166534"; msg.innerText = "✅ " + waImportState.rows.length + " कारीगर मिले — नीचे preview check karke save karo"; }
+}
+window.waImportParse = waImportParse;
+function waImportRefreshExisting(firstTime) {
+  if (!waImportState) return;
+  waImportState.rows.forEach((r) => {
+    const ex = r.labourId ? waExistingFor(waImportState.date, r.labourId) : [];
+    r.existingCount = ex.length;
+    r.existingId = ex.length === 1 ? ex[0][0] : "";
+    if (ex.length) {
+      const e = ex[0][1];
+      const sName = e.siteId && sites[e.siteId] ? sites[e.siteId].house : "साइट नहीं";
+      r.existingText = (parseFloat(e.days) || 0) + " दिन • " + sName + " • निकासी ₹" + (parseFloat(e.withdraw) || 0) +
+        (bikeAmt(e) > 0 ? " • Bike ₹" + Math.round(bikeAmt(e)) : "") +
+        (ex.length > 1 ? " (+" + (ex.length - 1) + " aur entry)" : "");
+      if (firstTime || r.action === "save") r.action = "skip";
+      if (ex.length > 1 && r.action === "update") r.action = "skip";
+    } else {
+      r.existingText = "";
+      if (r.action === "update") r.action = "save";
+    }
+  });
+}
+function waImportRenderPreview() {
+  const wrap = document.getElementById("waImportPreview");
+  if (!wrap || !waImportState) return;
+  const st = waImportState;
+  const labItems = waActiveLabItems();
+  const siteOpts = '<option value="">🏠 साइट चुनो (Optional)</option>' + waSiteItems()
+    .map((s) => `<option value="${mEsc(s.id)}" ${s.id === st.siteId ? "selected" : ""}>${mEsc(s.label)}</option>`).join("");
+  let html = `<div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:14px;padding:12px;margin-top:10px">
+    <div style="font-weight:800;font-size:13px;color:#166534;margin-bottom:8px">👀 Preview — save se pehle check karo</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="date" class="input" style="flex:1;min-width:140px;margin:0" value="${mEsc(st.date)}" onchange="waImportSetDate(this.value)">
+      <select class="input" style="flex:1;min-width:140px;margin:0" onchange="waImportSetSite(this.value)">${siteOpts}</select>
+    </div>`;
+  if (st.siteText && !st.siteId) html += `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:6px">⚠️ Message wali site "${mEsc(st.siteText)}" list mein nahi mili — upar se sahi site chuno</div>`;
+  st.warnings.forEach((w) => { html += `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:4px">⚠️ ${mEsc(w)}</div>`; });
+  st.rows.forEach((r, i) => {
+    const labOpts = '<option value="">— कारीगर चुनो —</option>' + labItems
+      .map((l) => `<option value="${mEsc(l.id)}" ${l.id === r.labourId ? "selected" : ""}>${mEsc(l.label)}</option>`).join("");
+    const dayOpts = [[0, "A"], [0.5, "H"], [1, "P"], [1.5, "1.5"], [2, "2"]]
+      .map(([v, l]) => `<option value="${v}" ${parseFloat(r.days) === v ? "selected" : ""}>${l}</option>`).join("");
+    const unmatched = !r.labourId;
+    html += `<div style="background:white;border:1.5px solid ${unmatched ? "#FCA5A5" : "#E2E8F0"};border-radius:12px;padding:10px;margin-top:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <b style="font-size:13px">${mEsc(r.rawName)}</b>
+        <button type="button" class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:5px 10px" onclick="waImportRemoveRow(${i})">✕ हटाओ</button>
+      </div>
+      ${unmatched ? `<div style="font-size:11.5px;color:#B91C1C;font-weight:700;margin-top:4px">⚠️ Ye naam list mein nahi mila${r.ambiguous.length ? " (ek se zyada milte-julte naam hain)" : ""} — neeche se sahi कारीगर चुनो ya row hatao. Naya कारीगर apne aap nahi banega.</div>` : ""}
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <select class="input" style="flex:2;min-width:130px;margin:0;padding:9px" onchange="waImportSetLabour(${i},this.value)">${labOpts}</select>
+        <select class="input" style="flex:1;min-width:70px;margin:0;padding:9px" onchange="waImportSetDays(${i},this.value)">${dayOpts}</select>
+        <input type="number" class="input" style="flex:1;min-width:90px;margin:0;padding:9px" placeholder="निकासी ₹" value="${r.withdraw ? mEsc(r.withdraw) : ""}" oninput="waImportSetWithdraw(${i},this.value)">
+      </div>`;
+    if (r.existingCount) {
+      html += `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px;font-size:12px;color:#92400E">
+        <b>पहले से एंट्री है:</b> ${mEsc(r.existingText)}<br>
+        <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},'skip')"> छोड़ो (purani entry waise hi rahegi)</label>
+        ${r.existingCount === 1 ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "update" ? "checked" : ""} onchange="waImportSetAction(${i},'update')"> Update karo (Bike/Note purana hi rahega, निकासी upar wali lagegi)</label>` : `<div style="margin-top:4px;font-weight:700">Ek se zyada purani entry hai — update yahan se nahi hoga, pehle सूची se theek karo.</div>`}
+      </div>`;
+    } else {
+      html += `<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;font-weight:700;color:#475569"><input type="checkbox" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},this.checked?'skip':'save')"> Is row ko छोड़ो</label>`;
+    }
+    html += `</div>`;
+  });
+  const saveCount = st.rows.filter((r) => r.action !== "skip").length;
+  html += `<button type="button" class="btn btn-save" style="margin-top:12px" onclick="saveWaImport()">💾 ${saveCount} एंट्री सेव करो</button>
+    <div style="font-size:11px;color:#64748B;margin-top:6px;text-align:center">Skip wali rows save nahi hongi. Galat naam bina chune save nahi hoga.</div>
+  </div>`;
+  wrap.innerHTML = html;
+}
+window.waImportRenderPreview = waImportRenderPreview;
+function waImportSetDate(v) { if (waImportState && v) { waImportState.date = v; waImportRefreshExisting(false); waImportRenderPreview(); } }
+function waImportSetSite(v) { if (waImportState) { waImportState.siteId = v || ""; } }
+function waImportSetLabour(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.labourId = v || ""; r.action = "save"; waImportRefreshExisting(true); waImportRenderPreview(); } }
+function waImportSetDays(i, v) { const r = waImportState && waImportState.rows[i]; if (r) r.days = parseFloat(v) || 0; }
+function waImportSetWithdraw(i, v) { const r = waImportState && waImportState.rows[i]; if (r) r.withdraw = parseFloat(v) || 0; }
+function waImportSetAction(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.action = v; waImportRenderPreview(); } }
+function waImportRemoveRow(i) { if (waImportState) { waImportState.rows.splice(i, 1); waImportRenderPreview(); } }
+window.waImportSetDate = waImportSetDate; window.waImportSetSite = waImportSetSite;
+window.waImportSetLabour = waImportSetLabour; window.waImportSetDays = waImportSetDays;
+window.waImportSetWithdraw = waImportSetWithdraw; window.waImportSetAction = waImportSetAction;
+window.waImportRemoveRow = waImportRemoveRow;
+function saveWaImport() {
+  const msg = document.getElementById("waImportMsg");
+  const fail = (t) => { if (msg) { msg.style.color = "#B91C1C"; msg.innerText = "⚠️ " + t; } };
+  if (!waImportState || !waImportState.rows.length) { fail("Pehle message paste karke preview banao"); return; }
+  const st = waImportState;
+  if (!st.date) { fail("तारीख चुनो"); return; }
+  const unmatched = st.rows.filter((r) => !r.labourId);
+  if (unmatched.length) { fail("In naamों ka कारीगर चुनो ya row hatao: " + unmatched.map((r) => r.rawName).join(", ")); return; }
+  const seen = {};
+  for (const r of st.rows) {
+    if (r.action === "skip") continue;
+    if (seen[r.labourId]) { fail("Ek hi कारीगर do baar chuna hai: " + (labs[r.labourId] ? labs[r.labourId].name : r.rawName)); return; }
+    seen[r.labourId] = true;
+    if ((parseFloat(r.withdraw) || 0) < 0) { fail("निकासी negative nahi ho sakti: " + r.rawName); return; }
+  }
+  // Save se pehle duplicate dobara check (data badal gaya ho to)
+  waImportRefreshExisting(false);
+  const savedItems = [];
+  let saved = 0, updated = 0, skipped = 0;
+  st.rows.forEach((r, i) => {
+    if (r.action === "skip") { skipped++; return; }
+    const withdraw = parseFloat(r.withdraw) || 0;
+    if (r.action === "update" && r.existingId && ents[r.existingId]) {
+      const old = ents[r.existingId];
+      db.ref("companies/" + company + "/entries/" + r.existingId).update({
+        date: st.date, labourId: r.labourId, siteId: st.siteId || "",
+        days: parseFloat(r.days) || 0, withdraw, ts: Date.now()
+      });
+      syncNikashiExpense("ent", r.existingId, { date: st.date, labourId: r.labourId, amount: withdraw, note: old.note || "" });
+      updated++;
+      savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: bikeAmt(old), siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
+      return;
+    }
+    if (r.existingCount) { skipped++; return; } // safety: purani entry par nayi nahi
+    const eid = st.date + "_" + r.labourId + "_" + (st.siteId || "nosite") + "_" + Date.now() + i;
+    db.ref("companies/" + company + "/entries/" + eid).set({
+      date: st.date, labourId: r.labourId, siteId: st.siteId || "",
+      days: parseFloat(r.days) || 0,
+      rate: rateForDate(labs[r.labourId], st.date),
+      withdraw, bike: 0, note: "", ts: Date.now()
+    });
+    syncNikashiExpense("ent", eid, { date: st.date, labourId: r.labourId, amount: withdraw, note: "" });
+    saved++;
+    savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: 0, siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
+  });
+  if (savedItems.length && typeof showHazriHisab === "function") showHazriHisab(savedItems, st.date);
+  if (msg) {
+    msg.style.color = "#166534";
+    msg.innerText = "✅ सेव हो गया — nayi " + saved + ", update " + updated + ", छोड़ी " + skipped;
+  }
+  const wrap = document.getElementById("waImportPreview");
+  if (wrap) wrap.innerHTML = "";
+  waImportState = null;
+  smRenderSoon();
+}
+window.saveWaImport = saveWaImport;
+
+// ================= END WHATSAPP HAZRI IMPORT =================
 let bmRows = [{}, {}, {}];
 function renderBulkMat(force) {
   const box = document.getElementById("bmBox");
@@ -10537,7 +10850,7 @@ const PIN_PROTECTED_FNS = [
   "saveHazri", "deleteEntry", "saveAgreement", "deleteSavedAg", "addExpense", "deleteExpense",
   "addMatSection", "editMatSection", "deleteMatSection", "saveMatItem", "deleteMatItem",
   "saveMatEntry", "deleteMatEntry", "saveBulkHazri", "saveBulkMat", "bcAddEntry", "bcDeleteEntry", "whAdd", "whDelete",
-  "matPaymentAdd", "matPaymentDelete", "addSiteExtra"
+  "matPaymentAdd", "matPaymentDelete", "addSiteExtra", "saveWaImport"
 ];
 function startAdminPinListener() {
   if (!db) return;
