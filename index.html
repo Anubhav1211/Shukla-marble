@@ -168,6 +168,8 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   border-bottom: 2px solid var(--gold);
 }
 
@@ -178,7 +180,7 @@ header {
   bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-wrap: nowrap;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
@@ -196,7 +198,7 @@ header {
 
 .bottom-nav::-webkit-scrollbar { display: none; }
 .bnav-item {
-  flex: 0 0 calc(18% - 3px);
+  flex: 1 1 0;
   display: flex !important;
   flex-direction: column;
   align-items: center;
@@ -205,7 +207,7 @@ header {
   min-width: 0;
   min-height: 56px;
   padding: 5px 2px !important;
-  font-size: 10px !important;
+  font-size: 9.5px !important;
   line-height: 1.05 !important;
   font-weight: 800 !important;
   background: transparent !important;
@@ -218,12 +220,12 @@ header {
 }
 
 .bnav-item .ti {
-  width: 34px;
-  height: 30px;
+  width: 30px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1;
   border-radius: 17px;
   transition: all .18s ease;
@@ -254,7 +256,7 @@ header {
 .bnav-item.bnav-holding { transform: scale(.96); opacity: .82; }
 
 body {
-  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
 }
 
 .tab {
@@ -1378,6 +1380,7 @@ img, canvas, svg, video { max-width: 100%; }
       </div>
     </div>
   </header>
+  <div id="smLockBar" style="display:none;background:#FEF3C7;color:#92400E;border-bottom:1.5px solid #FDE68A;padding:8px 14px;font-size:12.5px;font-weight:800;text-align:center"></div>
 
   <!-- Bottom Navigation -->
   <div class="bottom-nav" data-swipe-ready="1">
@@ -2932,7 +2935,7 @@ const DEFAULT_CLASSIC_DATA = {
     templateType: "classic",
     companyName: "SHUKLA MARBLE CONTRACTOR",
     docTitle: "Labour Rate List 2026",
-    workSite: "House No. 118 / Model Town",
+    workSite: "",
     clientName: "",
     clientPhone: "",
     agreementDate: "",
@@ -3003,7 +3006,7 @@ const DEFAULT_MODERN_DATA = {
     workSite: "",
     clientName: "",
     clientPhone: "",
-    agreementDate: "06/11/2026",
+    agreementDate: "",
     showPersonalInfo: false,
     contactName: "",
     contactPhone: "",
@@ -3101,6 +3104,8 @@ window.addEventListener("DOMContentLoaded", () => {
             if (parsed.classic) drafts.classic = parsed.classic;
             if (parsed.modern) drafts.modern = parsed.modern;
             if (parsed.activeTemplate) activeTemplate = parsed.activeTemplate;
+            // Naya agreement blank khule — pichhle client ka naam/site/phone draft se wapas nahi aayega (rates/sections bane rahenge)
+            ["classic", "modern"].forEach((k) => { if (drafts[k]) smBlankAgreementClient(drafts[k]); });
             state = drafts[activeTemplate];
         }
     } catch (e) {
@@ -4138,6 +4143,215 @@ let efLabourId = null;
 let efField = null;
 let editingPayId = null;
 let editingCostId = null;
+
+/* ===== PHASE 3+4: quick wins + integrity (undo / audit log / month lock) ===== */
+let monthLocks = {};
+let auditLogCache = {};
+function smCloneJson(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+function smValidMonth(m) { return typeof m === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(m); }
+// Site cost ka mahina: purane record me month, naye/extra me date — dono handle
+function smCostMonth(c) {
+  if (!c) return "";
+  if (smValidMonth(c.month)) return c.month;
+  if (typeof c.date === "string" && smValidMonth(c.date.slice(0, 7))) return c.date.slice(0, 7);
+  return "";
+}
+function smSiteCostInMonth(c, mon) { return !!c && smCostMonth(c) === mon; }
+function smMonthlySiteCostTotal(costs, mon, sid) {
+  let t = 0;
+  Object.values(costs || {}).forEach((c) => { if (c && (!sid || c.siteId === sid) && smSiteCostInMonth(c, mon)) t += parseFloat(c.amount) || 0; });
+  return t;
+}
+function smIsSiteDeletedArchived(site, id) {
+  if (!site) return true;
+  if (site.deleted || site.archived) return true;
+  const st = String(site.status || "");
+  if (/deleted|archived|हटाई|हटाया/i.test(st)) return true;
+  const house = String(site.house || "").trim();
+  if (!house) return true;
+  if (/^\d{12,13}$/.test(house) && /^\d{12,13}$/.test(String(id || ""))) return true; // fake timestamp site
+  return false;
+}
+function smIsSiteClosed(site) { return !!site && String(site.status || "").includes("पूरा"); }
+// Dropdown ke liye sites: deleted/archived/fake kabhi nahi; band (पूरा) site sirf filter me
+// (includeClosed) ya jab wo pehle se selected ho (purani entry edit karte waqt).
+function smSelectableSiteIds(sitesObj, currentId, includeClosed) {
+  return Object.keys(sitesObj || {}).filter((id) => {
+    if (smIsSiteDeletedArchived(sitesObj[id], id)) return false;
+    if (!includeClosed && smIsSiteClosed(sitesObj[id]) && id !== currentId) return false;
+    return true;
+  }).sort((a, b) => String((sitesObj[a] && sitesObj[a].house) || "").localeCompare(String((sitesObj[b] && sitesObj[b].house) || "")));
+}
+function smBlankAgreementClient(d) {
+  if (!d || typeof d !== "object") return d;
+  d.workSite = ""; d.clientName = ""; d.clientPhone = "";
+  d.contactName = ""; d.contactPhone = ""; d.agreementDate = ""; d.showPersonalInfo = false;
+  return d;
+}
+function smMonthOf(dateOrMonth) {
+  const v = String(dateOrMonth || "");
+  return smValidMonth(v.slice(0, 7)) ? v.slice(0, 7) : "";
+}
+function smIsMonthLocked(locks, mon) { return !!(locks && mon && locks[mon] && locks[mon].locked); }
+function smMonthLabel(mon) {
+  try { return new Date(mon + "-01T00:00:00").toLocaleDateString("hi-IN", { month: "long", year: "numeric" }); } catch (e) { return mon; }
+}
+// Band mahine me add/edit/delete rokna. true = roka gaya (caller return kare).
+function smLockGuard(dateOrMonth) {
+  const mon = smMonthOf(dateOrMonth);
+  if (!mon || !smIsMonthLocked(monthLocks, mon)) return false;
+  alert("🔒 " + smMonthLabel(mon) + " ka hisaab band (lock) hai.\n\nIs mahine ki entry add / edit / delete nahi hogi. Pehle Backup Center se mahina unlock karo, phir badlo.");
+  return true;
+}
+function smAuditEntry(action, entity, entityId, summary, ts, by) {
+  return {
+    ts: ts || Date.now(),
+    action: String(action || ""),
+    entity: String(entity || ""),
+    entityId: String(entityId || ""),
+    summary: String(summary || "").slice(0, 240),
+    by: String(by || "")
+  };
+}
+// Append-only audit log — offline outbox se jaata hai, fail ho to asli kaam nahi rukta.
+function smAudit(action, entity, entityId, summary) {
+  try {
+    if (!db || typeof smAuthUser === "undefined" || !smAuthUser) return;
+    const e = smAuditEntry(action, entity, entityId, summary, Date.now(), smAuthUser.email || "");
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    db.ref("companies/" + company + "/auditLog/" + id).set(e);
+  } catch (err) {}
+}
+let _smUndoTimer = null;
+function smUndoToast(label, restoreFn) {
+  try {
+    let el = document.getElementById("smUndoToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "smUndoToast";
+      el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3000;background:#15171C;color:#fff;border:1px solid rgba(212,169,78,.55);border-radius:16px;padding:10px 12px;font-size:12.5px;font-weight:800;box-shadow:0 14px 36px rgba(0,0,0,.3);display:none;align-items:center;gap:12px;max-width:92vw";
+      document.body.appendChild(el);
+    }
+    el.innerHTML = "";
+    const span = document.createElement("span");
+    span.textContent = "🗑️ " + label + " हटाया गया";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "↩️ Undo — वापस लाओ";
+    btn.style.cssText = "background:#D4A94E;color:#1a1405;border:0;border-radius:11px;padding:8px 12px;font-weight:900;cursor:pointer;white-space:nowrap";
+    btn.onclick = () => {
+      el.style.display = "none";
+      if (_smUndoTimer) clearTimeout(_smUndoTimer);
+      try { restoreFn(); } catch (e) { alert("Undo nahi ho paya — internet check karo."); }
+    };
+    el.appendChild(span); el.appendChild(btn);
+    el.style.display = "flex";
+    if (_smUndoTimer) clearTimeout(_smUndoTimer);
+    _smUndoTimer = setTimeout(() => { el.style.display = "none"; }, 12000);
+  } catch (e) {}
+}
+// Delete + snapshot + 12-sec Undo. snapshot null ho to sirf audit (undo nahi dikhega).
+function smDeleteWithUndo(opts) {
+  const snap = opts.snapshot == null ? null : smCloneJson(opts.snapshot);
+  const p = db.ref(opts.path).remove();
+  smAudit("delete", opts.entity || "", opts.entityId || "", opts.summary || opts.label || "");
+  if (snap !== null) {
+    smUndoToast(opts.label || "Entry", () => {
+      db.ref(opts.path).set(snap);
+      if (opts.extraRestore) { try { opts.extraRestore(); } catch (e) {} }
+      smAudit("undo-delete", opts.entity || "", opts.entityId || "", (opts.summary || opts.label || "") + " (undo se wapas)");
+      if (opts.afterRestore) { try { opts.afterRestore(); } catch (e) {} }
+    });
+  }
+  if (opts.after) { try { opts.after(); } catch (e) {} }
+  return p;
+}
+window.smLockGuard = smLockGuard; window.smAudit = smAudit; window.smDeleteWithUndo = smDeleteWithUndo;
+
+function smIntegrityOverlay() {
+  let ov = document.getElementById("smIntegrityOv");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "smIntegrityOv";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto";
+    ov.innerHTML = '<div style="background:#FAF8F4;width:100%;max-width:560px;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.3)"><div id="smIntegrityBody"></div></div>';
+    ov.addEventListener("click", (e) => { if (e.target === ov) ov.style.display = "none"; });
+    document.body.appendChild(ov);
+  }
+  return ov;
+}
+function smEscHtml(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function smRenderMonthLockBar() {
+  const bar = document.getElementById("smLockBar");
+  if (!bar) return;
+  let mon = "";
+  try { mon = getMon(); } catch (e) {}
+  if (mon && smIsMonthLocked(monthLocks, mon)) {
+    bar.style.display = "block";
+    bar.textContent = "🔒 " + smMonthLabel(mon) + " ka hisaab band hai — is mahine ki entry add/edit/delete nahi hogi. Backup Center se unlock karo.";
+  } else bar.style.display = "none";
+}
+window.smRenderMonthLockBar = smRenderMonthLockBar;
+function smOpenMonthLock() {
+  const ov = smIntegrityOverlay();
+  const body = document.getElementById("smIntegrityBody");
+  const now = new Date();
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevMon = prev.getFullYear() + "-" + String(prev.getMonth() + 1).padStart(2, "0");
+  const locked = Object.keys(monthLocks || {}).filter((m) => smIsMonthLocked(monthLocks, m)).sort().reverse();
+  body.innerHTML =
+    '<h3 style="margin:0 0 6px;font-size:16px">🔒 Mahina band karo (Month-end lock)</h3>' +
+    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">Band mahine ki hazri, ledger, material, kharcha aur site lagat add/edit/delete nahi hogi — purana hisaab chup-chaap nahi badlega. Unlock kabhi bhi yahin se ho jayega.</div>' +
+    '<label style="font-size:12px;font-weight:800;color:#334155">Mahina chuno</label>' +
+    '<input id="smLockMonth" type="month" class="input" value="' + prevMon + '" style="margin:6px 0 10px">' +
+    '<button type="button" class="btn" style="background:#92400E;color:#fff;margin:0 0 14px" onclick="smLockMonth()">🔒 Is mahine ko band karo</button>' +
+    '<div style="font-weight:900;font-size:13px;margin-bottom:8px">Band mahine (' + locked.length + ')</div>' +
+    (locked.length ? locked.map((m) => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b style="font-size:13px">🔒 ' + smEscHtml(smMonthLabel(m)) + '</b><button type="button" class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:7px 12px;font-weight:800" onclick="smUnlockMonth(\'' + m + '\')">🔓 Unlock karo</button></div>').join("")
+      : '<div style="color:#94A3B8;font-size:12.5px;font-weight:700;padding:10px 0">Abhi koi mahina band nahi hai.</div>') +
+    '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">Band karo</button>';
+  ov.style.display = "flex";
+}
+window.smOpenMonthLock = smOpenMonthLock;
+function smLockMonth() {
+  const mon = document.getElementById("smLockMonth")?.value || "";
+  if (!smValidMonth(mon)) { alert("Mahina chuno"); return; }
+  if (smIsMonthLocked(monthLocks, mon)) { alert(smMonthLabel(mon) + " pehle se band hai."); return; }
+  const curMon = fmtLocalDate(new Date()).slice(0, 7);
+  if (mon > curMon) { alert("Aane wala mahina band nahi kar sakte — pehle mahina khatm hone do."); return; }
+  if (mon === curMon && !confirm("⚠️ Ye chal raha mahina hai. Band karne par aaj se is mahine ki koi entry add/edit/delete nahi hogi, roz ki hazri bhi rukegi.\n\nPakka band karein?")) return;
+  if (mon !== curMon && !confirm(smMonthLabel(mon) + " ka hisaab band karein? Is mahine ki entry add/edit/delete ruk jayegi (unlock kabhi bhi ho sakta hai).")) return;
+  db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: true, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
+  smAudit("lock", "monthLock", mon, smMonthLabel(mon) + " band (lock) kiya");
+  monthLocks[mon] = { locked: true, ts: Date.now() };
+  smRenderMonthLockBar();
+  smOpenMonthLock();
+}
+window.smLockMonth = smLockMonth;
+function smUnlockMonth(mon) {
+  if (!confirm("🔓 " + smMonthLabel(mon) + " unlock karein? Iske baad is mahine ki entry add/edit/delete phir ho sakegi.")) return;
+  db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: false, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
+  smAudit("unlock", "monthLock", mon, smMonthLabel(mon) + " unlock kiya");
+  monthLocks[mon] = { locked: false, ts: Date.now() };
+  smRenderMonthLockBar();
+  smOpenMonthLock();
+}
+window.smUnlockMonth = smUnlockMonth;
+function smOpenAuditLog() {
+  const ov = smIntegrityOverlay();
+  const body = document.getElementById("smIntegrityBody");
+  const labels = { create: "➕ Bana", update: "✏️ Badla", delete: "🗑️ Hataya", "undo-delete": "↩️ Undo — wapas", lock: "🔒 Mahina band", unlock: "🔓 Mahina khula" };
+  const rows = Object.values(auditLogCache || {}).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
+  body.innerHTML =
+    '<h3 style="margin:0 0 6px;font-size:16px">🧾 Audit log — kya badla tha</h3>' +
+    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">Aakhri ' + rows.length + ' badlav (naye pehle). Ye sirf padhne ke liye hai — yahan se kuch badla nahi ja sakta.</div>' +
+    (rows.length ? rows.map((r) => '<div style="background:#fff;border:1.5px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:12px">' + smEscHtml(labels[r.action] || r.action) + '</b><small style="color:#94A3B8;font-weight:700;white-space:nowrap">' + smEscHtml(new Date(r.ts || 0).toLocaleString("hi-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) + '</small></div><div style="font-size:13px;font-weight:700;margin-top:3px">' + smEscHtml(r.summary || "") + '</div>' + (r.by ? '<small style="color:#94A3B8;font-weight:600">' + smEscHtml(r.by) + '</small>' : '') + '</div>').join("")
+      : '<div style="color:#94A3B8;font-size:12.5px;font-weight:700;padding:14px 0">Abhi koi badlav दर्ज nahi hai — nayi entry/delete yahan dikhega.</div>') +
+    '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">Band karo</button>';
+  ov.style.display = "flex";
+}
+window.smOpenAuditLog = smOpenAuditLog;
+/* ===== END PHASE 3+4 CORE ===== */
+
 function smFixNums(obj, spec) {
   const out = obj || {};
   Object.values(out).forEach((r) => {
@@ -4284,6 +4498,19 @@ function startListen() {
     smRenderSoon();
     whRenderList();
   });
+  db.ref("companies/" + company + "/monthLocks").on("value", (s) => {
+    monthLocks = s.val() || {};
+    if (typeof window.smRenderMonthLockBar === "function") window.smRenderMonthLockBar();
+  });
+  db.ref("companies/" + company + "/auditLog").on("value", (s) => {
+    auditLogCache = s.val() || {};
+    // Cap: 600 se zyada ho to sabse purane hatao (log halka rahe)
+    const ids = Object.keys(auditLogCache);
+    if (ids.length > 600) {
+      ids.sort((a, b) => ((auditLogCache[a] || {}).ts || 0) - ((auditLogCache[b] || {}).ts || 0));
+      ids.slice(0, ids.length - 500).forEach((id) => { try { db.ref("companies/" + company + "/auditLog/" + id).remove(); } catch (e) {} });
+    }
+  });
   startMatSectionsListener();
 }
 function getMon() {
@@ -4304,6 +4531,7 @@ function syncMonthFrom(sourceId) {
   });
   renderAll();
   renderRentBijliLists();
+  if (typeof window.smRenderMonthLockBar === "function") window.smRenderMonthLockBar();
 }
 function shiftMonthInput(id, delta) {
   const el = document.getElementById(id);
@@ -4364,18 +4592,25 @@ function whAdd() {
   const amount = parseFloat(amtEl?.value) || 0;
   if (!labId) { if (msg) msg.innerText = "\u0915\u093E\u0930\u0940\u0917\u0930 \u091A\u0941\u0928\u0947\u0902"; return; }
   if (!amount || amount <= 0) { if (msg) msg.innerText = "\u0930\u093E\u0936\u093F \u0938\u0939\u0940 \u0921\u093E\u0932\u0947\u0902"; return; }
+  if (smLockGuard(date)) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   db.ref("companies/" + company + "/withdrawals/" + id).set({
     labourId: labId, date, amount, note: noteEl?.value || "", ts: Date.now()
   }).then(() => {
     syncNikashiExpense("wh", id, { date, labourId: labId, amount, note: noteEl?.value || "" });
+    smAudit("create", "withdrawal", id, (labs[labId]?.name || "") + " extra payment ₹" + amount + " (" + date + ")");
     if (amtEl) amtEl.value = "";
     if (noteEl) noteEl.value = "";
   });
 }
 function whDelete(id) {
-  if (!confirm("\u092F\u0939 Extra \u092A\u0947\u092E\u0947\u0902\u091F \u0939\u091F\u093E\u0926\u0947\u0902?")) return;
-  db.ref("companies/" + company + "/withdrawals/" + id).remove();
+  const w = withdrawals[id]; if (!w) return;
+  if (smLockGuard(w.date)) return;
+  if (!confirm((labs[w.labourId]?.name || "कारीगर") + " ka extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN") + " (" + w.date + ") hata dein? Undo ka option milega.")) return;
+  smDeleteWithUndo({ path: "companies/" + company + "/withdrawals/" + id, snapshot: w, entity: "withdrawal", entityId: id,
+    label: (labs[w.labourId]?.name || "") + " extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN"),
+    summary: (labs[w.labourId]?.name || "") + " extra payment ₹" + w.amount + " (" + w.date + ")",
+    extraRestore: () => syncNikashiExpense("wh", id, { date: w.date, labourId: w.labourId, amount: parseFloat(w.amount) || 0, note: w.note || "" }) });
   deleteNikashiExpense("wh", id);
 }
 function whRenderList() {
@@ -4455,6 +4690,7 @@ function bcAddEntry() {
   const units = newR - oldR;
   const bill = units * rate;
   const mon = bcGetMonth();
+  if (smLockGuard(mon)) return;
   const n = ids.length;
   const share = n > 1 ? Math.round((bill / n) * 100) / 100 : bill;
   const namesList = ids.map((id) => labs[id]?.name || "?");
@@ -4470,6 +4706,7 @@ function bcAddEntry() {
     };
     db.ref("companies/" + company + "/bijliBills/" + bid).set(data);
   });
+  smAudit(bcEditRemoveIds && bcEditRemoveIds.length ? "update" : "create", "bijli", mon, namesList.join(", ") + " bijli bill ₹" + Math.round(bill) + " (" + mon + ")");
   bcCancelEdit();
 }
 function bcEditEntry(bid) {
@@ -4555,13 +4792,16 @@ function bcRenderList() {
 }
 function bcDeleteEntry(bid) {
   const b = bijliBills[bid];
+  if (b && smLockGuard(b.month)) return;
   if (b && b.groupId) {
     if (!confirm("\u092F\u0939 \u0915\u093F\u0938\u0940 \u0938\u093E\u0902\u091D\u0947 \u0915\u093F\u090F \u0917\u090F \u092E\u0940\u091F\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u0948 \u2013 \u0938\u093F\u0930\u094D\u092B \u0907\u0938\u0940 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u091F\u0947\u0917\u093E, \u092C\u093E\u0915\u0940 \u0932\u094B\u0917\u094B\u0902 \u0915\u093E \u0935\u0948\u0938\u093E \u0939\u0940 \u0930\u0939\u0947\u0917\u093E. \u0920\u0940\u0915 \u0939\u0948?")) return;
   } else {
     if (!confirm("\u092F\u0939 \u092C\u093F\u0932 \u0939\u091F\u093E\u0926\u0947\u0902?")) return;
   }
   if (bcEditId === bid) bcCancelEdit();
-  db.ref("companies/" + company + "/bijliBills/" + bid).remove();
+  smDeleteWithUndo({ path: "companies/" + company + "/bijliBills/" + bid, snapshot: b, entity: "bijli", entityId: bid,
+    label: (labs[b?.labourId]?.name || "") + " bijli bill ₹" + Number(b?.bill || 0).toLocaleString("en-IN"),
+    summary: (labs[b?.labourId]?.name || "") + " bijli ₹" + (b?.bill || 0) + " (" + (b?.month || "") + ")" });
 }
 // WhatsApp text share: native share sheet (no extra browser page is opened, so no blank white page is left behind on return)
 function openWhatsAppText(msg) {
@@ -5138,8 +5378,12 @@ function closeSiteDetail() {
   _currentSiteId = null;
 }
 function deletePay(pid) {
-  if (!confirm("\u092F\u0947 \u092A\u0947\u092E\u0947\u0902\u091F \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0928\u093E \u0939\u0948?")) return;
-  db.ref("companies/" + company + "/sitePayments/" + pid).remove();
+  const pay = sitePays[pid]; if (!pay) return;
+  if (smLockGuard(pay.date)) return;
+  if (!confirm((sites[pay.siteId]?.house || "साइट") + " payment ₹" + Number(pay.amount || 0).toLocaleString("en-IN") + " (" + (pay.date || "") + ") delete karein? Undo ka option milega.")) return;
+  smDeleteWithUndo({ path: "companies/" + company + "/sitePayments/" + pid, snapshot: pay, entity: "sitePayment", entityId: pid,
+    label: (sites[pay.siteId]?.house || "") + " payment ₹" + Number(pay.amount || 0).toLocaleString("en-IN"),
+    summary: (sites[pay.siteId]?.house || "") + " payment ₹" + pay.amount + " (" + (pay.date || "") + ")" });
 }
 function shiftCalendarMonth(delta) {
   const eDate = document.getElementById("eDate");
@@ -5483,7 +5727,7 @@ function renderAll() {
   const mon = getMon();
   let td = 0, tl = 0;
   let msEarnTotal = 0, msOpeningTotal = 0, msPaidTotal = 0, msOpeningLeftTotal = 0;
-  Object.keys(sites).forEach((id) => {
+  smSelectableSiteIds(sites, curESite || curSp, false).forEach((id) => {
     const s = sites[id];
     if (eSiteSel) eSiteSel.innerHTML += `<option value="${id}">${mEsc(s.house)}</option>`;
     if (spSiteSel) spSiteSel.innerHTML += `<option value="${id}">${mEsc(s.house)}</option>`;
@@ -6034,7 +6278,7 @@ function renderSiteCostSelect() {
   if (!sel) return;
   const cur = sel.value;
   let h = '<option value="">साइट चुनो</option>';
-  Object.keys(sites).forEach((id) => {
+  smSelectableSiteIds(sites, cur, false).forEach((id) => {
     h += `<option value="${id}">${mEsc(sites[id].house)}</option>`;
   });
   sel.innerHTML = h;
@@ -6083,6 +6327,7 @@ function addLabour() {
     phone: fPhone?.value || "",
     created: Date.now()
   }).then(() => {
+    smAudit("create", "worker", id, n + " naya karigar, dihadi ₹" + w);
     const addMsg = document.getElementById("addMsg");
     if (addMsg) addMsg.innerText = "\u2705 \u091C\u0941\u0921\u093C \u0917\u092F\u093E!";
     if (fName) fName.value = "";
@@ -6241,7 +6486,7 @@ function calcMonthlyTotalProfit(mon) {
   Object.keys(sites).forEach((sid) => {
     let received = 0, cost = 0;
     Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
-    Object.values(siteCosts).forEach((c) => { if (c && c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
+    cost += smMonthlySiteCostTotal(siteCosts, mon, sid);
     Object.values(sitePays).forEach((p) => { if (p && p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
     totalSiteProfit += received - cost;
   });
@@ -6290,7 +6535,7 @@ function showBreakdownProfit() {
     if (profitViewMode === "month") {
       let received = 0, cost = 0;
       Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
-      Object.values(siteCosts).forEach((c) => { if (c && c.siteId === sid && c.date && c.date.startsWith(mon)) cost += parseFloat(c.amount) || 0; });
+      cost += smMonthlySiteCostTotal(siteCosts, mon, sid);
       Object.values(sitePays).forEach((p) => { if (p && p.siteId === sid && p.date && p.date.startsWith(mon)) received += parseFloat(p.amount || 0); });
       amount = received - cost;
     } else {
@@ -6382,6 +6627,7 @@ function saveEditField() {
       to = cdE?.value || "";
       if (to && to < from) { alert("अंतिम तारीख़, शुरू तारीख़ के बाद की होनी चाहिए"); return; }
     }
+    if (smLockGuard(from)) return;
     if (to) {
       // Closed range: only entries between from..to get the new rate. Current wage / future entries untouched.
       Object.entries(ents).forEach(([eid, e]) => {
@@ -6407,17 +6653,20 @@ function saveEditField() {
   }
   if (efField === "balance") {
     const mon = document.getElementById("rbMonth")?.value || fmtLocalDate(new Date()).slice(0, 7);
+    if (smLockGuard(mon)) return;
     const raw = (inputEl?.value || "").trim();
     const ref = db.ref(base + "labourMonthly/" + efLabourId + "/" + mon + "/openBal");
     if (raw === "") { if (!confirm("Opening balance hatana hai?")) return; ref.remove(); closeEditFieldModal(); return; }
     const cur = calcLabour(efLabourId, mon).bal;
     if (Math.abs(val - cur) < 0.5) { closeEditFieldModal(); return; }
-    ref.set(val).then(() => { closeEditFieldModal(); });
+    ref.set(val).then(() => { smAudit("update", "worker", efLabourId, (labs[efLabourId]?.name || "") + " opening balance ₹" + val + " (" + mon + ")"); closeEditFieldModal(); });
     return;
   }
   if (efField === "rent" || efField === "bijli") {
     const mon = document.getElementById("rbMonth")?.value || fmtLocalDate(new Date()).slice(0, 7);
+    if (smLockGuard(mon)) return;
     db.ref(base + "labourMonthly/" + efLabourId + "/" + mon + "/" + efField).set(val).then(() => {
+      smAudit("update", "worker", efLabourId, (labs[efLabourId]?.name || "") + " " + efField + " ₹" + val + " (" + mon + ")");
       closeEditFieldModal();
     });
     return;
@@ -6446,7 +6695,11 @@ function deleteLab(id) {
     alert("\u26A0\uFE0F \u0907\u0938 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u0947 " + n + " \u0930\u093F\u0915\u0949\u0930\u094D\u0921 (\u0939\u093E\u091C\u093C\u0930\u0940 / \u092A\u0948\u0938\u0947 / \u0915\u093F\u0930\u093E\u092F\u093E) \u092E\u094C\u091C\u0942\u0926 \u0939\u0948\u0902. Delete \u0915\u0930\u0928\u0947 \u0938\u0947 \u0909\u0928\u0915\u093E \u092A\u0948\u0938\u0947 \u0915\u093E \u0939\u093F\u0938\u093E\u092C \u0917\u093E\u092F\u092C \u0939\u094B \u091C\u093E\u090F\u0917\u093E. Archive \u0915\u0930\u094B.");
     return;
   }
-  if (confirm("\u0907\u0938 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u094B \u0939\u092E\u0947\u0936\u093E \u0915\u0947 \u0932\u093F\u090F Delete \u0915\u0930\u0928\u093E \u0939\u0948?")) db.ref("companies/" + company + "/labours/" + id).remove();
+  const lab = labs[id];
+  if (confirm((lab?.name || "कारीगर") + " ko delete karein? Undo ka option milega.")) {
+    smDeleteWithUndo({ path: "companies/" + company + "/labours/" + id, snapshot: lab, entity: "worker", entityId: id,
+      label: (lab?.name || "") + " karigar", summary: (lab?.name || "") + " karigar delete" });
+  }
 }
 function addSite() {
   const sHouse = document.getElementById("sHouse");
@@ -6465,13 +6718,16 @@ function addSite() {
     status: sStatus?.value || "\u091A\u0932 \u0930\u0939\u093E"
   };
   if (editingSiteId) {
+    const eid2 = editingSiteId;
     db.ref("companies/" + company + "/sites/" + editingSiteId).update(payload).then(() => {
+      smAudit("update", "site", eid2, h + " site update");
       cancelSiteEdit();
     });
   } else {
     payload.created = Date.now();
     const id = Date.now().toString();
     db.ref("companies/" + company + "/sites/" + id).set(payload).then(() => {
+      smAudit("create", "site", id, h + " nayi site");
       if (sHouse) sHouse.value = "";
       if (sAddress) sAddress.value = "";
       if (sClient) sClient.value = "";
@@ -7106,7 +7362,12 @@ function deleteSite(id) {
     alert("\u26A0\uFE0F \u0907\u0938 \u0938\u093E\u0907\u091F \u092A\u0930 " + n + " \u090F\u0902\u091F\u094D\u0930\u0940 (\u092E\u091C\u093C\u0926\u0942\u0930\u0940 / \u092A\u0948\u0938\u093E / \u0916\u0930\u094D\u091A / \u092E\u091F\u0947\u0930\u093F\u092F\u0932) \u0939\u0948\u0902. Delete \u0915\u0930\u0928\u0947 \u0938\u0947 \u0932\u093E\u092D-\u0939\u093E\u0928\u093F \u0915\u093E \u0939\u093F\u0938\u093E\u092C \u092C\u093F\u0917\u0921\u093C\u0947\u0917\u093E. Archive \u0915\u0930\u094B.");
     return;
   }
-  if (confirm("\u0907\u0938 \u0938\u093E\u0907\u091F \u0915\u094B \u0939\u092E\u0947\u0936\u093E \u0915\u0947 \u0932\u093F\u090F Delete \u0915\u0930\u0928\u093E \u0939\u0948?")) db.ref("companies/" + company + "/sites/" + id).remove(); try { const r = pdfRoot(); if (r) { const u = {}; u["siteBillPdfs/" + id] = null; u["siteBillPdfMeta/" + id] = null; r.update(u); } } catch (e) {}
+  const siteRec = sites[id];
+  if (confirm((siteRec?.house || "साइट") + " delete karein? Site record ka Undo milega (bill PDF files wapas nahi aayengi).")) {
+    smDeleteWithUndo({ path: "companies/" + company + "/sites/" + id, snapshot: siteRec, entity: "site", entityId: id,
+      label: (siteRec?.house || "") + " site", summary: (siteRec?.house || "") + " site delete" });
+    try { const r = pdfRoot(); if (r) { const u = {}; u["siteBillPdfs/" + id] = null; u["siteBillPdfMeta/" + id] = null; r.update(u); } } catch (e) {}
+  }
 }
 function addSitePayment() {
   const spSite = document.getElementById("spSite");
@@ -7119,7 +7380,10 @@ function addSitePayment() {
     alert("\u0938\u093E\u0907\u091F \u0914\u0930 \u092A\u0948\u0938\u093E \u0926\u094B\u0928\u094B\u0902 \u091A\u0941\u0928\u0947\u0902");
     return;
   }
+  if (smLockGuard(spDate?.value || fmtLocalDate(new Date()))) return;
+  if (editingPayId && sitePays[editingPayId] && smLockGuard(sitePays[editingPayId].date)) return;
   const id = editingPayId || Date.now().toString();
+  const wasPayEdit = !!editingPayId;
   db.ref("companies/" + company + "/sitePayments/" + id).set({
     siteId: sid,
     amount: parseFloat(amt),
@@ -7127,6 +7391,7 @@ function addSitePayment() {
     note: spNote?.value || "",
     ts: Date.now()
   }).then(() => {
+    smAudit(wasPayEdit ? "update" : "create", "sitePayment", id, (sites[sid]?.house || "") + " payment ₹" + amt + " (" + (spDate?.value || "") + ")");
     if (spAmt) spAmt.value = "";
     if (spNote) spNote.value = "";
     cancelSitePayEdit();
@@ -7176,8 +7441,11 @@ function addSiteCost() {
     alert("साइट, महीना और सही रकम तीनों भरें");
     return;
   }
+  if (smLockGuard(month)) return;
+  if (editingCostId && siteCosts[editingCostId] && smLockGuard(smCostMonth(siteCosts[editingCostId]))) return;
   // Edit mode
   if (editingCostId) {
+    const costEditId = editingCostId;
     db.ref("companies/" + company + "/siteCosts/" + editingCostId).update({
       siteId: sid,
       month,
@@ -7201,6 +7469,7 @@ function addSiteCost() {
         msg.innerText = "✅ लागत अपडेट हो गई!";
         setTimeout(() => { msg.innerText = ""; }, 2000);
       }
+      smAudit("update", "siteCost", costEditId, (sites[sid]?.house || "") + " lagat ₹" + amt + " (" + month + ")");
       closeAllPopups();
       renderAll();
     });
@@ -7215,6 +7484,7 @@ function addSiteCost() {
     note,
     ts: Date.now()
   }).then(() => {
+    smAudit("create", "siteCost", id, (sites[sid]?.house || "") + " lagat ₹" + amt + " (" + month + ")");
     const amtEl = document.getElementById("scAmt");
     const noteEl = document.getElementById("scNote");
     if (amtEl) amtEl.value = "";
@@ -7264,9 +7534,13 @@ function cancelSiteCostEdit(){
 }
 
 function deleteSiteCost(cid) {
-  if (!confirm("ये लागत / खर्च डिलीट करना है?")) return;
+  const c = siteCosts[cid]; if (!c) return;
+  if (smLockGuard(smCostMonth(c))) return;
+  if (!confirm((sites[c.siteId]?.house || "साइट") + " lagat ₹" + Number(c.amount || 0).toLocaleString("en-IN") + " (" + smCostMonth(c) + ") delete karein? Undo ka option milega.")) return;
   if(editingCostId===cid) cancelSiteCostEdit();
-  db.ref("companies/" + company + "/siteCosts/" + cid).remove();
+  smDeleteWithUndo({ path: "companies/" + company + "/siteCosts/" + cid, snapshot: c, entity: "siteCost", entityId: cid,
+    label: (sites[c.siteId]?.house || "") + " lagat ₹" + Number(c.amount || 0).toLocaleString("en-IN"),
+    summary: (sites[c.siteId]?.house || "") + " lagat ₹" + c.amount + " (" + smCostMonth(c) + ")" });
 }
 
 function showHazriPopup(labName, days, siteName, dateStr, withdraw, isDup = false) {
@@ -7416,6 +7690,8 @@ function saveHazri() {
     alert("\u0924\u093E\u0930\u0940\u0916 \u0914\u0930 \u0915\u093E\u0930\u0940\u0917\u0930 \u091A\u0941\u0928\u094B");
     return;
   }
+  if (smLockGuard(date)) return;
+  if (editingId && ents[editingId] && smLockGuard(ents[editingId].date)) return;
   let days = selDay;
   if (eCustom && eCustom.style.display !== "none") {
     days = parseFloat(eCustom.value) || 0;
@@ -7463,6 +7739,7 @@ function saveHazri() {
     if (eNote) eNote.value = "";
     showHazriHisab([{ id: lab, days, withdraw: parseFloat(String(withd)) || 0, bike, siteName }], date);
     syncNikashiExpense("ent", eid, { date, labourId: lab, amount: parseFloat(String(withd)) || 0, note: eNote?.value || "" });
+    smAudit(editingId ? "update" : "create", "attendance", eid, labName + " hazri " + days + " din (" + date + ")" + (siteName ? " @ " + siteName : "") + (parseFloat(String(withd)) ? " nikasi ₹" + withd : ""));
     cancelEdit();
   });
 }
@@ -7523,12 +7800,16 @@ function cancelEdit() {
   updateDupInfo();
 }
 function deleteEntry(eid) {
-  if (confirm("\u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902?")) {
-    db.ref("companies/" + company + "/entries/" + eid).remove().then(() => {
-      if (editingId === eid) cancelEdit();
-      deleteNikashiExpense("ent", eid);
-    });
-  }
+  const e = ents[eid]; if (!e) return;
+  if (smLockGuard(e.date)) return;
+  const nm = labs[e.labourId]?.name || "कारीगर";
+  if (!confirm(nm + " ki hazri (" + e.date + ", " + e.days + " din" + (parseFloat(e.withdraw) ? ", nikasi ₹" + e.withdraw : "") + ") delete karein? Undo ka option milega.")) return;
+  smDeleteWithUndo({ path: "companies/" + company + "/entries/" + eid, snapshot: e, entity: "attendance", entityId: eid,
+    label: nm + " hazri " + e.date,
+    summary: nm + " hazri " + e.days + " din (" + e.date + ")" + (parseFloat(e.withdraw) ? " nikasi ₹" + e.withdraw : ""),
+    extraRestore: () => syncNikashiExpense("ent", eid, { date: e.date, labourId: e.labourId, amount: parseFloat(e.withdraw) || 0, note: e.note || "" }) })
+    .then(() => { if (editingId === eid) cancelEdit(); });
+  deleteNikashiExpense("ent", eid);
 }
 async function shareAsImage() {
   const card = document.querySelector(".rc-wrap");
@@ -7691,7 +7972,7 @@ function hsRenderAll() {
   html += '<div class="hs-list">' + (shown.map((r) => {
     const due = r.c.net >= 0;
     const pct = Math.max(4, Math.round(Math.abs(r.c.net) / maxAbs * 100));
-    return `<div class="hs-card" onclick="hsPick('${r.id}')"><div class="hs-av">${mEsc(initials(r.l.name))}</div><div class="hs-mid"><b>${mEsc(r.l.name || "")}</b><small>${Math.round(r.c.days * 10) / 10} \u0926\u093F\u0928 \u2022 \u0915\u092E\u093E\u0908 ${hsMoney(r.c.earn)} \u2022 \u0928\u093F\u0915\u093E\u0938\u0940 ${hsMoney(r.c.with)}</small><div class="hs-bar"><i style="width:${pct}%;background:${due ? "#22C55E" : "#EF4444"}"></i></div></div><div class="hs-amt ${due ? "dena" : "lena"}"><button type="button" class="hs-cal-btn" onclick="event.stopPropagation();openHsCal('${r.id}')" aria-label="\u0915\u0948\u0932\u0947\u0902\u0921\u0930">\u{1F5D3}\uFE0F</button><small>${due ? "\u0926\u0947\u0928\u093E" : "\u0932\u0947\u0928\u093E"}</small><b>${hsMoney(r.c.net)}</b></div></div>`;
+    return `<div class="hs-card" onclick="hsPick('${r.id}')"><div class="hs-av">${mEsc(initials(r.l.name))}</div><div class="hs-mid"><b>${mEsc(r.l.name || "")}</b><small>${Math.round(r.c.days * 10) / 10} \u0926\u093F\u0928 \u2022 \u092A\u093F\u091B\u0932\u093E \u092C\u0915\u093E\u092F\u093E ${r.c.bal < 0 ? "-" : ""}${hsMoney(r.c.bal)} + \u0915\u092E\u093E\u0908 ${hsMoney(r.c.earn + (r.c.bike || 0))} \u2212 \u0928\u093F\u0915\u093E\u0938\u0940 ${hsMoney(r.c.with)}${(r.c.rent + r.c.bijli + r.c.bijliCalc) > 0 ? " \u2212 \u0915\u093F\u0930\u093E\u092F\u093E/\u092C\u093F\u091C\u0932\u0940 " + hsMoney(r.c.rent + r.c.bijli + r.c.bijliCalc) : ""}</small><div class="hs-bar"><i style="width:${pct}%;background:${due ? "#22C55E" : "#EF4444"}"></i></div></div><div class="hs-amt ${due ? "dena" : "lena"}"><button type="button" class="hs-cal-btn" onclick="event.stopPropagation();openHsCal('${r.id}')" aria-label="\u0915\u0948\u0932\u0947\u0902\u0921\u0930">\u{1F5D3}\uFE0F</button><small>${due ? "\u0926\u0947\u0928\u093E" : "\u0932\u0947\u0928\u093E"}</small><b>${hsMoney(r.c.net)}</b></div></div>`;
   }).join("") || '<div class="hs-empty">\u0915\u094B\u0908 \u0915\u093E\u0930\u0940\u0917\u0930 \u0928\u0939\u0940\u0902</div>') + "</div>";
   html += '<div style="margin: 12px 14px 0;"><button type="button" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;" onclick="hsShareAll()">\u{1F4E4} \u0938\u092C\u0915\u093E \u0939\u093F\u0938\u093E\u092C \u0936\u0947\u092F\u0930 \u0915\u0930\u094B</button></div>';
   box.innerHTML = html;
@@ -8383,7 +8664,9 @@ function saveAgreement(type) {
     obj.agDate = tDate?.value || "";
     obj.data = JSON.parse(JSON.stringify(tileData));
   }
+  const wasAgEdit = !!editingAgId;
   db.ref("companies/" + company + "/agreements/" + id).set(obj).then(() => {
+    smAudit(wasAgEdit ? "update" : "create", "agreement", id, (obj.site || obj.client || type) + " agreement save");
     editingAgId = null;
     alert("\u2705 Website par save ho gaya!");
   });
@@ -8479,9 +8762,10 @@ function shareSavedAg(aid) {
   }
 }
 function deleteSavedAg(aid) {
-  if (confirm("Delete?")) {
-    db.ref("companies/" + company + "/agreements/" + aid).remove();
-  }
+  const ag = agreements[aid]; if (!ag) return;
+  if (!confirm((ag.site || ag.client || "Agreement") + " delete karein? Undo ka option milega.")) return;
+  smDeleteWithUndo({ path: "companies/" + company + "/agreements/" + aid, snapshot: ag, entity: "agreement", entityId: aid,
+    label: (ag.site || ag.client || "") + " agreement", summary: (ag.site || ag.client || "") + " agreement delete" });
 }
 window.toggleBox = toggleBox;
 window.showTab = showTab;
@@ -8605,6 +8889,8 @@ function addExpense() {
     alert("\u0916\u0930\u094D\u091A \u0915\u0940 \u0938\u0939\u0940 \u0930\u0915\u092E \u0926\u0930\u094D\u091C \u0915\u0930\u0947\u0902");
     return;
   }
+  if (smLockGuard(date)) return;
+  if (editingExpId && expenses[editingExpId] && smLockGuard(expenses[editingExpId].date)) return;
   const wasEdit = !!editingExpId;
   const id = editingExpId || Date.now().toString();
   const old = wasEdit ? (expenses[id] || {}) : {};
@@ -8620,6 +8906,7 @@ function addExpense() {
   if (wasEdit && old.autoNikashi) obj.autoNikashi = old.autoNikashi; // auto-entry ka link bana rahe
   if (wasEdit) obj.updated = Date.now();
   db.ref("companies/" + company + "/expenses/" + id).set(obj).then(() => {
+    smAudit(wasEdit ? "update" : "create", "expense", id, "kharcha ₹" + amt + " (" + date + ")" + (note ? " " + note : ""));
     const msg = document.getElementById("xMsg");
     if (msg) msg.innerText = wasEdit ? "✅ खर्च अपडेट हो गया!" : "\u2705 \u0916\u0930\u094D\u091A \u0926\u0930\u094D\u091C \u0939\u094B \u0917\u092F\u093E!";
     if (wasEdit) cancelExpenseEdit();
@@ -8661,9 +8948,11 @@ function cancelExpenseEdit() {
 window.editExpense = editExpense;
 window.cancelExpenseEdit = cancelExpenseEdit;
 function deleteExpense(id) {
-  if (confirm("\u0907\u0938 \u0916\u0930\u094D\u091A \u0915\u094B \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0928\u093E \u0939\u0948?")) {
-    db.ref("companies/" + company + "/expenses/" + id).remove();
-  }
+  const e = expenses[id]; if (!e) return;
+  if (smLockGuard(e.date)) return;
+  if (!confirm("Kharcha ₹" + Number(e.amt || 0).toLocaleString("en-IN") + " (" + e.date + (e.note ? ", " + e.note : "") + ") delete karein? Undo ka option milega.")) return;
+  smDeleteWithUndo({ path: "companies/" + company + "/expenses/" + id, snapshot: e, entity: "expense", entityId: id,
+    label: "kharcha ₹" + Number(e.amt || 0).toLocaleString("en-IN"), summary: "kharcha ₹" + e.amt + " (" + e.date + ")" });
 }
 function showExpenseBreakdown() {
   const mon = document.getElementById("xMonth")?.value || fmtLocalDate(new Date()).slice(0, 7);
@@ -9204,8 +9493,8 @@ window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
-const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)" };
+const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta", "monthLocks"];
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)", monthLocks: "बंद महीने (lock)" };
 const BK_HIDE_COUNT = { finalAmount: 1 };
 let bkBusy = false;
 
@@ -9261,7 +9550,7 @@ async function bkTopKeys() {
       if (res.ok) { const o = await res.json(); Object.keys(o || {}).forEach((k) => set.add(k)); }
     }
   } catch (e) {}
-  return [...set].filter((k) => k && k[0] !== "_" && k !== "siteBillPdfs" && k !== "settings"); // settings/PIN backup me kabhi nahi
+  return [...set].filter((k) => k && k[0] !== "_" && k !== "siteBillPdfs" && k !== "settings" && k !== "auditLog"); // settings/PIN + audit log backup me nahi
 }
 async function bkSnapshot() {
   const root = bkRoot();
@@ -9272,6 +9561,7 @@ async function bkSnapshot() {
   parts.forEach(([k, v]) => { if (v !== null && v !== undefined) data[k] = v; });
   // PDF files backup me nahi jaati (website/backup halka rahe) — sirf unki list (siteBillPdfMeta) jaati hai
   delete data.settings; // PIN/settings backup me kabhi nahi
+  delete data.auditLog; // audit log backup me nahi (cap ke saath alag node me rehta hai)
   const stripped = pdfStripBackupData(data);
   Object.keys(data).forEach((k) => { delete data[k]; });
   Object.assign(data, stripped);
@@ -9390,7 +9680,7 @@ async function bkRestore(data) {
   // MERGE restore: sirf backup me maujood keys wapas aati hain. Backup me NAHI maujood live keys kabhi delete nahi hoti.
   const jobs = [];
   Object.keys(data).forEach((k) => {
-    if (!k || k[0] === "_" || k === "settings" || k === "siteBillPdfs") return; // PDF files restore se kabhi delete/overwrite nahi hoti
+    if (!k || k[0] === "_" || k === "settings" || k === "auditLog" || k === "siteBillPdfs") return; // PDF files + audit log restore se kabhi delete/overwrite nahi hote
     if (data[k] !== undefined && data[k] !== null) {
       if (k === "agreementGenerator") {
         // Naya Agreement Generator ka data localStorage me wapas daalo — Firebase me nahi
@@ -9577,7 +9867,8 @@ function deleteMatSection(id, evt) {
   if (ids.length <= 1) { alert("\u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u0938\u0947\u0915\u094D\u0936\u0928 \u0939\u094B\u0928\u093E \u091C\u0930\u0942\u0930\u0940 \u0939\u0948\u0964"); return; }
   const sec = matSections[id];
   if (!confirm("\u0938\u0947\u0915\u094D\u0936\u0928 \"" + (sec ? sec.name : id) + "\" \u0939\u091F\u093E\u090F\u0902? (\u092A\u0941\u0930\u093E\u0928\u093E \u0921\u0947\u091F\u093E \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0930\u0939\u0947\u0917\u093E, \u0938\u093F\u0930\u094D\u092B \u091F\u0948\u092C \u0939\u091F \u091C\u093E\u090F\u0917\u093E)")) return;
-  db.ref("companies/" + company + "/materialSections/" + id).remove().then(() => {
+  smDeleteWithUndo({ path: "companies/" + company + "/materialSections/" + id, snapshot: sec, entity: "materialSection", entityId: id,
+    label: (sec ? sec.name : "") + " section", summary: (sec ? sec.name : id) + " material section delete" }).then(() => {
     if (matNS === id) {
       const remaining = Object.keys(matSections).filter((x) => x !== id);
       setMatNS(remaining[0] || "nova");
@@ -9670,8 +9961,9 @@ function cancelMatItemEdit() {
 function deleteMatItem(id) {
   const it = matItems[id];
   if (!it) return;
-  if (confirm("आइटम \"" + it.name + "\" डिलीट करें? (पुरानी एंट्री सुरक्षित रहेंगी)")) {
-    db.ref(matItemsPath() + "/" + id).remove();
+  if (confirm("आइटम \"" + it.name + "\" डिलीट करें? (पुरानी एंट्री सुरक्षित रहेंगी) Undo ka option milega.")) {
+    smDeleteWithUndo({ path: matItemsPath() + "/" + id, snapshot: it, entity: "materialItem", entityId: id,
+      label: it.name + " item", summary: it.name + " material item delete" });
   }
 }
 function onMatItemPick() {
@@ -9715,6 +10007,8 @@ function saveMatEntry() {
   const siteId = document.getElementById("meSite").value || "";
   const customer = siteId ? "" : (document.getElementById("meCustomer").value || "").trim();
   const note = (document.getElementById("meNote").value || "").trim();
+  if (smLockGuard(date)) return;
+  if (editingMatEntryId && matEntries[editingMatEntryId] && smLockGuard(matEntries[editingMatEntryId].date)) return;
   if (!it && !editingMatEntryId) { alert("पहले आइटम चुनें"); return; }
   if (!qty || qty <= 0) { alert("मात्रा (Qty) सही लिखें"); return; }
   const old = editingMatEntryId ? matEntries[editingMatEntryId] : null;
@@ -9736,6 +10030,7 @@ function saveMatEntry() {
   const wasEdit = !!editingMatEntryId;
   const p = wasEdit ? ref.update(payload) : ref.set({ ...payload, created: Date.now() });
   p.then(() => {
+    smAudit(wasEdit ? "update" : "create", "material", id, payload.itemName + " " + qty + " " + payload.unit + " = ₹" + payload.total + " (" + date + ")");
     const msg = document.getElementById("meMsg");
     msg.innerText = (wasEdit ? "✅ एंट्री अपडेट: " : "✅ सेव: ") + payload.itemName + " " + mNum(qty) + " " + payload.unit + " × " + mRs(rate) + " = " + mRs(payload.total);
     setTimeout(() => { msg.innerText = ""; }, 3000);
@@ -9779,8 +10074,10 @@ function cancelMatEntryEdit(keepSelections) {
 function deleteMatEntry(id) {
   const e = matEntries[id];
   if (!e) return;
-  if (confirm("एंट्री डिलीट करें? " + (e.itemName || "") + " " + mNum(e.qty) + " " + (e.unit || "") + " = " + mRs(e.total))) {
-    db.ref(matEntriesPath() + "/" + id).remove();
+  if (smLockGuard(e.date)) return;
+  if (confirm("एंट्री डिलीट करें? " + (e.itemName || "") + " " + mNum(e.qty) + " " + (e.unit || "") + " = " + mRs(e.total) + " (" + e.date + ") Undo ka option milega.")) {
+    smDeleteWithUndo({ path: matEntriesPath() + "/" + id, snapshot: e, entity: "material", entityId: id,
+      label: (e.itemName || "") + " " + mRs(e.total), summary: (e.itemName || "") + " ₹" + e.total + " (" + e.date + ")" });
   }
 }
 // ---- Payment Received (per material section: NOVA / ACC / custom) ----
@@ -9794,9 +10091,13 @@ function matPaymentAdd() {
   const amount = parseFloat(amtEl?.value) || 0;
   const note = (noteEl?.value || "").trim();
   if (!amount || amount <= 0) { if (msg) msg.innerText = "\u0930\u093E\u0936\u093F \u0938\u0939\u0940 \u0921\u093E\u0932\u0947\u0902"; return; }
+  if (smLockGuard(date)) return;
+  if (editingMatPaymentId && matPayments[editingMatPaymentId] && smLockGuard(matPayments[editingMatPaymentId].date)) return;
   const payload = { date, amount, note, ts: editingMatPaymentId ? (matPayments[editingMatPaymentId]?.ts || Date.now()) : Date.now() };
   const id = editingMatPaymentId || Date.now().toString();
+  const wasMpEdit = !!editingMatPaymentId;
   db.ref(matPaymentsPath() + "/" + id).set(payload).then(() => {
+    smAudit(wasMpEdit ? "update" : "create", "materialPayment", id, "material payment ₹" + amount + " (" + date + ")");
     matPaymentCancelEdit();
   });
 }
@@ -9836,9 +10137,11 @@ function matPaymentCancelEdit() {
 function matPaymentDelete(id) {
   const p = matPayments[id];
   if (!p) return;
-  if (!confirm("\u092F\u0939 \u092A\u0947\u092E\u0947\u0902\u091F \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902? " + mRs(p.amount))) return;
+  if (smLockGuard(p.date)) return;
+  if (!confirm("\u092F\u0939 \u092A\u0947\u092E\u0947\u0902\u091F \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902? " + mRs(p.amount) + " (" + p.date + ") Undo ka option milega.")) return;
   if (editingMatPaymentId === id) matPaymentCancelEdit();
-  db.ref(matPaymentsPath() + "/" + id).remove();
+  smDeleteWithUndo({ path: matPaymentsPath() + "/" + id, snapshot: p, entity: "materialPayment", entityId: id,
+    label: "material payment " + mRs(p.amount), summary: "material payment ₹" + p.amount + " (" + p.date + ")" });
 }
 function matPaymentShareWhatsapp() {
   const nsName = matNSName();
@@ -9945,7 +10248,7 @@ function renderMaterial() {
       </div>`;
     }).join("");
   // ---- site dropdowns
-  const siteIds = Object.keys(sites).sort((a, b) => (sites[a].house || "").localeCompare(sites[b].house || ""));
+  const siteIds = smSelectableSiteIds(sites, document.getElementById("meSite").value, false);
   const siteSel = document.getElementById("meSite");
   const curSite = siteSel.value;
   siteSel.innerHTML = '<option value="">🏠 साइट / ग्राहक चुनें (Optional)</option>' + siteIds.map((id) => {
@@ -9957,7 +10260,7 @@ function renderMaterial() {
   const custSel = document.getElementById("mrCust");
   const curCust = custSel.value;
   const custMap = {};
-  Object.values(matEntries).forEach((e) => { custMap[matCustKey(e)] = matCustLabel(e); });
+  Object.values(matEntries).forEach((e) => { if (e.siteId && smIsSiteDeletedArchived(sites[e.siteId], e.siteId)) return; custMap[matCustKey(e)] = matCustLabel(e); });
   custSel.innerHTML = '<option value="">👤 सभी ग्राहक</option>' + Object.keys(custMap).sort((a, b) => custMap[a].localeCompare(custMap[b])).map((k) => `<option value="${mEsc(k)}">${mEsc(custMap[k])}</option>`).join("");
   if (curCust && custMap[curCust]) custSel.value = curCust;
   // item filter
@@ -10683,7 +10986,7 @@ function renderBulkHazri(force) {
   document.getElementById("bhDateTxt").innerText = new Date(date + "T00:00:00").toLocaleDateString("hi-IN", { day: "2-digit", month: "short", year: "numeric" });
   const siteSel = document.getElementById("bhSite");
   const curSite = siteSel.value;
-  siteSel.innerHTML = '<option value="">🏠 साइट (सबके लिए, Optional)</option>' + Object.keys(sites).map((id) => `<option value="${id}">${mEsc(sites[id].house)}${sites[id].client ? " - " + mEsc(sites[id].client) : ""}</option>`).join("");
+  siteSel.innerHTML = '<option value="">🏠 साइट (सबके लिए, Optional)</option>' + smSelectableSiteIds(sites, curSite, false).map((id) => `<option value="${id}">${mEsc(sites[id].house)}${sites[id].client ? " - " + mEsc(sites[id].client) : ""}</option>`).join("");
   if (curSite && sites[curSite]) siteSel.value = curSite;
   const ids = Object.keys(labs).filter((id) => !labs[id].archived).sort((a, b) => (labs[a].name || "").localeCompare(labs[b].name || ""));
   const opts = [[0, "A"], [0.5, "H"], [1, "P"], [1.5, "1.5"], [2, "2"]];
@@ -10745,6 +11048,7 @@ function updateBulkHazriSummary() {
 function saveBulkHazri() {
   const date = document.getElementById("eDate").value;
   if (!date) { alert("तारीख चुनो"); return; }
+  if (smLockGuard(date)) return;
   const site = document.getElementById("bhSite").value || "";
   const chosen = Object.entries(bhState).filter(([id, s]) => labs[id] && (s.days != null || parseFloat(s.withdraw || 0) > 0 || parseFloat(s.bike || 0) > 0));
   if (!chosen.length) { alert("कम से कम एक कारीगर की हाज़री चुनें"); return; }
@@ -10766,6 +11070,7 @@ function saveBulkHazri() {
     saved.push(labs[id].name);
     savedItems.push({ id, days, withdraw: parseFloat(s.withdraw || 0) || 0, bike: parseFloat(s.bike || 0) || 0, siteName: site && sites[site] ? sites[site].house : "" });
   });
+  if (saved.length) smAudit("create", "attendance", date, "bulk hazri " + saved.length + " karigar (" + date + "): " + saved.join(", "));
   if (savedItems.length) showHazriHisab(savedItems, date);
   const msg = document.getElementById("bhMsg");
   msg.style.color = skipped.length ? "#B45309" : "#16A34A";
@@ -10893,7 +11198,7 @@ function waActiveLabItems() {
     .map((id) => ({ id, label: labs[id].name || "" }));
 }
 function waSiteItems() {
-  return Object.keys(sites || {}).map((id) => ({ id, label: (sites[id] && sites[id].house) || "" }));
+  return smSelectableSiteIds(sites || {}, "", false).map((id) => ({ id, label: (sites[id] && sites[id].house) || "" }));
 }
 function waExistingFor(date, labourId) {
   return Object.entries(ents || {}).filter(([, e]) => e && e.date === date && e.labourId === labourId);
@@ -11025,6 +11330,7 @@ function saveWaImport() {
   if (!waImportState || !waImportState.rows.length) { fail("Pehle message paste karke preview banao"); return; }
   const st = waImportState;
   if (!st.date) { fail("तारीख चुनो"); return; }
+  if (smIsMonthLocked(monthLocks, smMonthOf(st.date))) { fail("🔒 " + smMonthLabel(smMonthOf(st.date)) + " ka hisaab band (lock) hai — pehle Backup Center se unlock karo."); return; }
   const unmatched = st.rows.filter((r) => !r.labourId);
   if (unmatched.length) { fail("In naamों ka कारीगर चुनो ya row hatao: " + unmatched.map((r) => r.rawName).join(", ")); return; }
   const seen = {};
@@ -11064,6 +11370,7 @@ function saveWaImport() {
     saved++;
     savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: 0, siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
   });
+  if (saved || updated) smAudit(updated && !saved ? "update" : "create", "attendance", st.date, "WhatsApp import hazri nayi " + saved + ", update " + updated + " (" + st.date + ")");
   if (savedItems.length && typeof showHazriHisab === "function") showHazriHisab(savedItems, st.date);
   if (msg) {
     msg.style.color = "#166534";
@@ -11088,7 +11395,7 @@ function renderBulkMat(force) {
   document.getElementById("bmDateTxt").innerText = new Date(date + "T00:00:00").toLocaleDateString("hi-IN", { day: "2-digit", month: "short", year: "numeric" });
   const siteSel = document.getElementById("bmSite");
   const cur = siteSel.value;
-  siteSel.innerHTML = '<option value="">🏠 साइट / ग्राहक चुनें (Optional)</option>' + Object.keys(sites).sort((a, b) => (sites[a].house || "").localeCompare(sites[b].house || "")).map((id) => `<option value="${id}">${mEsc(sites[id].house)}${sites[id].client ? " - " + mEsc(sites[id].client) : ""}</option>`).join("");
+  siteSel.innerHTML = '<option value="">🏠 साइट / ग्राहक चुनें (Optional)</option>' + smSelectableSiteIds(sites, cur, false).map((id) => `<option value="${id}">${mEsc(sites[id].house)}${sites[id].client ? " - " + mEsc(sites[id].client) : ""}</option>`).join("");
   if (cur && sites[cur]) siteSel.value = cur;
   const itemIds = Object.keys(matItems).sort((a, b) => (matItems[a].name || "").localeCompare(matItems[b].name || ""));
   wrap.innerHTML = bmRows.map((r, i) => `
@@ -11141,6 +11448,7 @@ function saveBulkMat() {
   const note = (document.getElementById("bmNote").value || "").trim();
   const rows = bmRows.filter((r) => r.itemId && matItems[r.itemId] && parseFloat(r.qty) > 0);
   if (!rows.length) { alert("कम से कम एक लाइन में आइटम और मात्रा भरें"); return; }
+  if (smLockGuard(date)) return;
   let g = 0;
   rows.forEach((r, i) => {
     const it = matItems[r.itemId];
@@ -11153,6 +11461,7 @@ function saveBulkMat() {
       siteId, customer, note, created: Date.now() + i, updated: Date.now()
     });
   });
+  smAudit("create", "material", date, "bulk material " + rows.length + " line, kul ₹" + Math.round(g) + " (" + date + ")");
   const msg = document.getElementById("bmMsg");
   msg.innerText = `✅ ${rows.length} मटेरियल सेव हुए · कुल ${mRs(g)}`;
   setTimeout(() => { msg.innerText = ""; }, 4000);
@@ -11197,7 +11506,7 @@ const AUTH_PROTECTED_FNS = [
   "addSiteBillPdf", "uploadLastBillPdf", "makeBillPdfFromPhotos", "buildBillPdfFromOrderedPhotos",
   "deleteSiteBillPdf", "renameSiteBillPdf", "deleteLastBillPdf", "deleteFinalEstimate",
   "migrateAllLegacyPdfs", "migrateThisSitePdfs",
-  "bkCreate", "bkRestore", "bkDelete", "backupNow", "openBackupCenter"
+  "bkCreate", "bkRestore", "bkDelete", "backupNow", "openBackupCenter", "smLockMonth", "smUnlockMonth", "smOpenMonthLock", "smOpenAuditLog"
 ];
 function smAuthErrorText(err) {
   const code = (err && err.code) || "";
@@ -11233,7 +11542,7 @@ function smUpdateAuthUI() {
 }
 function smClearLocalData() {
   labs = {}; ents = {}; sites = {}; sitePays = {}; labourMonthly = {}; agreements = {};
-  expenses = {}; expenseCategories = {}; finalAmountData = {}; bijliBills = {}; withdrawals = {}; siteCosts = {};
+  expenses = {}; expenseCategories = {}; finalAmountData = {}; bijliBills = {}; withdrawals = {}; siteCosts = {}; monthLocks = {}; auditLogCache = {};
   try { matItems = {}; matEntries = {}; matPayments = {}; matItemsBySection = {}; matEntriesBySection = {}; matPaymentsBySection = {}; } catch (e) {}
   try {
     const rm = [];
@@ -11637,8 +11946,10 @@ if (document.readyState === "loading") {
     const note = (($('seNote') && $('seNote').value) || '').trim();
     const msg = $('seMsg');
     if (!siteId || !date || !amt || amt <= 0) { if (msg) msg.innerText = 'सही रकम और तारीख भरें'; return; }
+    if (smLockGuard(date)) return;
     const id = Date.now().toString();
     db.ref('companies/' + company + '/siteCosts/' + id).set({ siteId, month: date.slice(0, 7), date, amount: amt, note, extra: true, ts: Date.now() }).then(() => {
+      smAudit("create", "siteCost", id, ((sites[siteId] && sites[siteId].house) || "") + " extra kharcha ₹" + amt + " (" + date + ")");
       finish();
       try {
         const sd = $('siteDetailOverlay');
@@ -12045,7 +12356,7 @@ if (document.readyState === "loading") {
     const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const book = { name: nm, ledger: {} };
     faLedgers()[id] = book;
-    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).set(book).then(() => { faRenderBooks(); faOpenBook(id); });
+    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).set(book).then(() => { smAudit("create", "ledgerBook", id, nm + " naya hisab"); faRenderBooks(); faOpenBook(id); });
   };
   window.faRenameBook = function (id) {
     const all = faLedgers();
@@ -12062,10 +12373,13 @@ if (document.readyState === "loading") {
     if (ids.length <= 1) { alert('Kam se kam ek hisab hona chahiye. Iska naam badal sakte ho, delete nahi.'); return; }
     const book = all[id];
     if (!book) return;
-    if (!confirm('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi.')) return;
+    if (!confirm('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi. Undo ka option milega.')) return;
+    const snapBook = smCloneJson(book);
     delete all[id];
     if (faActiveId === id) faActiveId = Object.keys(all)[0];
-    db.ref('companies/' + company + '/finalAmount/ledgers/' + id).remove().then(() => { faRenderBooks(); });
+    smDeleteWithUndo({ path: 'companies/' + company + '/finalAmount/ledgers/' + id, snapshot: snapBook, entity: "ledgerBook", entityId: id,
+      label: (book.name || '') + ' hisab', summary: (book.name || '') + ' hisab book delete',
+      afterRestore: () => { try { faRenderBooks(); } catch (e) {} } }).then(() => { faRenderBooks(); });
   };
   try { faRenderBooks(); } catch (e) {}
   function faGetLedgerArr() {
@@ -12229,12 +12543,15 @@ if (document.readyState === "loading") {
     const amt = amtEl ? parseFloat(amtEl.value) : NaN;
     const note = noteEl ? noteEl.value.trim() : '';
     if (!date) { alert('Date select karo'); return; }
+    if (smLockGuard(date)) return;
+    if (faEditLedgerId) { const oldE = faGetLedgerArr().find(x => String(x._id) === String(faEditLedgerId)); if (oldE && smLockGuard(oldE.date)) return; }
     if (!amt || amt<=0 || !isFinite(amt)) { alert('Sahi Amount dalo'); return; }
     if (!note) { if (!confirm('Note khali hai, bina note ke save karna hai?')) return; }
     // EDIT MODE: naya entry mat banao, purani entry ko hi update karo (same id, same ts)
     if (faEditLedgerId) {
       const editId = String(faEditLedgerId);
       db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + editId).update({ date: date, type: type, amount: amt, note: note || (type==='credit'?'Credit':'Debit') }).then(() => {
+        smAudit("update", "ledger", editId, faActive().name + " " + type + " ₹" + amt + " (" + date + ")" + (note ? " " + note : ""));
         faEditLedgerId = null;
         if (amtEl) amtEl.value = '';
         if (noteEl) noteEl.value = '';
@@ -12245,15 +12562,22 @@ if (document.readyState === "loading") {
     const newEntry = { date: date, type: type, amount: amt, note: note|| (type==='credit'?'Credit':'Debit'), ts: Date.now() };
     const lid = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
     db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + lid).set(newEntry).then(() => {
+      smAudit("create", "ledger", lid, faActive().name + " " + type + " ₹" + amt + " (" + date + ")" + (note ? " " + note : ""));
       if (amtEl) amtEl.value = '';
       if (noteEl) noteEl.value = '';
       faDraw();
     });
   };
   window.faDelLedger = function(id) {
-    if (!confirm('Ye entry delete karni hai?')) return;
+    const entry = faGetLedgerArr().find(x => String(x._id) === String(id));
+    if (entry && smLockGuard(entry.date)) return;
+    if (!confirm('Ye entry delete karni hai?' + (entry ? ' ' + entry.type + ' ₹' + Number(entry.amount || 0).toLocaleString('en-IN') + ' (' + entry.date + (entry.note ? ', ' + entry.note : '') + ')' : '') + ' Undo ka option milega.')) return;
     if (String(faEditLedgerId) === String(id)) faEditLedgerId = null;
-    db.ref('companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + id).remove().then(() => faDraw());
+    const snap = entry ? Object.assign({}, entry) : null; if (snap) delete snap._id;
+    smDeleteWithUndo({ path: 'companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + id, snapshot: snap, entity: "ledger", entityId: String(id),
+      label: 'ledger entry ₹' + Number(entry?.amount || 0).toLocaleString('en-IN'),
+      summary: faActive().name + ' ' + (entry?.type || '') + ' ₹' + (entry?.amount || 0) + ' (' + (entry?.date || '') + ')',
+      afterRestore: () => faDraw() }).then(() => faDraw());
   };
   // NEW: Entry Edit — form upar bhar do, UPDATE dabane par wahi entry update hogi
   window.faEditLedger = function(id) {
@@ -12451,6 +12775,8 @@ if (document.readyState === "loading") {
         btn('#EEF2FF', '#4338CA', 'bkDownloadNow(this)', '📥 File डाउनलोड') +
         btn('#FEF3C7', '#92400E', 'bkPickFile()', '📤 File से Restore') +
         btn('#F1F5F9', '#334155', 'closeByUserFn();openPdfBackup()', '📄 PDF / Excel रिपोर्ट') +
+        btn('#FEF3C7', '#92400E', 'closeByUserFn();smOpenMonthLock()', '🔒 Mahina band karo (lock)') +
+        btn('#EEF2FF', '#4338CA', 'closeByUserFn();smOpenAuditLog()', '🧾 Audit log — kya badla') +
       '</div>' +
       '<input type="file" id="bkFileIn" accept=".json,application/json" style="display:none" onchange="bkFileChosen(this)">' +
       '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px;color:#92400E;font-weight:700;line-height:1.5">📄 Note: Backup me PDF <b>files</b> nahi jaati (sirf unki list jaati hai) taaki backup aur website halke rahein. PDF files apni alag jagah surakshit rehti hain, restore se delete nahi hoti.</div>' +
@@ -12915,11 +13241,8 @@ function populatePayFilters(){
     var cur=siteSel.value;
     var opts='<option value="all">🏗️ Sab Sites</option>';
     try{
-      Object.keys(sites||{}).forEach(function(id){
-        var house=(sites[id].house||'').trim();
-        // Skip 13-digit fake houses in dropdown
-        if (isFakeSiteEntry(sites[id], id)) return;
-        opts+='<option value="'+id+'">'+(sites[id].house||id)+'</option>';
+      smSelectableSiteIds(sites||{}, cur, true).forEach(function(id){
+        opts+='<option value="'+id+'">'+mEsc(sites[id].house||id)+'</option>';
       });
     }catch(e){}
     siteSel.innerHTML=opts;
