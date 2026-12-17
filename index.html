@@ -4758,10 +4758,12 @@ function showSiteDetail(siteId) {
   const sc = calcSite(siteId);
   const feAmtDetail = parseFloat(s.finalEstimate) || 0;
   const feDateTxtDetail = s.finalEstimateDate ? new Date(s.finalEstimateDate + "T00:00:00").toLocaleDateString("hi-IN", {day:"2-digit",month:"short",year:"numeric"}) : "";
-  const feHasPdf = !!s.finalEstimatePdf;
+  const feHasPdf = !!(s.finalEstimatePdf || s.finalEstimatePdfId);
   const fePdfName = s.finalEstimatePdfName || "";
   // Multiple Bill PDFs — date-wise list (purane Last Bill PDF se alag, usko kuch nahi hoga)
-  const billPdfsList = getSiteBillPdfs(s);
+  const billPdfsList = getSiteBillPdfs(s, siteId);
+  const legacyPdfItems = pdfLegacyItems(s);
+  const pdfMetaLoaded = _pdfMetaCache[siteId] !== undefined;
   const billPdfsHtml = `
     <div style="margin-top:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -4769,11 +4771,11 @@ function showSiteDetail(siteId) {
         <span style="display:flex;gap:6px;flex-wrap:wrap"><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">➕ PDF Add karo<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="addSiteBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 Photos se PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label></span>
       </div>
       <div style="background:#F8FAFF;border:1px solid #E2E8F0;border-radius:12px;padding:6px 8px;margin-top:8px">
-        ${billPdfsList.length ? billPdfsList.map(p => `
+        ${legacyPdfItems.length ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;color:#92400E;font-weight:700">⚠️ Is site ki ${legacyPdfItems.length} purani PDF (${pdfFmtSize(legacyPdfItems.reduce(function(a,x){return a+x.size;},0))}) abhi sites data me hain — isse website slow hoti hai. <button type="button" onclick="event.stopPropagation();migrateThisSitePdfs('${siteId}')" style="background:#92400E;color:#fff;border:0;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;margin-left:6px">📁 Alag jagah le jao</button></div>` : ""}${!pdfMetaLoaded ? `<div style="padding:8px;text-align:center;color:#94A3B8;font-size:12px">⏳ PDF list load ho rahi hai…</div>` : ""}${billPdfsList.length ? billPdfsList.map(p => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #F1F5F9">
             <div style="min-width:0">
               <div style="font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${mEsc(p.name || "Bill.pdf")}</div>
-              <div style="font-size:11px;color:#64748B">📅 ${p.dateTxt}</div>
+              <div style="font-size:11px;color:#64748B">📅 ${p.dateTxt}${p.size ? " • " + pdfFmtSize(p.size) : ""}${p.legacy ? " • ⚠️ purani jagah par" : ""}</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0">
               <button type="button" onclick="event.stopPropagation();viewSiteBillPdf('${siteId}','${p.id}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📄 Dekho</button>
@@ -5107,7 +5109,24 @@ function showSiteDetail(siteId) {
   }
   const overlay = document.getElementById("siteDetailOverlay");
   if (overlay) overlay.style.display = "flex";
+  // PDF metadata lazy-load (binary nahi) + purani PDF ho aur app unlocked ho to auto-migrate
+  if (_pdfMetaCache[siteId] === undefined) {
+    ensureSitePdfMeta(siteId).then(function () {
+      if (_currentSiteId === siteId && overlay && overlay.style.display === "flex") showSiteDetail(siteId);
+    });
+  }
+  if (legacyPdfItems.length && typeof appUnlocked !== "undefined" && appUnlocked && navigator.onLine && !_pdfMigrating[siteId]) {
+    migrateSiteLegacyPdfs(siteId, false).then(function () {
+      if (_currentSiteId === siteId) showSiteDetail(siteId);
+    }).catch(function (e) { console.warn("PDF auto-migrate", e); });
+  }
 }
+async function migrateThisSitePdfs(siteId) {
+  if (!pdfRequireOnline()) return;
+  try { await migrateSiteLegacyPdfs(siteId, false); refreshSiteDetail(siteId); }
+  catch (e) { alert("❌ PDF shift nahi ho payi: " + ((e && e.message) || e) + "\nPurana data surakshit hai, dobara try karo."); }
+}
+window.migrateThisSitePdfs = migrateThisSitePdfs;
 function closeSiteDetail() {
   const overlay = document.getElementById("siteDetailOverlay");
   if (overlay) overlay.style.display = "none";
@@ -5932,7 +5951,7 @@ function siteCardHtmlInner(id) {
   const dihadiTxt = _isNow ? "\u0907\u0938 \u092E\u0939\u0940\u0928\u0947 \u0915\u0940 \u0926\u093F\u0939\u093E\u0921\u093C\u0940" : _monName + " \u0915\u0940 \u0926\u093F\u0939\u093E\u0921\u093C\u0940";
   const dihadiLine = `<span style="cursor:pointer" onclick="event.stopPropagation();showSiteMonthDihadi('${id}')">${dihadiTxt} <b>\u20B9${dihadiVal}</b> <span style="font-size:10px;color:#6366F1">📊</span></span>`;
   const lastBillDateTxt = s.finalEstimateDate ? new Date(s.finalEstimateDate + "T00:00:00").toLocaleDateString("hi-IN", {day:"2-digit",month:"short",year:"numeric"}) : "";
-  const lastBillHasPdf = !!s.finalEstimatePdf;
+  const lastBillHasPdf = !!(s.finalEstimatePdf || s.finalEstimatePdfId);
   return `
       <div class="site-card">
         <div class="sm-site-head"><div class="sm-site-title"><div><div class="sm-site-name">🏠 ${mEsc(s.house)}</div><div class="sm-site-dihadi">${dihadiLine}</div><div class="sm-site-client">${mEsc(s.client || "")}${mEsc(s.address ? " • " + s.address : "")}</div>${(parseFloat(s.finalEstimate) || 0) > 0 ? `<div class="sm-site-client" style="color:#7C3AED;font-weight:800;">🧾 Last Bill: ₹${Math.round(parseFloat(s.finalEstimate)).toLocaleString("en-IN")}${lastBillDateTxt ? " • " + lastBillDateTxt : ""}${lastBillHasPdf ? `<button type="button" onclick="event.stopPropagation();viewLastBillPdf('${id}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:3px 8px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;margin-left:6px;">📄 PDF Dekho</button>` : ""}</div>` : ""}</div><span style="display:flex;align-items:center;gap:6px"><span class="sm-site-status" style="background:${isClosed ? "#64748b" : "#16a34a"};color:white">${isClosed ? "ARCHIVED" : "ON GOING"}</span><button type="button" style="border:0;background:#EEF2F7;color:#334155;width:32px;height:32px;min-height:0;padding:0;border-radius:10px;font-size:18px;font-weight:800;line-height:1;cursor:pointer" onclick="openSiteMenu('${id}',1)" aria-label="और विकल्प">⋯</button></span></div></div>
@@ -6496,50 +6515,343 @@ function cancelSiteEdit() {
   if (saveBtn) saveBtn.innerText = "+ \u0938\u093E\u0907\u091F \u091C\u094B\u0921\u093C\u094B";
   if (cancelBtn) cancelBtn.style.display = "none";
 }
-function deleteFinalEstimate(siteId) {
-  const s = sites[siteId];
-  if (!s) return;
-  if (!confirm("Last Bill delete karein? Site ka baaki hisab nahi hatega.")) return;
-  if (sites[siteId]) { sites[siteId].finalEstimate = 0; sites[siteId].finalEstimateDate = ""; sites[siteId].finalEstimatePdf = ""; sites[siteId].finalEstimatePdfName = ""; }
-  db.ref("companies/" + company + "/sites/" + siteId).update({ finalEstimate: 0, finalEstimateDate: "", finalEstimatePdf: "", finalEstimatePdfName: "" }).then(() => {
-    showSiteDetail(siteId);
-  });
+
+/* PDF_PERF_START */
+// PDF performance: binaries alag node me, sites/backup/cache me sirf metadata.
+// Pure helpers (DOM/Firebase se alag) — tests/pdf-performance.test.js inhe nikaal kar test karta hai.
+const PDF_MAX_BYTES = 5 * 1024 * 1024;   // isse badi PDF reject
+const PDF_WARN_BYTES = 2 * 1024 * 1024;  // isse badi par warning/confirm
+const PDF_PHOTO_MAX_DIM = 1600;
+const PDF_PHOTO_QUALITY = 0.72;
+function pdfValidateSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b <= 0) return { ok: false, warn: false, msg: "PDF khali lag rahi hai — sahi file chuno." };
+  if (b > PDF_MAX_BYTES) return { ok: false, warn: false, msg: "Ye PDF " + pdfFmtSize(b) + " ki hai — 5 MB se badi PDF upload nahi hogi, website slow ho jati hai. PDF ko compress karke ya photos se PDF bana kar try karo." };
+  if (b > PDF_WARN_BYTES) return { ok: true, warn: true, msg: "Ye PDF " + pdfFmtSize(b) + " ki hai (2 MB se badi). Badi PDF se website slow ho sakti hai — phir bhi upload karein?" };
+  return { ok: true, warn: false, msg: "" };
 }
-function viewLastBillPdf(siteId) {
-  const s = sites[siteId];
-  const pdf = s && s.finalEstimatePdf;
-  if (!pdf) { alert("Is site ka Last Bill PDF upload nahi hai."); return; }
+function pdfFmtSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+  if (b >= 1024) return Math.round(b / 1024) + " KB";
+  return b + " B";
+}
+function pdfResizeDims(w, h, maxDim) {
+  const max = maxDim || PDF_PHOTO_MAX_DIM;
+  w = Math.max(1, Math.round(Number(w) || 1));
+  h = Math.max(1, Math.round(Number(h) || 1));
+  const scale = Math.min(1, max / Math.max(w, h));
+  return { w: Math.max(1, Math.round(w * scale)), h: Math.max(1, Math.round(h * scale)) };
+}
+function pdfDataUrlBytes(dataUrl) {
+  const str = String(dataUrl || "");
+  const i = str.indexOf(",");
+  const b64 = i >= 0 ? str.slice(i + 1) : str;
+  const pad = b64.endsWith("==") ? 2 : (b64.endsWith("=") ? 1 : 0);
+  return Math.max(0, Math.floor(b64.length * 3 / 4) - pad);
+}
+function pdfHash(str) {
+  let h = 0x811c9dc5;
+  const t = String(str || "");
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, "0") + "-" + t.length;
+}
+function pdfSafeId(id) { return String(id || "").replace(/[.#$\[\]\/]/g, "_"); }
+// Site ke purane (sites node me embedded) PDFs ki list — deterministic IDs ke saath.
+function pdfLegacyItems(site) {
+  const out = [];
+  if (!site) return out;
+  if (site.finalEstimatePdf) {
+    out.push({ kind: "lastBill", id: "lastbill", name: site.finalEstimatePdfName || "Last-Bill.pdf", date: site.finalEstimateDate || "", dataUrl: site.finalEstimatePdf, size: pdfDataUrlBytes(site.finalEstimatePdf) });
+  }
+  let arr = site.billPdfs || [];
+  if (!Array.isArray(arr)) arr = Object.values(arr);
+  arr.forEach(function (x) {
+    if (!x || !x.pdf) return;
+    const id = pdfSafeId(x.id) || ("bp_" + pdfHash((x.name || "") + "|" + (x.date || "") + "|" + String(x.pdf).length + "|" + String(x.pdf).slice(0, 64)));
+    out.push({ kind: "bill", id: id, name: x.name || "Bill.pdf", date: x.date || "", dataUrl: x.pdf, size: pdfDataUrlBytes(x.pdf) });
+  });
+  return out;
+}
+function pdfLegacyStats(sitesObj) {
+  let count = 0, bytes = 0, siteCount = 0;
+  Object.values(sitesObj || {}).forEach(function (site) {
+    const items = pdfLegacyItems(site);
+    if (items.length) siteCount++;
+    items.forEach(function (it) { count++; bytes += it.size; });
+  });
+  return { count: count, bytes: bytes, siteCount: siteCount };
+}
+// Site ki copy bina PDF binary ke (cache/backup ke liye) — metadata rehta hai.
+function pdfStripSite(site) {
+  if (!site || typeof site !== "object") return site;
+  const c = Object.assign({}, site);
+  if (c.finalEstimatePdf) { c.finalEstimatePdfName = c.finalEstimatePdfName || "Last-Bill.pdf"; delete c.finalEstimatePdf; }
+  if (c.billPdfs) {
+    let arr = Array.isArray(c.billPdfs) ? c.billPdfs : Object.values(c.billPdfs);
+    c.billPdfs = arr.filter(Boolean).map(function (x) {
+      const m = Object.assign({}, x);
+      if (m.pdf) { m.size = pdfDataUrlBytes(m.pdf); delete m.pdf; }
+      return m;
+    });
+  }
+  return c;
+}
+function pdfStripSites(sitesObj) {
+  if (!sitesObj || typeof sitesObj !== "object") return sitesObj;
+  const out = {};
+  Object.keys(sitesObj).forEach(function (id) { out[id] = pdfStripSite(sitesObj[id]); });
+  return out;
+}
+// Backup data se PDF binaries bahar — metadata (siteBillPdfMeta + sites ke naam) rehta hai.
+function pdfStripBackupData(data) {
+  if (!data || typeof data !== "object") return data;
+  const out = Object.assign({}, data);
+  delete out.siteBillPdfs;
+  if (out.sites) out.sites = pdfStripSites(out.sites);
+  return out;
+}
+// Legacy PDFs ko siteBillPdfs/<siteId>/<pdfId> + siteBillPdfMeta/<siteId>/<pdfId> me le jao.
+// root: Firebase ref (companies/<company>) ya test mock — child(path).set/once + update(multi) chahiye.
+// Har PDF: pehle binary+meta likho, read-back verify karo, tabhi site ke end me embedded copy hatao.
+// Fail ho to wahi ruk jao — us site ka legacy data jaisa tha waisa rehta hai. Dobara chalana idempotent hai.
+async function pdfMigrateLegacy(root, sitesObj, opts) {
+  opts = opts || {};
+  const siteIds = opts.siteId ? [opts.siteId] : Object.keys(sitesObj || {});
+  let done = 0, bytes = 0;
+  const total = siteIds.reduce(function (a, id) { return a + pdfLegacyItems((sitesObj || {})[id]).length; }, 0);
+  for (const siteId of siteIds) {
+    const site = (sitesObj || {})[siteId];
+    const items = pdfLegacyItems(site);
+    if (!items.length) continue;
+    for (const it of items) {
+      const rec = { name: it.name, date: it.date || "", size: it.size, kind: it.kind, createdAt: Date.now(), migratedFrom: "sites", dataUrl: it.dataUrl };
+      const meta = { name: it.name, date: it.date || "", size: it.size, kind: it.kind, createdAt: rec.createdAt };
+      await root.child("siteBillPdfs/" + siteId + "/" + it.id).set(rec);
+      await root.child("siteBillPdfMeta/" + siteId + "/" + it.id).set(meta);
+      const back = (await root.child("siteBillPdfs/" + siteId + "/" + it.id).once("value")).val();
+      if (!back || pdfHash(back.dataUrl) !== pdfHash(it.dataUrl)) {
+        throw new Error("PDF verify nahi hua (" + it.name + ") — purana data surakshit hai, dobara try karo.");
+      }
+      done++; bytes += it.size;
+      if (opts.onProgress) opts.onProgress(done, total, it);
+    }
+    // Saare verify ho gaye — ab ek multi-path update me embedded copies hatao.
+    const upd = {};
+    items.forEach(function (it) {
+      if (it.kind === "lastBill") {
+        upd["sites/" + siteId + "/finalEstimatePdf"] = null;
+        upd["sites/" + siteId + "/finalEstimatePdfId"] = "lastbill";
+        upd["sites/" + siteId + "/finalEstimatePdfName"] = it.name;
+        upd["sites/" + siteId + "/finalEstimatePdfSize"] = it.size;
+      }
+    });
+    if (items.some(function (it) { return it.kind === "bill"; })) upd["sites/" + siteId + "/billPdfs"] = null;
+    await root.update(upd);
+    if (opts.onSiteDone) opts.onSiteDone(siteId, items);
+  }
+  return { done: done, total: total, bytes: bytes };
+}
+/* PDF_PERF_END */
+
+// ===== PDF storage (lazy, memory-cache only — localStorage/outbox me kabhi nahi) =====
+const _pdfMetaCache = {};    // siteId -> {pdfId: meta} | null (loaded)
+const _pdfMetaLoading = {};  // siteId -> Promise
+const _pdfBinaryCache = {};  // siteId/pdfId -> dataUrl
+const _pdfMigrating = {};    // siteId -> Promise
+function pdfRoot() { return (typeof db !== "undefined" && db && db.raw) ? db.raw.ref("companies/" + company) : null; }
+function pdfRequireOnline() {
+  const online = navigator.onLine && (typeof smOnline === "undefined" || smOnline);
+  if (!online || !pdfRoot()) { alert("📴 PDF upload/migration ke liye internet chahiye.\nBadi PDF offline queue me nahi rakhi ja sakti (phone memory bhar jayegi) — internet chalu karke dobara try karo."); return false; }
+  return true;
+}
+function pdfCheckSizeOrAlert(bytes) {
+  const v = pdfValidateSize(bytes);
+  if (!v.ok) { alert("⚠️ " + v.msg); return false; }
+  if (v.warn && !confirm("⚠️ " + v.msg)) return false;
+  return true;
+}
+function ensureSitePdfMeta(siteId) {
+  if (!siteId || _pdfMetaCache[siteId] !== undefined) return Promise.resolve(_pdfMetaCache[siteId] || {});
+  if (_pdfMetaLoading[siteId]) return _pdfMetaLoading[siteId];
+  const root = pdfRoot();
+  if (!root) return Promise.resolve({});
+  _pdfMetaLoading[siteId] = root.child("siteBillPdfMeta/" + siteId).once("value")
+    .then(function (snap) {
+      _pdfMetaCache[siteId] = snap.val() || {};
+      delete _pdfMetaLoading[siteId];
+      return _pdfMetaCache[siteId];
+    })
+    .catch(function (e) { delete _pdfMetaLoading[siteId]; _pdfMetaCache[siteId] = {}; console.warn("PDF list load", e); return {}; });
+  return _pdfMetaLoading[siteId];
+}
+async function migrateSiteLegacyPdfs(siteId, silent) {
+  if (_pdfMigrating[siteId]) return _pdfMigrating[siteId];
+  const items = pdfLegacyItems(sites[siteId]);
+  if (!items.length) return { done: 0 };
+  if (!pdfRequireOnline()) throw new Error("offline");
+  _pdfMigrating[siteId] = (async function () {
+    const root = pdfRoot();
+    const res = await pdfMigrateLegacy(root, sites, { siteId: siteId });
+    // Local copy bhi saaf karo taaki UI turant halka dikhe (listener bhi yahi layega)
+    const s = sites[siteId];
+    if (s) {
+      items.forEach(function (it) {
+        if (it.kind === "lastBill") { delete s.finalEstimatePdf; s.finalEstimatePdfId = "lastbill"; s.finalEstimatePdfName = it.name; s.finalEstimatePdfSize = it.size; }
+        if (!_pdfMetaCache[siteId]) _pdfMetaCache[siteId] = {};
+        _pdfMetaCache[siteId][it.id] = { name: it.name, date: it.date || "", size: it.size, kind: it.kind };
+        _pdfBinaryCache[siteId + "/" + it.id] = it.dataUrl;
+      });
+      if (items.some(function (it) { return it.kind === "bill"; })) delete s.billPdfs;
+    }
+    if (!silent && typeof window.smToast === "function") window.smToast("✅ " + res.done + " purani PDF alag jagah chali gayi — website halki ho gayi");
+    return res;
+  })();
+  try { return await _pdfMigrating[siteId]; }
+  finally { delete _pdfMigrating[siteId]; }
+}
+async function migrateAllLegacyPdfs() {
+  const stats = pdfLegacyStats(sites);
+  if (!stats.count) { alert("✅ Koi purani embedded PDF nahi hai — sab pehle se alag jagah par hain."); return; }
+  if (!pdfRequireOnline()) return;
+  if (!confirm("Purani " + stats.count + " PDF (" + pdfFmtSize(stats.bytes) + ", " + stats.siteCount + " site) ko sites data se alag jagah le jayein?\n\nIsse website tez khulegi. Har PDF pehle nayi jagah copy + verify hogi, tabhi purani copy hategi. Beech me ruk jaye to purana data surakshit rahega, dobara chala sakte ho.")) return;
+  const btn = document.getElementById("pdfMigrateBtn");
   try {
-    const parts = pdf.split(",");
-    const base64 = parts.length > 1 ? parts[1] : pdf;
+    const root = pdfRoot();
+    const res = await pdfMigrateLegacy(root, sites, {
+      onProgress: function (done, total) { if (btn) btn.textContent = "⏳ PDF shift ho rahi hain… " + done + "/" + total; },
+      onSiteDone: function (siteId, items) {
+        const s = sites[siteId];
+        if (s) {
+          items.forEach(function (it) {
+            if (it.kind === "lastBill") { delete s.finalEstimatePdf; s.finalEstimatePdfId = "lastbill"; s.finalEstimatePdfName = it.name; s.finalEstimatePdfSize = it.size; }
+          });
+          if (items.some(function (it) { return it.kind === "bill"; })) delete s.billPdfs;
+        }
+        delete _pdfMetaCache[siteId];
+      }
+    });
+    alert("✅ Ho gaya — " + res.done + " PDF (" + pdfFmtSize(res.bytes) + ") alag jagah chali gayi.\nAb website tez khulegi, PDF sirf kholne par load hogi.");
+    if (typeof window.openBackupCenter === "function") window.openBackupCenter();
+  } catch (e) {
+    alert("❌ Migration beech me ruk gaya: " + ((e && e.message) || e) + "\nPurana data surakshit hai — internet check karke dobara chalao, duplicate nahi banega.");
+    if (btn) btn.textContent = "📁 Purani PDF alag karo (website tez karo)";
+  }
+}
+window.migrateAllLegacyPdfs = migrateAllLegacyPdfs;
+function openPdfDataUrl(dataUrl, preOpenedWin) {
+  try {
+    const parts = String(dataUrl).split(",");
+    const base64 = parts.length > 1 ? parts[1] : dataUrl;
     const bin = atob(base64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const opened = window.open(url, "_blank");
-    if (!opened) {
-      const a = document.createElement("a");
-      a.href = url; a.target = "_blank"; a.rel = "noopener";
-      document.body.appendChild(a); a.click(); a.remove();
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    if (preOpenedWin && !preOpenedWin.closed) preOpenedWin.location = url;
+    else {
+      const opened = window.open(url, "_blank");
+      if (!opened) {
+        const a = document.createElement("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+      }
     }
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
   } catch (e) {
-    window.open(pdf, "_blank");
+    if (preOpenedWin && !preOpenedWin.closed) preOpenedWin.location = dataUrl;
+    else window.open(dataUrl, "_blank");
   }
+}
+async function fetchAndOpenPdf(siteId, pdfId) {
+  const key = siteId + "/" + pdfId;
+  if (_pdfBinaryCache[key]) { openPdfDataUrl(_pdfBinaryCache[key]); return; }
+  const win = window.open("", "_blank");
+  if (win) { try { win.document.write("<p style='font-family:sans-serif;padding:20px'>⏳ PDF load ho rahi hai…</p>"); } catch (e) {} }
+  try {
+    const root = pdfRoot();
+    if (!root) throw new Error("Database uplabdh nahi hai");
+    const rec = (await root.child("siteBillPdfs/" + siteId + "/" + pdfId).once("value")).val();
+    if (!rec || !rec.dataUrl) throw new Error("Ye PDF nahi mili");
+    _pdfBinaryCache[key] = rec.dataUrl;
+    openPdfDataUrl(rec.dataUrl, win);
+  } catch (e) {
+    if (win && !win.closed) win.close();
+    alert("❌ PDF nahi khul payi: " + ((e && e.message) || e) + "\nInternet check karke dobara try karo.");
+  }
+}
+// Nayi PDF save: binary + metadata, sirf usi record par (poora array nahi). Raw DB — outbox bypass.
+async function saveNewSitePdf(siteId, pdfId, name, date, kind, dataUrl) {
+  const root = pdfRoot();
+  const size = pdfDataUrlBytes(dataUrl);
+  const rec = { name: name, date: date || "", size: size, kind: kind, createdAt: Date.now(), dataUrl: dataUrl };
+  const meta = { name: name, date: date || "", size: size, kind: kind, createdAt: rec.createdAt };
+  const upd = {};
+  upd["siteBillPdfs/" + siteId + "/" + pdfId] = rec;
+  upd["siteBillPdfMeta/" + siteId + "/" + pdfId] = meta;
+  if (kind === "lastBill") {
+    upd["sites/" + siteId + "/finalEstimatePdf"] = null;
+    upd["sites/" + siteId + "/finalEstimatePdfId"] = pdfId;
+    upd["sites/" + siteId + "/finalEstimatePdfName"] = name;
+    upd["sites/" + siteId + "/finalEstimatePdfSize"] = size;
+  }
+  await root.update(upd);
+  if (!_pdfMetaCache[siteId]) _pdfMetaCache[siteId] = {};
+  _pdfMetaCache[siteId][pdfId] = meta;
+  _pdfBinaryCache[siteId + "/" + pdfId] = dataUrl;
+  if (kind === "lastBill" && sites[siteId]) {
+    delete sites[siteId].finalEstimatePdf;
+    sites[siteId].finalEstimatePdfId = pdfId;
+    sites[siteId].finalEstimatePdfName = name;
+    sites[siteId].finalEstimatePdfSize = size;
+  }
+  return meta;
+}
+function refreshSiteDetail(siteId) {
+  try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
+  if (_currentSiteId === siteId) showSiteDetail(siteId);
+}
+
+async function deleteFinalEstimate(siteId) {
+  const s = sites[siteId];
+  if (!s) return;
+  if (!confirm("Last Bill delete karein? Uska PDF bhi delete ho jayega. Site ka baaki hisab nahi hatega.")) return;
+  if (!pdfRequireOnline()) return;
+  try {
+    const upd = {};
+    upd["sites/" + siteId + "/finalEstimate"] = 0;
+    upd["sites/" + siteId + "/finalEstimateDate"] = "";
+    upd["sites/" + siteId + "/finalEstimatePdf"] = null;
+    upd["sites/" + siteId + "/finalEstimatePdfId"] = null;
+    upd["sites/" + siteId + "/finalEstimatePdfName"] = "";
+    upd["sites/" + siteId + "/finalEstimatePdfSize"] = null;
+    upd["siteBillPdfs/" + siteId + "/lastbill"] = null;
+    upd["siteBillPdfMeta/" + siteId + "/lastbill"] = null;
+    await pdfRoot().update(upd);
+    if (sites[siteId]) { sites[siteId].finalEstimate = 0; sites[siteId].finalEstimateDate = ""; delete sites[siteId].finalEstimatePdf; delete sites[siteId].finalEstimatePdfId; sites[siteId].finalEstimatePdfName = ""; delete sites[siteId].finalEstimatePdfSize; }
+    if (_pdfMetaCache[siteId]) delete _pdfMetaCache[siteId].lastbill;
+    delete _pdfBinaryCache[siteId + "/lastbill"];
+    refreshSiteDetail(siteId);
+  } catch (e) { alert("❌ Delete nahi ho paya: " + ((e && e.message) || e)); }
+}
+function viewLastBillPdf(siteId) {
+  const s = sites[siteId];
+  if (s && s.finalEstimatePdf) { openPdfDataUrl(s.finalEstimatePdf); return; }
+  if (s && s.finalEstimatePdfId) { fetchAndOpenPdf(siteId, s.finalEstimatePdfId); return; }
+  alert("Is site ka Last Bill PDF upload nahi hai.");
 }
 function uploadLastBillPdf(input, siteId) {
   const file = input && input.files && input.files[0];
+  if (input) input.value = "";
   if (!file) return;
-  if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); input.value = ""; return; }
+  if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); return; }
+  if (!pdfRequireOnline()) return;
+  if (!pdfCheckSizeOrAlert(file.size)) return;
   const reader = new FileReader();
-  reader.onload = function () {
-    const dataUrl = reader.result;
-    if (sites[siteId]) { sites[siteId].finalEstimatePdf = dataUrl; sites[siteId].finalEstimatePdfName = file.name; }
-    db.ref("companies/" + company + "/sites/" + siteId).update({ finalEstimatePdf: dataUrl, finalEstimatePdfName: file.name }).then(() => {
-      try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
-      showSiteDetail(siteId);
-    });
+  reader.onload = async function () {
+    try {
+      await saveNewSitePdf(siteId, "lastbill", file.name, (sites[siteId] && sites[siteId].finalEstimateDate) || "", "lastBill", reader.result);
+      refreshSiteDetail(siteId);
+    } catch (e) { alert("❌ PDF save nahi ho payi: " + ((e && e.message) || e) + "\nInternet check karke dobara try karo."); }
   };
   reader.onerror = function () { alert("PDF read nahi ho paya, dobara try karo."); };
   reader.readAsDataURL(file);
@@ -6551,6 +6863,8 @@ function makeBillPdfFromPhotos(input, siteId) {
   const files = Array.from((input && input.files) || []).filter(function (f) { return f.type && f.type.indexOf("image/") === 0; });
   if (input) input.value = "";
   if (!files.length) { alert("Koi photo select nahi hui."); return; }
+  if (files.length > 20) { alert("Ek baar me zyada se zyada 20 photos chuno — zyada photos se PDF bahut badi banegi aur website slow hogi."); return; }
+  if (!pdfRequireOnline()) return;
   billPhotosOrder = files;
   billPhotosSiteId = siteId;
   renderBillPhotosOrder();
@@ -6623,15 +6937,14 @@ function buildBillPdfFromOrderedPhotos() {
       img.onload = function () {
         try {
           URL.revokeObjectURL(url);
-          const maxW = 1000;
-          let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-          if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+          const dims = pdfResizeDims(img.naturalWidth || img.width, img.naturalHeight || img.height, PDF_PHOTO_MAX_DIM);
+          const w = dims.w, h = dims.h;
           const c = document.createElement("canvas");
           c.width = w; c.height = h;
           const ctx = c.getContext("2d");
           ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          resolve({ dataUrl: c.toDataURL("image/jpeg", 0.7), w: w, h: h });
+          resolve({ dataUrl: c.toDataURL("image/jpeg", PDF_PHOTO_QUALITY), w: w, h: h });
         } catch (e) { reject(e); }
       };
       img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Photo load nahi hui")); };
@@ -6653,17 +6966,13 @@ function buildBillPdfFromOrderedPhotos() {
         pdf.addImage(im.dataUrl, "JPEG", m + (aw - dw) / 2, m + (ah - dh) / 2, dw, dh);
       });
       const dataUrl = pdf.output("dataurlstring");
-      const b64 = dataUrl.split(",")[1] || "";
-      const raw = (sites[siteId] && sites[siteId].billPdfs) || [];
-      const arr = Array.isArray(raw) ? raw.slice() : Object.values(raw);
-      arr.push({ id: "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name: photoPdfName, date: photoPdfDate, pdf: dataUrl });
-      if (sites[siteId]) sites[siteId].billPdfs = arr;
-      db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {
-        try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
-        billPhotosOrder = []; billPhotosSiteId = null;
-        renderBillPhotosOrder();
-        showSiteDetail(siteId);
-      });
+      if (!pdfRequireOnline()) { renderBillPhotosOrder(); return; }
+      if (!pdfCheckSizeOrAlert(pdfDataUrlBytes(dataUrl))) { renderBillPhotosOrder(); return; }
+      const pdfId = "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      await saveNewSitePdf(siteId, pdfId, photoPdfName, photoPdfDate, "bill", dataUrl);
+      billPhotosOrder = []; billPhotosSiteId = null;
+      renderBillPhotosOrder();
+      refreshSiteDetail(siteId);
     } catch (e) {
       console.error("Bill photos PDF error:", e);
       alert("Photos se PDF nahi ban paya, dobara try karo.");
@@ -6671,18 +6980,24 @@ function buildBillPdfFromOrderedPhotos() {
     }
   })();
 }
-function getSiteBillPdfs(site) {
-  let arr = (site && site.billPdfs) || [];
-  if (!Array.isArray(arr)) arr = Object.values(arr);
-  return arr.filter(function (p) { return p && p.pdf; }).map(function (p) {
+function getSiteBillPdfs(site, siteId) {
+  const byId = {};
+  // Purane embedded (legacy) — migration tak yahi dikhenge
+  pdfLegacyItems(site).filter(function (it) { return it.kind === "bill"; }).forEach(function (it) {
+    byId[it.id] = { id: it.id, name: it.name, date: it.date, size: it.size, legacy: true, pdf: it.dataUrl };
+  });
+  // Naye alag-node wale (metadata lazy load hota hai, binary sirf kholne par)
+  const meta = (siteId && _pdfMetaCache[siteId]) || {};
+  Object.keys(meta).forEach(function (id) {
+    const m = meta[id];
+    if (!m || m.kind === "lastBill") return;
+    byId[id] = { id: id, name: m.name || "Bill.pdf", date: m.date || "", size: m.size || 0, legacy: false };
+  });
+  return Object.values(byId).map(function (p) {
     const d = p.date || "";
-    return {
-      id: p.id || "",
-      name: p.name || "Bill.pdf",
-      pdf: p.pdf,
-      date: d,
+    return Object.assign({}, p, {
       dateTxt: d ? new Date(d + "T00:00:00").toLocaleDateString("hi-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-"
-    };
+    });
   }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
 }
 function addSiteBillPdf(input, siteId) {
@@ -6690,70 +7005,80 @@ function addSiteBillPdf(input, siteId) {
   if (input) input.value = "";
   if (!file) return;
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); return; }
+  if (!pdfRequireOnline()) return;
+  if (!pdfCheckSizeOrAlert(file.size)) return;
   const today = new Date().toISOString().slice(0, 10);
   let d = prompt("Is Bill PDF ki date kya hai? (YYYY-MM-DD)", today);
   if (d === null) return;
   d = (d || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { alert("Date sahi format me likho: YYYY-MM-DD (jaise 2026-11-22)"); return; }
   const reader = new FileReader();
-  reader.onload = function () {
-    const dataUrl = reader.result;
-    const raw = (sites[siteId] && sites[siteId].billPdfs) || [];
-    const arr = Array.isArray(raw) ? raw.slice() : Object.values(raw);
-    arr.push({ id: "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name: file.name, date: d, pdf: dataUrl });
-    if (sites[siteId]) sites[siteId].billPdfs = arr;
-    db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {
-      try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
-      showSiteDetail(siteId);
-    });
+  reader.onload = async function () {
+    try {
+      const pdfId = "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      await saveNewSitePdf(siteId, pdfId, file.name, d, "bill", reader.result);
+      refreshSiteDetail(siteId);
+    } catch (e) { alert("❌ PDF save nahi ho payi: " + ((e && e.message) || e) + "\nInternet check karke dobara try karo."); }
   };
   reader.onerror = function () { alert("PDF read nahi ho paya, dobara try karo."); };
   reader.readAsDataURL(file);
 }
 function viewSiteBillPdf(siteId, pdfId) {
-  const list = getSiteBillPdfs(sites[siteId]);
-  const p = list.find(function (x) { return x.id === pdfId; });
-  if (!p || !p.pdf) { alert("Ye PDF nahi mila."); return; }
+  const p = getSiteBillPdfs(sites[siteId], siteId).find(function (x) { return x.id === pdfId; });
+  if (p && p.legacy && p.pdf) { openPdfDataUrl(p.pdf); return; }
+  fetchAndOpenPdf(siteId, pdfId);
+}
+async function deleteSiteBillPdf(siteId, pdfId) {
+  const p = getSiteBillPdfs(sites[siteId], siteId).find(function (x) { return x.id === pdfId; });
+  if (!confirm("Ye Bill PDF delete karein?" + (p ? "\n" + p.name : ""))) return;
+  if (!pdfRequireOnline()) return;
   try {
-    const parts = p.pdf.split(",");
-    const base64 = parts.length > 1 ? parts[1] : p.pdf;
-    const bin = atob(base64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const blob = new Blob([bytes], { type: "application/pdf" });
-    const url = URL.createObjectURL(blob);
-    const opened = window.open(url, "_blank");
-    if (!opened) {
-      const a = document.createElement("a");
-      a.href = url; a.target = "_blank"; a.rel = "noopener";
-      document.body.appendChild(a); a.click(); a.remove();
-    }
-    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 30000);
-  } catch (e) {
-    window.open(p.pdf, "_blank");
-  }
+    if (p && p.legacy) await migrateSiteLegacyPdfs(siteId, true);
+    const upd = {};
+    upd["siteBillPdfs/" + siteId + "/" + pdfId] = null;
+    upd["siteBillPdfMeta/" + siteId + "/" + pdfId] = null;
+    await pdfRoot().update(upd);
+    if (_pdfMetaCache[siteId]) delete _pdfMetaCache[siteId][pdfId];
+    delete _pdfBinaryCache[siteId + "/" + pdfId];
+    refreshSiteDetail(siteId);
+  } catch (e) { alert("❌ Delete nahi ho paya: " + ((e && e.message) || e)); }
 }
-function deleteSiteBillPdf(siteId, pdfId) {
-  const s = sites[siteId];
-  if (!s) return;
-  if (!confirm("Ye Bill PDF delete karein?")) return;
-  const raw = s.billPdfs || [];
-  const arr = (Array.isArray(raw) ? raw.slice() : Object.values(raw)).filter(function (p) { return p && p.id !== pdfId; });
-  if (sites[siteId]) sites[siteId].billPdfs = arr;
-  db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {
-    try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
-    showSiteDetail(siteId);
-  });
+async function renameSiteBillPdf(siteId, pdfId) {
+  const p = getSiteBillPdfs(sites[siteId], siteId).find(function (x) { return x.id === pdfId; });
+  if (!p) return;
+  let nm = (prompt("Is PDF ka naya naam:", p.name || "Bill.pdf") || "").trim();
+  if (!nm || nm === p.name) return;
+  if (!/\.pdf$/i.test(nm)) nm += ".pdf";
+  if (!pdfRequireOnline()) return;
+  try {
+    if (p.legacy) await migrateSiteLegacyPdfs(siteId, true);
+    const upd = {};
+    upd["siteBillPdfMeta/" + siteId + "/" + pdfId + "/name"] = nm;
+    upd["siteBillPdfs/" + siteId + "/" + pdfId + "/name"] = nm;
+    await pdfRoot().update(upd);
+    if (_pdfMetaCache[siteId] && _pdfMetaCache[siteId][pdfId]) _pdfMetaCache[siteId][pdfId].name = nm;
+    refreshSiteDetail(siteId);
+  } catch (e) { alert("❌ Naam nahi badla: " + ((e && e.message) || e)); }
 }
-function renameSiteBillPdf(siteId, pdfId) {   const s = sites[siteId];   if (!s) return;   const raw = s.billPdfs || [];   const arr = Array.isArray(raw) ? raw.slice() : Object.values(raw);   const p = arr.find(function (x) { return x && x.id === pdfId; });   if (!p) return;   const oldName = p.name || 'Bill.pdf';   let nm = (prompt('Is PDF ka naya naam:', oldName) || '').trim();   if (!nm || nm === oldName) return;   if (!/\.pdf$/i.test(nm)) nm += '.pdf';   p.name = nm;   if (sites[siteId]) sites[siteId].billPdfs = arr;   db.ref("companies/" + company + "/sites/" + siteId).update({ billPdfs: arr }).then(() => {     try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}     showSiteDetail(siteId);   }); } function deleteLastBillPdf(siteId) {
+async function deleteLastBillPdf(siteId) {
   const s = sites[siteId];
-  if (!s || !s.finalEstimatePdf) return;
+  if (!s || (!s.finalEstimatePdf && !s.finalEstimatePdfId)) return;
   if (!confirm("Last Bill ka PDF delete karein? Amount aur date rahenge.")) return;
-  if (sites[siteId]) { sites[siteId].finalEstimatePdf = ""; sites[siteId].finalEstimatePdfName = ""; }
-  db.ref("companies/" + company + "/sites/" + siteId).update({ finalEstimatePdf: "", finalEstimatePdfName: "" }).then(() => {
-    try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e) {}
-    showSiteDetail(siteId);
-  });
+  if (!pdfRequireOnline()) return;
+  try {
+    const upd = {};
+    upd["sites/" + siteId + "/finalEstimatePdf"] = null;
+    upd["sites/" + siteId + "/finalEstimatePdfId"] = null;
+    upd["sites/" + siteId + "/finalEstimatePdfName"] = "";
+    upd["sites/" + siteId + "/finalEstimatePdfSize"] = null;
+    upd["siteBillPdfs/" + siteId + "/lastbill"] = null;
+    upd["siteBillPdfMeta/" + siteId + "/lastbill"] = null;
+    await pdfRoot().update(upd);
+    if (sites[siteId]) { delete sites[siteId].finalEstimatePdf; delete sites[siteId].finalEstimatePdfId; sites[siteId].finalEstimatePdfName = ""; delete sites[siteId].finalEstimatePdfSize; }
+    if (_pdfMetaCache[siteId]) delete _pdfMetaCache[siteId].lastbill;
+    delete _pdfBinaryCache[siteId + "/lastbill"];
+    refreshSiteDetail(siteId);
+  } catch (e) { alert("❌ Delete nahi ho paya: " + ((e && e.message) || e)); }
 }
 function toggleSiteStatus(id, close) {
   const s = sites[id];
@@ -6776,7 +7101,7 @@ function deleteSite(id) {
     alert("\u26A0\uFE0F \u0907\u0938 \u0938\u093E\u0907\u091F \u092A\u0930 " + n + " \u090F\u0902\u091F\u094D\u0930\u0940 (\u092E\u091C\u093C\u0926\u0942\u0930\u0940 / \u092A\u0948\u0938\u093E / \u0916\u0930\u094D\u091A / \u092E\u091F\u0947\u0930\u093F\u092F\u0932) \u0939\u0948\u0902. Delete \u0915\u0930\u0928\u0947 \u0938\u0947 \u0932\u093E\u092D-\u0939\u093E\u0928\u093F \u0915\u093E \u0939\u093F\u0938\u093E\u092C \u092C\u093F\u0917\u0921\u093C\u0947\u0917\u093E. Archive \u0915\u0930\u094B.");
     return;
   }
-  if (confirm("\u0907\u0938 \u0938\u093E\u0907\u091F \u0915\u094B \u0939\u092E\u0947\u0936\u093E \u0915\u0947 \u0932\u093F\u090F Delete \u0915\u0930\u0928\u093E \u0939\u0948?")) db.ref("companies/" + company + "/sites/" + id).remove();
+  if (confirm("\u0907\u0938 \u0938\u093E\u0907\u091F \u0915\u094B \u0939\u092E\u0947\u0936\u093E \u0915\u0947 \u0932\u093F\u090F Delete \u0915\u0930\u0928\u093E \u0939\u0948?")) db.ref("companies/" + company + "/sites/" + id).remove(); try { const r = pdfRoot(); if (r) { const u = {}; u["siteBillPdfs/" + id] = null; u["siteBillPdfMeta/" + id] = null; r.update(u); } } catch (e) {}
 }
 function addSitePayment() {
   const spSite = document.getElementById("spSite");
@@ -8874,8 +9199,8 @@ window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
-const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "settings", "finalAmount"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट" };
+const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "settings", "finalAmount", "siteBillPdfMeta"];
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)" };
 const BK_HIDE_COUNT = { settings: 1, finalAmount: 1 };
 let bkBusy = false;
 
@@ -8929,7 +9254,7 @@ async function bkTopKeys() {
       if (res.ok) { const o = await res.json(); Object.keys(o || {}).forEach((k) => set.add(k)); }
     }
   } catch (e) {}
-  return [...set].filter((k) => k && k[0] !== "_");
+  return [...set].filter((k) => k && k[0] !== "_" && k !== "siteBillPdfs");
 }
 async function bkSnapshot() {
   const root = bkRoot();
@@ -8938,6 +9263,10 @@ async function bkSnapshot() {
   const parts = await Promise.all(keys.map((k) => root.child(k).once("value").then((s) => [k, s.val()])));
   const data = {};
   parts.forEach(([k, v]) => { if (v !== null && v !== undefined) data[k] = v; });
+  // PDF files backup me nahi jaati (website/backup halka rahe) — sirf unki list (siteBillPdfMeta) jaati hai
+  const stripped = pdfStripBackupData(data);
+  Object.keys(data).forEach((k) => { delete data[k]; });
+  Object.assign(data, stripped);
   // NEW Agreement Generator (Classic/Modern) ka data sirf localStorage me hota hai — isko bhi backup me daalo
   try {
     const ag = {};
@@ -9053,7 +9382,7 @@ async function bkRestore(data) {
   // MERGE restore: sirf backup me maujood keys wapas aati hain. Backup me NAHI maujood live keys kabhi delete nahi hoti.
   const jobs = [];
   Object.keys(data).forEach((k) => {
-    if (!k || k[0] === "_" || k === "settings") return;
+    if (!k || k[0] === "_" || k === "settings" || k === "siteBillPdfs") return; // PDF files restore se kabhi delete/overwrite nahi hoti
     if (data[k] !== undefined && data[k] !== null) {
       if (k === "agreementGenerator") {
         // Naya Agreement Generator ka data localStorage me wapas daalo — Firebase me nahi
@@ -10110,6 +10439,8 @@ function smSaveOutbox() {
   updateSyncBadge();
 }
 function smSaveCache(path, v) {
+  // PDF binary phone cache me kabhi nahi — sites cache me sirf metadata
+  if (v && /\/sites$/.test(path) && typeof pdfStripSites === "function") v = pdfStripSites(v);
   try { localStorage.setItem(SM_CACHE_PREFIX + path, JSON.stringify(v)); }
   catch (e) {
     // quota full: this collection is too big to cache — drop its stale copy so the outbox keeps its space
@@ -10206,6 +10537,8 @@ function makeOfflineDb(rawDb) {
   smOutbox.slice().forEach((o) => smSend(rawDb, o));
   rawDb.ref(".info/connected").on("value", (s) => { smOnline = !!s.val(); updateSyncBadge(); });
   function write(path, op, val) {
+    // Badi PDF offline outbox (localStorage) me kabhi queue nahi hogi — PDF ke liye raw DB + online zaroori hai
+    if (path.indexOf("/siteBillPdfs") >= 0) return Promise.reject(new Error("PDF ke liye internet chahiye — offline queue me PDF nahi rakhi ja sakti."));
     const o = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), path, op, val: val === undefined ? null : smClone(val) };
     smOutbox.push(o);
     smSaveOutbox();
@@ -10850,7 +11183,10 @@ const PIN_PROTECTED_FNS = [
   "saveHazri", "deleteEntry", "saveAgreement", "deleteSavedAg", "addExpense", "deleteExpense",
   "addMatSection", "editMatSection", "deleteMatSection", "saveMatItem", "deleteMatItem",
   "saveMatEntry", "deleteMatEntry", "saveBulkHazri", "saveBulkMat", "bcAddEntry", "bcDeleteEntry", "whAdd", "whDelete",
-  "matPaymentAdd", "matPaymentDelete", "addSiteExtra", "saveWaImport"
+  "matPaymentAdd", "matPaymentDelete", "addSiteExtra", "saveWaImport",
+  "addSiteBillPdf", "uploadLastBillPdf", "makeBillPdfFromPhotos", "buildBillPdfFromOrderedPhotos",
+  "deleteSiteBillPdf", "renameSiteBillPdf", "deleteLastBillPdf", "deleteFinalEstimate",
+  "migrateAllLegacyPdfs", "migrateThisSitePdfs"
 ];
 function startAdminPinListener() {
   if (!db) return;
@@ -12051,6 +12387,8 @@ if (document.readyState === "loading") {
         btn('#F1F5F9', '#334155', 'closeByUserFn();openPdfBackup()', '📄 PDF / Excel रिपोर्ट') +
       '</div>' +
       '<input type="file" id="bkFileIn" accept=".json,application/json" style="display:none" onchange="bkFileChosen(this)">' +
+      '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px;color:#92400E;font-weight:700;line-height:1.5">📄 Note: Backup me PDF <b>files</b> nahi jaati (sirf unki list jaati hai) taaki backup aur website halke rahein. PDF files apni alag jagah surakshit rehti hain, restore se delete nahi hoti.</div>' +
+      ((typeof pdfLegacyStats === 'function' && pdfLegacyStats(sites).count > 0) ? '<button type="button" id="pdfMigrateBtn" class="btn" style="background:#7C3AED;color:#fff;margin-top:8px;font-size:13px;padding:12px 8px;width:100%" onclick="migrateAllLegacyPdfs()">📁 Purani ' + pdfLegacyStats(sites).count + ' PDF alag karo — website tez karo (' + pdfFmtSize(pdfLegacyStats(sites).bytes) + ')</button>' : '') +
       '<div style="font-weight:800;font-size:13px;color:#475569;margin:14px 2px 8px">सुरक्षित backups</div>' + (rows || '<div style="text-align:center;color:#94A3B8;font-weight:700;padding:18px 0">कोई backup नहीं</div>');
   };
   window.closeByUserFn = function () { finish(); };
