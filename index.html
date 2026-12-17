@@ -128,6 +128,7 @@
   <!-- Firebase Compat Scripts -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1371,6 +1372,7 @@ img, canvas, svg, video { max-width: 100%; }
     <div style="display: flex; align-items: center; gap: 6px;">
       <button class="btn-sm" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(212,169,78,0.35); color: #F0E6CC; padding: 6px 12px; border-radius: 20px; font-weight: 700; cursor: pointer;" onclick="openBackupCenter()">💾 बैकअप</button>
       <button id="installBtn" class="btn-sm" style="display: none; background: linear-gradient(135deg, #D4A94E, #AD832E); color: #2A1E05; padding: 6px 10px; border-radius: 20px; font-weight: 800; cursor: pointer; align-items: center; gap: 4px;" onclick="installApp()">📲 इंस्टॉल</button>
+      <button id="authUserBtn" class="btn-sm" style="display: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(212,169,78,0.35); color: #F0E6CC; padding: 6px 10px; border-radius: 20px; font-weight: 700; cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="smLogout()" title="Logout"></button>
       <div id="syncBadge" style="background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #86EFAC; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
         <span style="font-size: 8px;">●</span> LIVE SYNC
       </div>
@@ -4063,21 +4065,23 @@ function showToast(msg) {
   </div>
 
 
-  <!-- PIN Lock Floating Button -->
-  <button id="lockFab" onclick="toggleLockBtn()" style="position: fixed; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); right: 16px; width: 52px; height: 52px; border-radius: 50%; background: rgb(15, 23, 42); border: 1.5px solid rgb(173, 131, 46); color: rgb(212, 169, 78); font-size: 22px; box-shadow: rgba(0, 0, 0, 0.35) 0px 6px 16px; z-index: 90; cursor: pointer;" title="Locked - टैप करें unlock करने के लिए">🔒</button>
-
-  <!-- PIN Entry Modal -->
-  <div id="pinOverlay" class="popup-overlay">
-    <div class="popup-box">
-      <div style="font-size: 32px; margin-bottom: 8px;">🔐</div>
-      <h3 style="margin: 0 0 4px 0; color: #0F172A; font-size: 16px;">PIN डालें (Unlock)</h3>
-      <div style="font-size: 12px; color: #64748B; margin-bottom: 12px;">Edit / Add / Delete / हाज़री के लिए PIN चाहिए</div>
-      <input id="pinInput" type="password" inputmode="numeric" class="input" placeholder="•••• PIN" style="text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 4px;" onkeydown="if(event.key==='Enter')submitPin()">
-      <div id="pinError" style="display: none; color: #DC2626; font-size: 12px; font-weight: 700; margin-top: -6px; margin-bottom: 10px;">❌ गलत PIN, दोबारा कोशिश करें</div>
-      <div style="display: flex; gap: 8px; margin-top: 4px;">
-        <button class="btn" style="background: #F1F5F9; color: #64748B; margin: 0;" onclick="closePinModal()">Cancel</button>
-        <button class="btn btn-gold" style="margin: 0;" onclick="submitPin()">🔓 Unlock</button>
-      </div>
+  <!-- Firebase Auth Login (asli lock — login ke bina koi data nahi dikhta) -->
+  <div id="authOverlay" style="position: fixed; inset: 0; z-index: 9999; background: linear-gradient(160deg, #15171C, #21242C); display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #FAF8F4; border-radius: 20px; padding: 28px 24px; width: 100%; max-width: 380px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); text-align: center;">
+      <div style="font-size: 36px; margin-bottom: 6px;">🏛️</div>
+      <h2 style="margin: 0 0 2px 0; color: #15171C; font-size: 19px; letter-spacing: 0.3px;">SHUKLA <span style="color: #AD832E;">MARBLE</span></h2>
+      <div style="font-size: 12.5px; color: #64748B; margin-bottom: 18px;">🔐 Admin login — hisaab sirf login ke baad dikhega</div>
+      <div id="authChecking" style="font-size: 13px; color: #64748B; font-weight: 700; padding: 14px 0;">Login check ho raha hai…</div>
+      <form id="authForm" style="display: none; text-align: left;" onsubmit="return smLoginSubmit(event)">
+        <label for="authEmail" style="font-size: 12px; font-weight: 800; color: #475569;">Email</label>
+        <input id="authEmail" type="email" class="input" placeholder="admin email" autocomplete="username" required style="margin: 4px 0 12px 0;">
+        <label for="authPassword" style="font-size: 12px; font-weight: 800; color: #475569;">Password</label>
+        <input id="authPassword" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required style="margin: 4px 0 12px 0;">
+        <div id="authError" style="display: none; color: #DC2626; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;"></div>
+        <div id="authInfo" style="display: none; color: #166534; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;"></div>
+        <button id="authLoginBtn" type="submit" class="btn btn-gold" style="margin: 0; width: 100%;">🔓 Login karo</button>
+        <button type="button" onclick="smPasswordReset()" style="background: none; border: 0; color: #AD832E; font-weight: 800; font-size: 12.5px; cursor: pointer; margin-top: 14px; padding: 4px;">Password bhool gaye?</button>
+      </form>
     </div>
   </div>
 
@@ -4156,10 +4160,10 @@ function initFirebase() {
   if (window.firebase && !window.firebase.apps.length) {
     window.firebase.initializeApp(firebaseConfig);
   }
-  if (window.firebase) {
+  if (window.firebase && window.firebase.auth) {
     db = makeOfflineDb(window.firebase.database());
     updateSyncBadge();
-    startListen();
+    smInitAuth(window.firebase.auth());
   } else {
     setTimeout(initFirebase, 200);
   }
@@ -4214,9 +4218,10 @@ function smRenderSoon() {
   if (_smRT) return;
   _smRT = setTimeout(() => { _smRT = null; try { renderAll(); } catch (e) { console.error("renderAll", e); try { if (typeof renderDashSites === "function") renderDashSites(); } catch (e2) { console.error("renderDashSites", e2); } } }, 40);
 }
+let smListening = false;
 function startListen() {
-  if (!db) return;
-  startAdminPinListener();
+  if (!db || !smAuthUser || smListening) return;
+  smListening = true;
   db.ref("companies/" + company + "/finalAmount").on("value", (s) => {
     finalAmountData = s.val() || {};
     if (typeof window.redrawFinalAmount === "function") window.redrawFinalAmount();
@@ -9199,9 +9204,9 @@ window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
-const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "settings", "finalAmount", "siteBillPdfMeta"];
+const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta"];
 const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)" };
-const BK_HIDE_COUNT = { settings: 1, finalAmount: 1 };
+const BK_HIDE_COUNT = { finalAmount: 1 };
 let bkBusy = false;
 
 function bkRoot() { return db && db.raw ? db.raw.ref("companies/" + company) : null; }
@@ -9249,12 +9254,14 @@ async function bkTopKeys() {
     const base = (firebase.app().options.databaseURL || "").replace(/\/$/, "");
     if (base) {
       const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
-      const res = await fetch(base + "/companies/" + encodeURIComponent(company) + ".json?shallow=true", { signal: ctl.signal });
+      let tok = "";
+      try { const u = window.firebase && window.firebase.auth && window.firebase.auth().currentUser; if (u) tok = "&auth=" + encodeURIComponent(await u.getIdToken()); } catch (e) {}
+      const res = await fetch(base + "/companies/" + encodeURIComponent(company) + ".json?shallow=true" + tok, { signal: ctl.signal });
       clearTimeout(tm);
       if (res.ok) { const o = await res.json(); Object.keys(o || {}).forEach((k) => set.add(k)); }
     }
   } catch (e) {}
-  return [...set].filter((k) => k && k[0] !== "_" && k !== "siteBillPdfs");
+  return [...set].filter((k) => k && k[0] !== "_" && k !== "siteBillPdfs" && k !== "settings"); // settings/PIN backup me kabhi nahi
 }
 async function bkSnapshot() {
   const root = bkRoot();
@@ -9264,6 +9271,7 @@ async function bkSnapshot() {
   const data = {};
   parts.forEach(([k, v]) => { if (v !== null && v !== undefined) data[k] = v; });
   // PDF files backup me nahi jaati (website/backup halka rahe) — sirf unki list (siteBillPdfMeta) jaati hai
+  delete data.settings; // PIN/settings backup me kabhi nahi
   const stripped = pdfStripBackupData(data);
   Object.keys(data).forEach((k) => { delete data[k]; });
   Object.assign(data, stripped);
@@ -10534,7 +10542,7 @@ function makeOfflineDb(rawDb) {
   // replay anything left from last session (idempotent operations)
   // pichhle session me aadha bheja hua op stuck na rahe — _sending reset karo
   smOutbox.forEach((o) => { o._sending = false; });
-  smOutbox.slice().forEach((o) => smSend(rawDb, o));
+  // Outbox replay login ke BAAD hi hoga (smFlushOutbox) — bina login koi write nahi
   rawDb.ref(".info/connected").on("value", (s) => { smOnline = !!s.val(); updateSyncBadge(); });
   function write(path, op, val) {
     // Badi PDF offline outbox (localStorage) me kabhi queue nahi hogi — PDF ke liye raw DB + online zaroori hai
@@ -10558,6 +10566,7 @@ function makeOfflineDb(rawDb) {
   }
   return {
     raw: rawDb,
+    flushOutbox() { smOutbox.slice().forEach((o) => smSend(rawDb, o)); },
     ref(path) {
       return {
         on(evt, cb) {
@@ -11163,21 +11172,22 @@ window.addBulkMatRow = addBulkMatRow;
 window.removeBulkMatRow = removeBulkMatRow;
 window.saveBulkMat = saveBulkMat;
 // ================= END BULK =================
-// ================= PIN LOCK SYSTEM =================
-// View-only by default on every device; edit/add/delete/hazri actions require this PIN.
-let appUnlocked = false;
-try { appUnlocked = localStorage.getItem("adminUnlocked") === "1"; } catch (e) {}
-let adminPin = "1947";
-let secretFinalVisible = true; // passwordless: Final Amount always visible
+// ================= FIREBASE AUTH (ASLI LOCK) =================
+// Login ke bina: koi data listener nahi, koi auto-backup nahi, screen par sirf login.
+// PIN system hata diya gaya hai — database me PIN padhna/likhna band, backup me PIN nahi jaata.
+// Asli suraksha Firebase Auth + UID-only database rules se hai (database.rules.json dekho).
+let smAuthUser = null;
+let smAuth = null;
+let appUnlocked = false; // = logged-in hai (purane code ke liye naam wahi rakha)
+let smAutoBackupScheduled = false;
 function syncFinalBtn() {
   const b = document.getElementById("finalAmtBtn");
-  if (b) b.style.display = "block"; // passwordless: always show
+  if (b) b.style.display = "block";
 }
 window.syncFinalBtn = syncFinalBtn;
-function hideFinalBtn() { secretFinalVisible = true; syncFinalBtn(); } // passwordless: never hide Final Amount button
+function hideFinalBtn() { syncFinalBtn(); }
 window.hideFinalBtn = hideFinalBtn;
-let pendingPinAction = null;
-const PIN_PROTECTED_FNS = [
+const AUTH_PROTECTED_FNS = [
   "deletePay", "toggleArchive", "addLabour", "saveEditField", "deleteLab",
   "addSite", "toggleSiteStatus", "deleteSite", "addSitePayment", "addSiteCost", "deleteSiteCost",
   "saveHazri", "deleteEntry", "saveAgreement", "deleteSavedAg", "addExpense", "deleteExpense",
@@ -11186,97 +11196,154 @@ const PIN_PROTECTED_FNS = [
   "matPaymentAdd", "matPaymentDelete", "addSiteExtra", "saveWaImport",
   "addSiteBillPdf", "uploadLastBillPdf", "makeBillPdfFromPhotos", "buildBillPdfFromOrderedPhotos",
   "deleteSiteBillPdf", "renameSiteBillPdf", "deleteLastBillPdf", "deleteFinalEstimate",
-  "migrateAllLegacyPdfs", "migrateThisSitePdfs"
+  "migrateAllLegacyPdfs", "migrateThisSitePdfs",
+  "bkCreate", "bkRestore", "bkDelete", "backupNow", "openBackupCenter"
 ];
-function startAdminPinListener() {
-  if (!db) return;
-  db.ref("companies/" + company + "/settings/adminPin").on("value", (s) => {
-    const v = s.val();
-    if (v) adminPin = String(v);
-    else db.ref("companies/" + company + "/settings/adminPin").set(adminPin);
-  });
+function smAuthErrorText(err) {
+  const code = (err && err.code) || "";
+  if (code.indexOf("invalid-credential") >= 0 || code.indexOf("wrong-password") >= 0 || code.indexOf("user-not-found") >= 0 || code.indexOf("invalid-login-credentials") >= 0) return "❌ Email ya password galat hai — dobara check karke try karo.";
+  if (code.indexOf("invalid-email") >= 0) return "❌ Email sahi nahi lag raha — spelling check karo.";
+  if (code.indexOf("too-many-requests") >= 0) return "❌ Bahut baar galat try hua — kuch der ruk kar phir try karo.";
+  if (code.indexOf("network") >= 0) return "❌ Internet nahi mil raha — connection check karke try karo.";
+  if (code.indexOf("user-disabled") >= 0) return "❌ Ye account band hai — Firebase Console me check karo.";
+  return "❌ Login nahi ho paya — internet check karke dobara try karo.";
 }
-function updateLockUI() {
-  const btn = document.getElementById("lockFab");
-  if (!btn) return;
-  btn.innerHTML = appUnlocked ? "\u{1F513}" : "\u{1F512}";
-  btn.style.background = appUnlocked ? "#16A34A" : "#0F172A";
-  btn.title = appUnlocked ? "Unlocked - टैप करें लॉक करने के लिए" : "Locked - टैप करें unlock करने के लिए";
+function smShowAuthError(msg) {
+  const e = document.getElementById("authError");
+  if (e) { e.textContent = msg || ""; e.style.display = msg ? "block" : "none"; }
 }
-function openPinModal() {
-  const ov = document.getElementById("pinOverlay");
-  if (!ov) return;
-  const inp = document.getElementById("pinInput");
-  if (inp) inp.value = "";
-  const err = document.getElementById("pinError");
-  if (err) err.style.display = "none";
-  ov.style.display = "flex";
-  setTimeout(() => { if (inp) inp.focus(); }, 50);
+function smShowAuthInfo(msg) {
+  const e = document.getElementById("authInfo");
+  if (e) { e.textContent = msg || ""; e.style.display = msg ? "block" : "none"; }
 }
-function closePinModal() {
-  const ov = document.getElementById("pinOverlay");
-  if (ov) ov.style.display = "none";
-  pendingPinAction = null;
-}
-window.closePinModal = closePinModal;
-function submitPin() {
-  const inp = document.getElementById("pinInput");
-  const val = (inp && inp.value ? inp.value : "").trim();
-  if (val && val === adminPin) {
-    appUnlocked = true;
-    try { localStorage.setItem("adminUnlocked", "1"); } catch (e) {}
-    updateLockUI();
-    const ov = document.getElementById("pinOverlay");
+function smUpdateAuthUI() {
+  const ov = document.getElementById("authOverlay");
+  const checking = document.getElementById("authChecking");
+  const form = document.getElementById("authForm");
+  const btn = document.getElementById("authUserBtn");
+  if (smAuthUser) {
     if (ov) ov.style.display = "none";
-    const action = pendingPinAction;
-    pendingPinAction = null;
-    if (action) action();
+    if (btn) { btn.style.display = "block"; btn.textContent = "👤 " + (smAuthUser.email || "Admin") + " · Logout"; btn.title = "Logout (" + (smAuthUser.email || "") + ")"; }
   } else {
-    const err = document.getElementById("pinError");
-    if (err) err.style.display = "block";
-    if (inp) { inp.value = ""; inp.focus(); }
+    if (ov) ov.style.display = "flex";
+    if (checking) checking.style.display = "none";
+    if (form) form.style.display = "block";
+    if (btn) btn.style.display = "none";
   }
 }
-window.submitPin = submitPin;
-function lockApp() {
-  if (!confirm("\u0910\u092A \u0932\u0949\u0915 \u0915\u0930\u0947\u0902? (Edit / Add / Delete / \u0939\u093E\u095B\u0930\u0940 \u0926\u0941\u092C\u093E\u0930\u093E PIN \u092E\u093E\u0902\u0917\u0947\u0917\u093E)")) return;
-  appUnlocked = false;
-  try { localStorage.removeItem("adminUnlocked"); } catch (e) {}
-  hideFinalBtn();
-  updateLockUI();
+function smClearLocalData() {
+  labs = {}; ents = {}; sites = {}; sitePays = {}; labourMonthly = {}; agreements = {};
+  expenses = {}; expenseCategories = {}; finalAmountData = {}; bijliBills = {}; withdrawals = {}; siteCosts = {};
+  try { matItems = {}; matEntries = {}; matPayments = {}; matItemsBySection = {}; matEntriesBySection = {}; matPaymentsBySection = {}; } catch (e) {}
+  try {
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.indexOf(SM_CACHE_PREFIX) === 0 || k === "adminUnlocked")) rm.push(k);
+    }
+    rm.forEach((k) => localStorage.removeItem(k));
+  } catch (e) {}
+  // Outbox jaan-boojh kar NAHI hataya — pending sync data hai, agle login par sync hoga
+  try { renderAll(); } catch (e) {}
 }
-function toggleLockBtn() {
-  if (appUnlocked) lockApp(); else openPinModal();
+function smStopListen() {
+  smListening = false;
+  try {
+    if (db && db.raw && db.raw._smRawListeners) {
+      Object.keys(db.raw._smRawListeners).forEach((path) => {
+        try { db.raw.ref(path).off("value", db.raw._smRawListeners[path]); } catch (e) {}
+      });
+      db.raw._smRawListeners = {};
+    }
+  } catch (e) {}
+  try { Object.keys(smListeners).forEach((k) => delete smListeners[k]); } catch (e) {}
+  try { Object.keys(smData).forEach((k) => delete smData[k]); } catch (e) {}
+  try { matSectionListeners = {}; } catch (e) {}
 }
-window.toggleLockBtn = toggleLockBtn;
-function changeAdminPin() {
-  if (!appUnlocked) { alert("PIN \u092C\u0926\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092A\u0939\u0932\u0947 \u0910\u092A \u0915\u094B unlock \u0915\u0930\u0947\u0902\u0964"); return; }
-  const np = prompt("\u0928\u092F\u093E PIN \u0932\u093F\u0916\u0947\u0902 (\u0938\u093F\u0930\u094D\u092B \u0928\u0902\u092C\u0930/\u0905\u0915\u094D\u0937\u0930):", adminPin);
-  if (np === null) return;
-  const trimmed = np.trim();
-  if (!trimmed) { alert("PIN \u062E\u093E\u0932\u0940 \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u0924\u093E"); return; }
-  adminPin = trimmed;
-  if (db) db.ref("companies/" + company + "/settings/adminPin").set(adminPin);
-  alert("\u2705 PIN \u092C\u0926\u0932 \u0917\u092F\u093E");
+function smInitAuth(auth) {
+  smAuth = auth;
+  // Roz login na karna pade — session device par bana rahe
+  try { auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch (e) {}
+  auth.onAuthStateChanged((user) => {
+    smAuthUser = user || null;
+    appUnlocked = !!user;
+    if (user) {
+      smShowAuthError("");
+      smUpdateAuthUI();
+      guardAuthProtectedFns(); // baad wale script blocks ke functions bhi cover ho jayein
+      startListen();
+      try { if (db && db.flushOutbox) db.flushOutbox(); } catch (e) {}
+      if (!smAutoBackupScheduled) { smAutoBackupScheduled = true; scheduleAutoBackup(); }
+    } else {
+      smStopListen();
+      smClearLocalData();
+      smUpdateAuthUI();
+    }
+  });
 }
-window.changeAdminPin = changeAdminPin;
-function guardPinProtectedFns() {
-  PIN_PROTECTED_FNS.forEach((name) => {
+async function smLoginSubmit(ev) {
+  if (ev) ev.preventDefault();
+  const emailEl = document.getElementById("authEmail");
+  const passEl = document.getElementById("authPassword");
+  const btn = document.getElementById("authLoginBtn");
+  const email = (emailEl && emailEl.value || "").trim();
+  const pass = (passEl && passEl.value) || "";
+  smShowAuthError(""); smShowAuthInfo("");
+  if (!email || !pass) { smShowAuthError("❌ Email aur password dono likho."); return false; }
+  if (!smAuth) { smShowAuthError("❌ Login taiyaar nahi hai — page refresh karke try karo."); return false; }
+  if (btn) { btn.disabled = true; btn.textContent = "Login ho raha hai…"; }
+  try {
+    await smAuth.signInWithEmailAndPassword(email, pass);
+    if (passEl) passEl.value = "";
+  } catch (err) {
+    smShowAuthError(smAuthErrorText(err));
+    if (passEl) { passEl.value = ""; passEl.focus(); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔓 Login karo"; }
+  }
+  return false;
+}
+window.smLoginSubmit = smLoginSubmit;
+async function smPasswordReset() {
+  const emailEl = document.getElementById("authEmail");
+  const email = (emailEl && emailEl.value || "").trim();
+  smShowAuthError(""); smShowAuthInfo("");
+  if (!email) { smShowAuthError("❌ Pehle upar apna admin email likho, phir ye dabao."); return; }
+  if (!smAuth) { smShowAuthError("❌ Login taiyaar nahi hai — page refresh karke try karo."); return; }
+  try {
+    await smAuth.sendPasswordResetEmail(email);
+    smShowAuthInfo("✅ Agar ye email admin account ka hai, to password reset ka link bhej diya gaya hai — inbox/spam check karo.");
+  } catch (err) {
+    smShowAuthError(smAuthErrorText(err));
+  }
+}
+window.smPasswordReset = smPasswordReset;
+async function smLogout() {
+  const pending = (typeof smOutbox !== "undefined" && smOutbox) ? smOutbox.length : 0;
+  if (pending > 0) {
+    if (!confirm("⚠️ " + pending + " entry abhi sync nahi hui hai. Logout karne par wo is phone par surakshit rahegi aur agle login par sync hogi, lekin tab tak doosre device par nahi dikhegi.\n\nPhir bhi logout karein?")) return;
+  } else if (!confirm("Logout karein? Dobara hisaab dekhne ke liye login karna hoga.")) return;
+  try { if (smAuth) await smAuth.signOut(); } catch (e) { alert("Logout nahi ho paya — internet check karo."); }
+}
+window.smLogout = smLogout;
+function guardAuthProtectedFns() {
+  AUTH_PROTECTED_FNS.forEach((name) => {
     const original = window[name];
-    if (typeof original !== "function" || original._pinWrapped) return;
+    if (typeof original !== "function" || original._authWrapped) return;
     const wrapped = function () {
-      const args = arguments;
-      const self = this;
-      if (appUnlocked) return original.apply(self, args);
-      pendingPinAction = () => original.apply(self, args);
-      openPinModal();
+      if (smAuthUser) return original.apply(this, arguments);
+      smUpdateAuthUI();
+      smShowAuthError("🔐 Pehle login karo — bina login hisaab nahi badlega.");
+      return undefined;
     };
-    wrapped._pinWrapped = true;
+    wrapped._authWrapped = true;
     window[name] = wrapped;
   });
-  updateLockUI();
 }
-// ================= END PIN LOCK SYSTEM =================
+// Purane naam kahin bache hon to surakshit no-op (PIN system khatm)
+window.toggleLockBtn = function () { if (smAuthUser) smLogout(); else smUpdateAuthUI(); };
+window.changeAdminPin = function () { alert("PIN system khatm ho gaya hai — ab Firebase login hi asli lock hai."); };
+// ================= END FIREBASE AUTH =================
 function bootstrap() {
   const eDate = document.getElementById("eDate");
   const spDate = document.getElementById("spDate");
@@ -11320,9 +11387,8 @@ function bootstrap() {
   document.getElementById("tSite")?.addEventListener("input", renderTile);
   document.getElementById("tMob")?.addEventListener("input", renderTile);
   document.getElementById("tDate")?.addEventListener("change", renderTile);
+  guardAuthProtectedFns();
   initFirebase();
-scheduleAutoBackup();
-  guardPinProtectedFns();
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", bootstrap);
@@ -12462,7 +12528,7 @@ if (document.readyState === "loading") {
       (bad ? '<div style="background:#FEE2E2;color:#991B1B;border-radius:12px;padding:10px 12px;font-weight:800;font-size:12.5px;margin-bottom:10px">✖ इस backup की integrity जाँच fail हुई — data बदला/खराब हो सकता है. सोच-समझकर आगे बढ़ो.</div>' : '') +
       '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;font-size:12.5px;color:#475569;line-height:1.6">Backup: <b>' + bkFmtDT(loaded.meta.ts) + '</b> (' + (bkTypeInfo[loaded.meta.type] || bkTypeInfo.manual)[0] + ')<br>' + (diff ? '<b style="color:#B45309">' + diff + ' जगह फ़र्क है</b> — नीचे देखो' : 'अभी का data और backup बराबर हैं') + '</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><th style="text-align:left;font-size:11px;color:#64748B">Data</th><th style="text-align:right;font-size:11px;color:#64748B">अभी</th><th style="text-align:right;font-size:11px;color:#64748B">Backup</th><th></th></tr>' + rowsH + '</table>' +
-      '<div style="background:#ECFDF5;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.5">🛟 Restore से पहले अभी का पूरा data अपने आप "Safety" backup में सुरक्षित हो जाएगा — गलती हो तो उसे वापस restore कर सकते हो. (PIN settings नहीं बदलतीं)</div>' +
+      '<div style="background:#ECFDF5;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.5">🛟 Restore से पहले अभी का पूरा data अपने आप "Safety" backup में सुरक्षित हो जाएगा — गलती हो तो उसे वापस restore कर सकते हो. (PDF files restore se delete nahi hoti)</div>' +
       '<button type="button" class="btn" id="bkGoBtn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkConfirmRestore(this)">♻️ हाँ, Restore करो</button>' +
       '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin:0" onclick="closeByUserFn()">Cancel</button>';
   }

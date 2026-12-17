@@ -1,0 +1,1 @@
+{"rules":{".read":"auth !== null && auth.uid === 'YOUR_ADMIN_UID'",".write":"auth !== null && auth.uid === 'YOUR_ADMIN_UID'","companies":{"$company":{"settings":{"adminPin":{".validate":false}}}}}}
