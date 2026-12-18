@@ -198,4 +198,25 @@ check("popup screen-fit: box max-height dvh, head/close hamesha dikhe, body scro
   assert(html.includes(".sm-edit-head{position:sticky;top:0;z-index:6;flex:0 0 auto}"));
   assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html));
 });
+check("khata menu screen ke andar: left clamp 360/390/500px par", () => {
+  // clamp function asal code se nikaal kar chalao
+  const m = html.match(/window\.smMenuLeft = function \(vw, btnRight, width\) \{[\s\S]*?\n  \};/);
+  assert(m, "smMenuLeft helper mila");
+  const fn = new Function("window", m[0] + "; return window.smMenuLeft;")({});
+  for (const vw of [360, 390, 500]) {
+    const w = Math.min(280, vw - 24);
+    // button beech me (screenshot: khata button ~180px right edge), kinare par, aur bilkul left
+    for (const btnRight of [90, 180, vw - 12, vw]) {
+      const left = fn(vw, btnRight, 280);
+      assert(left >= 12, `vw=${vw} btnRight=${btnRight} left=${left} < 12 (left se kata)`);
+      assert(left + w <= vw - 12, `vw=${vw} btnRight=${btnRight} right=${left + w} > ${vw - 12} (right se kata)`);
+    }
+  }
+  // purana right-align wala bug gaya, naya clamp istemal hota hai
+  assert(!html.includes('m.style.right = Math.max(12, window.innerWidth - r.right)'));
+  assert(html.includes("window.smPositionMenu(m, btn)"));
+  assert(html.includes("width:min(280px,calc(100vw - 24px));box-sizing:border-box"));
+  assert(/\.sm-user-menu\{[^}]*z-index:1600/.test(html), "menu nav/content ke upar");
+  assert(/\.sm-user-menu\{[^}]*max-height:calc\(100dvh/.test(html), "menu height screen-fit");
+});
 console.log("\n" + n + " tests passed");
