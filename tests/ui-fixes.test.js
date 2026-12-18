@@ -64,10 +64,9 @@ check("delete demotion ⋯ + prompt modal (native prompt sirf dead editMatSectio
   const prompts = (html.match(/(^|[^.\w])prompt\(/g) || []).length;
   assert(prompts <= 1, "prompt calls: " + prompts);
 });
-check("labels/inputmode/privacy/pagination/z-index", () => {
+check("labels/inputmode/pagination/z-index", () => {
   assert(html.includes("sm-field-label"));
   assert(html.includes('setAttribute("inputmode", "decimal")'));
-  assert(html.includes("sm-privacy-on"));
   assert(html.includes("और दिखाओ ("));
   assert(html.includes("--z-nav:100"));
   assert(html.includes("max-width:720px"));
@@ -165,5 +164,18 @@ check("material delete neutral grey हटाओ (pink X nahi, demote ⋯ ke pee
   assert(!/deleteMatEntry\('\$\{id\}'\)\">X</.test(html));
   assert(html.includes('background:#F1F5F9;color:#475569;padding:6px 10px;" onclick="deleteMatItem'));
   assert(html.includes('background: #F1F5F9; color: #475569; padding: 6px 10px;" onclick="deleteMatEntry'));
+});
+check("koi blur/masking nahi: text hamesha saaf", () => {
+  assert(!/blur/i.test(html), "blur declaration/comment bacha hai");
+  assert(!html.includes("backdrop-filter"));
+  assert(!html.includes("sm-privacy-on"));
+  assert(!html.includes("toggleProfitEye"));
+  assert(!html.includes("profitUnlocked"));
+  assert(!html.includes("👁️") && !html.includes("🙈"));
+  assert(!html.includes("रकम छुपी"));
+  // password placeholder ke alawa koi •••• masking nahi
+  const masks = html.replace('placeholder="••••••••"', "").match(/••••/g) || [];
+  assert.strictEqual(masks.length, 0, "masking bacha: " + masks.length);
+  assert(html.includes('placeholder="••••••••"'));
 });
 console.log("\n" + n + " tests passed");
