@@ -52,7 +52,7 @@ check("month lock default current month + close label alag + button me mahina", 
   assert(html.includes('id="smLockBtn"'));
 });
 check("backup danger zone + search + Hindi labels", () => {
-  assert(html.includes("ख़तरा क्षेत्र — Restore"));
+  assert(html.includes("ख़तरा क्षेत्र — पुराना डेटा वापस लाओ"));
   assert(html.includes('id="bkSearch"'));
   assert(html.includes("अन्य जानकारी"));
   assert(html.includes("⚙️ सेटिंग / बैकअप"));
@@ -88,7 +88,7 @@ check("WhatsApp panel me static ✕ साफ़ करो button (preview se pe
 check("bulk hazri sticky footer summary+save, modal overflow sticky nahi todta", () => {
   assert(html.includes('class="bh-sticky-footer" id="bhStickyFooter"'));
   assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html));
-  assert(html.includes(".sm-edit-ov .sm-edit-box{overflow:hidden!important}")); assert(html.includes(".sm-edit-head{position:sticky;top:0"));
+  assert(html.includes("flex-direction:column;max-height:calc(100dvh")); assert(html.includes(".sm-edit-head{position:sticky;top:0")); assert(html.includes(".sm-edit-body{flex:1 1 auto;min-height:0;overflow-y:auto"));
   // summary aur save dono footer ke andar hain
   const foot = html.slice(html.indexOf('id="bhStickyFooter"'), html.indexOf('id="waImportBox"'));
   assert(foot.includes('id="bhSummary"') && foot.includes("saveBulkHazri()"));
@@ -97,7 +97,7 @@ check("bulk hazri sticky footer summary+save, modal overflow sticky nahi todta",
 check("logout par ek confirm (smLogout ke andar), menu me dohra nahi", () => {
   assert(html.includes('else if (act === "logout") { smLogout(); }'));
   assert(!html.includes('confirm("Logout karein? Dobara login karna padega.")'));
-  assert(/async function smLogout\(\) \{[\s\S]{0,600}confirm\("Logout karein\?/.test(html));
+  assert(/async function smLogout\(\) \{[\s\S]{0,600}confirm\("लॉगआउट करें\?/.test(html));
 });
 check("hisaab lena/dena + zero collapse, kharch opening-closing line", () => {
   assert(html.includes("__hsShowZero"));
@@ -146,5 +146,24 @@ check("runtime smoke: hsRenderAll mock data se chalta hai (TDZ regression)", () 
   vm.runInContext(src + "; hsRenderAll();", ctx);
   assert(box.innerHTML.includes("Gouri"), "worker card render hona chahiye");
   assert(box.innerHTML.includes("कुल देना"), "sums render");
+});
+
+check("bulk modal head hamesha dikhe: box flex column, body scroll, footer sticky barkarar", () => {
+  assert(html.includes(".sm-edit-ov{overflow:hidden!important}"));
+  assert(/\.sm-edit-ov \.sm-edit-box\{display:flex!important;flex-direction:column;max-height:calc\(100dvh/.test(html));
+  assert(html.includes(".sm-edit-head{position:sticky;top:0;z-index:6;flex:0 0 auto}"));
+  assert(html.includes(".sm-edit-body{flex:1 1 auto;min-height:0;overflow-y:auto"));
+  assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html), "footer sticky barkarar");
+  assert(html.includes('id="smEditX"'), "head me close button");
+});
+check("Hindi labels: month-lock/logout/kharch/settings/agreement English gaya", () => {
+  for (const t of ["🚪 लॉगआउट करो","हर हिसाब का अलग जमा / खर्च खाता","अंतिम शेष","बंद महीने की हाज़री","🔓 महीना खोलो","🧾 बदलाव सूची","☁️ अभी बैकअप बनाओ","📤 फ़ाइल से पुराना डेटा वापस लाओ","एग्रीमेंट बनाओ","-- सेव की हुई साइट --","साइट सेव करो","2. A4 झलक देखो",">ईमेल</label>"]) assert(html.includes(t), t);
+  for (const t of ["Logout करो","Har hisab ka alag",">Closing</div>","Band mahine ki hazri","Unlock karo","Audit log — kya badla","File से Restore","Agreement Generator","-- Saved Sites --","<span>Save Site</span>","2. View A4 Preview"]) assert(!html.includes(t), "bacha: " + t);
+});
+check("material delete neutral grey हटाओ (pink X nahi, demote ⋯ ke peeche jayega)", () => {
+  assert(!/deleteMatItem\('\$\{id\}'\)\">X</.test(html));
+  assert(!/deleteMatEntry\('\$\{id\}'\)\">X</.test(html));
+  assert(html.includes('background:#F1F5F9;color:#475569;padding:6px 10px;" onclick="deleteMatItem'));
+  assert(html.includes('background: #F1F5F9; color: #475569; padding: 6px 10px;" onclick="deleteMatEntry'));
 });
 console.log("\n" + n + " tests passed");

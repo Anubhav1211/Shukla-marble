@@ -1260,8 +1260,10 @@ header,[id^="t-"]{max-width:720px;margin-left:auto;margin-right:auto}
 body.sm-privacy-on #kDena,body.sm-privacy-on #kLena,body.sm-privacy-on #msEarn,body.sm-privacy-on #msPaid,body.sm-privacy-on #msOpening,body.sm-privacy-on #msOpeningLeft,body.sm-privacy-on .sm-site-metric b{filter:blur(7px);user-select:none}
 /* Bulk hazri sticky footer: summary+save hamesha dikhe. Modal (.sm-edit-box)
    ka overflow:hidden sticky ko tod deta tha, isliye visible + radius head/body par. */
-.sm-edit-ov .sm-edit-box{overflow:hidden!important}
-.sm-edit-head{position:sticky;top:0;z-index:6}
+.sm-edit-ov{overflow:hidden!important}
+.sm-edit-ov .sm-edit-box{display:flex!important;flex-direction:column;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden!important}
+.sm-edit-head{position:sticky;top:0;z-index:6;flex:0 0 auto}
+.sm-edit-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #bhList{padding-bottom:8px}
 .sm-edit-head{border-radius:22px 22px 0 0}
 .sm-edit-body{background:#fff;border-radius:0 0 22px 22px}
@@ -1589,9 +1591,9 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
         <button class="btn btn-save" onclick="whAdd()">💾 पेमेंट जोड़ो</button>
         <div id="whMsg" style="color: #DC2626; font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
         <div id="whListWrap" style="margin-top: 14px;">
-          <h4 style="margin: 0 0 8px 0; font-size: 13px;">🧾 <span id="whDateLabel"></span> के Extra पेमेंट</h4>
+          <h4 style="margin: 0 0 8px 0; font-size: 13px;">🧾 <span id="whDateLabel"></span> के अतिरिक्त पेमेंट</h4>
           <div id="whList"></div>
-          <div id="whEmpty" style="display: none; text-align: center; color: #64748B; font-size: 12.5px; padding: 10px 0;">इस तारीख़ को कोई Extra पेमेंट नहीं</div>
+          <div id="whEmpty" style="display: none; text-align: center; color: #64748B; font-size: 12.5px; padding: 10px 0;">इस तारीख़ को कोई अतिरिक्त पेमेंट नहीं</div>
         </div>
       </div>
     </div>
@@ -1664,8 +1666,8 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
         <h3 style="margin: 0; font-size: 15px; font-weight: 800;">💸 व्यापारिक खर्च</h3>
       </div>
-      <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">Har hisab ka alag Credit / Debit ledger — kholo, naam badlo ya naya jodo.</div>
-      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 Total Business Amount</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 एंट्री • <span style="color:#16A34A;">+₹0</span> • <span style="color:#DC2626;">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#64748B;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:#166534;">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
+      <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 12px;">हर हिसाब का अलग जमा / खर्च खाता — खोलो, नाम बदलो या नया जोड़ो।</div>
+      <div id="faLedgerBooks"><div style="background:white;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="total" onclick="faOpenBook(this.dataset.book)"><div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 कुल व्यापार रकम</div><div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">0 एंट्री • <span style="color:#16A34A;">+₹0</span> • <span style="color:#DC2626;">-₹0</span></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#64748B;font-weight:800;">अंतिम शेष</div><div style="font-weight:900;font-size:17px;color:#166534;">₹0</div></div></div><div style="margin-top:10px;background:#DCFCE7;color:#166534;border:1.5px solid #BBF7D0;padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">✅ लेना है</div><div style="display:flex;gap:8px;margin-top:10px;"><button type="button" class="btn" style="background:linear-gradient(135deg,#D9B55A,#99701F);color:#1a1405;margin:0;flex:1;padding:9px;" data-book="total" onclick="faOpenBook(this.dataset.book)">📂 खोलो</button><button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0;flex:1;padding:9px;" data-book="total" onclick="faRenameBook(this.dataset.book)">✏️ नाम बदलो</button><button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0;flex:1;padding:9px;" data-book="total" onclick="faDeleteBook(this.dataset.book)">🗑️ हटाओ</button></div></div></div>
       <button type="button" class="btn" style="background: linear-gradient(135deg, #D9B55A, #99701F); color: #1a1405;" onclick="faAddBook()">➕ नया हिसाब जोड़ें</button>
     </div>
   </div>
@@ -2212,8 +2214,8 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
                     S
                 </div>
                 <div>
-                    <h1 class="font-bold text-sm sm:text-lg tracking-wide text-amber-300 leading-tight">Agreement Generator</h1>
-                    <p class="text-xs text-stone-400 hidden sm:block">Customize &amp; Share A4 Labour Rate Lists on WhatsApp</p>
+                    <h1 class="font-bold text-sm sm:text-lg tracking-wide text-amber-300 leading-tight">एग्रीमेंट बनाओ</h1>
+                    <p class="text-xs text-stone-400 hidden sm:block">A4 मज़दूरी दर सूची बनाओ और WhatsApp पर भेजो</p>
                 </div>
             </div>
 
@@ -2221,8 +2223,8 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <!-- Saved Presets Dropdown -->
                 <div class="flex items-center bg-stone-800 border border-stone-700 rounded-lg px-2 py-1">
-                    <select id="savedSitesSelect" onchange="loadSelectedSite()" class="bg-transparent text-xs sm:text-sm text-stone-200 focus:outline-none pr-2 max-w-[150px] sm:max-w-[200px]"><option value="" class="bg-stone-900">-- Saved Sites --</option></select>
-                    <button onclick="deleteSelectedSite()" title="Delete selected saved site" class="text-stone-400 hover:text-red-400 p-1 transition" type="button">
+                    <select id="savedSitesSelect" onchange="loadSelectedSite()" class="bg-transparent text-xs sm:text-sm text-stone-200 focus:outline-none pr-2 max-w-[150px] sm:max-w-[200px]"><option value="" class="bg-stone-900">-- सेव की हुई साइट --</option></select>
+                    <button onclick="deleteSelectedSite()" title="चुनी हुई सेव साइट हटाओ" class="text-stone-400 hover:text-red-400 p-1 transition" type="button">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                 </div>
@@ -2230,19 +2232,19 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
                 <!-- Save Site Preset Button -->
                 <button onclick="openSaveModal()" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-amber-200 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                    <span>Save Site</span>
+                    <span>साइट सेव करो</span>
                 </button>
 
                 <!-- Reset Button -->
                 <button onclick="openResetModal()" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-xs sm:text-sm font-medium text-stone-300 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    <span class="hidden sm:inline">Reset Default</span>
+                    <span class="hidden sm:inline">पहले जैसा करो</span>
                 </button>
 
                 <!-- WhatsApp PDF Share Button -->
                 <button onclick="agNShareWhatsAppPdf()" type="button" id="agNShareBtn" class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
-                    <span>WhatsApp PDF Share</span>
+                    <span>WhatsApp पर PDF भेजो</span>
                 </button>
             </div>
         </div>
@@ -2250,8 +2252,8 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
 
     <!-- Mobile Tab Switcher — PANELS KE BAHAR, taaki Preview se wapas Edit pe hamesha aa sake -->
     <div class="no-print flex lg:hidden bg-stone-100 p-1 rounded-xl mx-3 mt-3">
-        <button id="tabEditBtn" onclick="switchMobileView('edit')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-amber-800 shadow-sm">1. Edit Details</button>
-        <button id="tabPreviewBtn" onclick="switchMobileView('preview')" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-600">2. View A4 Preview</button>
+        <button id="tabEditBtn" onclick="switchMobileView('edit')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-amber-800 shadow-sm">1. विवरण भरो</button>
+        <button id="tabPreviewBtn" onclick="switchMobileView('preview')" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-600">2. A4 झलक देखो</button>
     </div>
 
     <!-- Main Split-Screen Workspace -->
@@ -2264,17 +2266,17 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
                 <!-- Template Switcher Card -->
                 <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-300/80 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-950">Select Agreement Style</span>
-                        <span class="text-[11px] font-medium text-amber-800">2 Formats Available</span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-950">एग्रीमेंट का रूप चुनो</span>
+                        <span class="text-[11px] font-medium text-amber-800">2 रूप उपलब्ध हैं</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="btnSelectT1" onclick="switchTemplate('classic')" class="p-2.5 rounded-xl border-2 text-left transition cursor-pointer bg-white border-amber-600 shadow-xs">
-                            <div class="text-xs font-bold text-stone-900">1. Classic Luxury Gold</div>
-                            <div class="text-[11px] text-stone-500 mt-0.5">Bathroom, Flooring, Granite &amp; Extra</div>
+                            <div class="text-xs font-bold text-stone-900">1. सुनहरा क्लासिक रूप</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5">बाथरूम, फ़र्श, ग्रेनाइट और अतिरिक्त</div>
                         </button>
                         <button type="button" id="btnSelectT2" onclick="switchTemplate('modern')" class="p-2.5 rounded-xl border-2 text-left transition cursor-pointer bg-white/70 border-stone-200 hover:border-slate-400">
-                            <div class="text-xs font-bold text-slate-900">2. Modern Slate Table</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Italian Grey vs White, Granite &amp; Tile</div>
+                            <div class="text-xs font-bold text-slate-900">2. आधुनिक तालिका रूप</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">इटैलियन ग्रे बनाम सफ़ेद, ग्रेनाइट और टाइल</div>
                         </button>
                     </div>
                 </div>
@@ -2284,39 +2286,39 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-bold uppercase tracking-wider text-amber-900 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-                            Header &amp; Work Site Info
+                            ऊपरी जानकारी और काम की साइट
                         </h2>
-                        <span class="text-[11px] text-stone-500">Live updates on A4</span>
+                        <span class="text-[11px] text-stone-500">A4 पर तुरंत दिखेगा</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Contractor / Company Title</label>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">ठेकेदार / कंपनी का नाम</label>
                             <input type="text" id="inputCompanyName" oninput="updateField('companyName', this.value)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none font-semibold">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Document Subtitle / Badge</label>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">दस्तावेज़ की उप-शीर्षक पंक्ति</label>
                             <input type="text" id="inputDocTitle" oninput="updateField('docTitle', this.value)" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Work Site Address</label>
-                            <input type="text" id="inputWorkSite" oninput="updateField('workSite', this.value)" placeholder="Leave blank for handwritten line" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">काम की साइट का पता</label>
+                            <input type="text" id="inputWorkSite" oninput="updateField('workSite', this.value)" placeholder="हाथ से लिखने के लिए खाली छोड़ो" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Client Name (Optional)</label>
-                            <input type="text" id="inputClientName" oninput="updateField('clientName', this.value)" placeholder="Leave blank to hide / handwrite" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">ग्राहक का नाम (चाहो तो)</label>
+                            <input type="text" id="inputClientName" oninput="updateField('clientName', this.value)" placeholder="छिपाने / हाथ से लिखने के लिए खाली छोड़ो" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                         </div>
 
                         <div id="clientPhoneFieldWrap" class="hidden">
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Client Phone (Template 2)</label>
-                            <input type="text" id="inputClientPhone" oninput="updateField('clientPhone', this.value)" placeholder="Leave blank for handwritten line" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">ग्राहक का फ़ोन (दूसरा रूप)</label>
+                            <input type="text" id="inputClientPhone" oninput="updateField('clientPhone', this.value)" placeholder="हाथ से लिखने के लिए खाली छोड़ो" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1">Agreement Date (Optional)</label>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1">एग्रीमेंट की तारीख़ (चाहो तो)</label>
                             <div class="flex gap-1.5">
                                 <input type="text" id="inputDate" oninput="updateField('agreementDate', this.value)" placeholder="e.g., 06/11/2026" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                                 <button type="button" onclick="setTodayDate()" title="Insert Today's Date" class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-semibold whitespace-nowrap transition">Today</button>
@@ -2692,17 +2694,17 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
             <div class="no-print w-full max-w-[210mm] flex items-center justify-between mb-3 px-1">
                 <div class="flex items-center gap-2">
                     <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-                        A4 Sheet Preview (210mm × 297mm)
+                        A4 पन्ने की झलक (210mm × 297mm)
                     </span>
                     <span id="fitStatusBadge" class="text-xs font-medium text-emerald-700 hidden sm:inline">✓ Fits 1 Page Cleanly</span>
                 </div>
 
                 <!-- Zoom Controls for Preview -->
                 <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-stone-300 shadow-xs">
-                    <button type="button" onclick="adjustPreviewZoom(-0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="Zoom Out">-</button>
+                    <button type="button" onclick="adjustPreviewZoom(-0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="छोटा करो">-</button>
                     <span id="zoomLevelText" class="text-xs font-semibold text-stone-700 min-w-[42px] text-center">100%</span>
-                    <button type="button" onclick="adjustPreviewZoom(0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="Zoom In">+</button>
-                    <button type="button" onclick="autoFitPreview()" class="ml-1 px-1.5 py-0.5 text-[11px] bg-stone-100 hover:bg-stone-200 rounded text-stone-700 font-medium">Fit</button>
+                    <button type="button" onclick="adjustPreviewZoom(0.1)" class="w-6 h-6 flex items-center justify-center rounded hover:bg-stone-100 text-stone-700 font-bold text-sm" title="बड़ा करो">+</button>
+                    <button type="button" onclick="autoFitPreview()" class="ml-1 px-1.5 py-0.5 text-[11px] bg-stone-100 hover:bg-stone-200 rounded text-stone-700 font-medium">पूरी चौड़ाई</button>
                 </div>
             </div>
 
@@ -2813,7 +2815,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
     <!-- Custom Save Site Modal (No native prompt/alert) -->
     <div id="saveModal" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-stone-200 space-y-4">
-            <h3 class="text-base font-bold text-stone-900">Save Site Agreement Preset</h3>
+            <h3 class="text-base font-bold text-stone-900">साइट एग्रीमेंट सेव करो</h3>
             <p class="text-xs text-stone-600">Save this customized rate list so you can load or edit it anytime later.</p>
             <div>
                 <label class="block text-xs font-semibold text-stone-700 mb-1">Preset / Site Label</label>
@@ -3735,7 +3737,7 @@ function populateSavedSitesDropdown() {
     if (!sel) return;
     const cur = sel.value;
     const sites = getSavedSites();
-    let html = '<option value="" class="bg-stone-900">-- Saved Sites --</option>';
+    let html = '<option value="" class="bg-stone-900">-- सेव की हुई साइट --</option>';
     Object.keys(sites).forEach(function (name) {
         html += '<option value="' + escapeHtml(name) + '" class="bg-stone-900">' + escapeHtml(name) + "</option>";
     });
@@ -3993,8 +3995,8 @@ function showToast(msg) {
       <div style="font-size: 12.5px; color: #64748B; margin-bottom: 18px;">🔐 एडमिन लॉगिन — हिसाब सिर्फ़ लॉगिन के बाद दिखेगा</div>
       <div id="authChecking" style="font-size: 13px; color: #64748B; font-weight: 700; padding: 14px 0;">Login check ho raha hai…</div>
       <form id="authForm" style="display: none; text-align: left;" onsubmit="return smLoginSubmit(event)">
-        <label for="authEmail" style="font-size: 12px; font-weight: 800; color: #475569;">Email</label>
-        <input id="authEmail" type="email" class="input" placeholder="admin email" autocomplete="username" required style="margin: 4px 0 12px 0;">
+        <label for="authEmail" style="font-size: 12px; font-weight: 800; color: #475569;">ईमेल</label>
+        <input id="authEmail" type="email" class="input" placeholder="एडमिन ईमेल" autocomplete="username" required style="margin: 4px 0 12px 0;">
         <label for="authPassword" style="font-size: 12px; font-weight: 800; color: #475569;">Password</label>
         <input id="authPassword" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required style="margin: 4px 0 12px 0;">
         <div id="authError" style="display: none; color: #DC2626; font-size: 12.5px; font-weight: 700; margin-bottom: 10px;"></div>
@@ -4204,7 +4206,7 @@ function smRenderMonthLockBar() {
   try { mon = getMon(); } catch (e) {}
   if (mon && smIsMonthLocked(monthLocks, mon)) {
     bar.style.display = "block";
-    bar.textContent = "🔒 " + smMonthLabel(mon) + " ka hisaab band hai — is mahine ki entry add/edit/delete nahi hogi. सेटिंग / बैकअप से unlock करो.";
+    bar.textContent = "🔒 " + smMonthLabel(mon) + " का हिसाब बंद है — इस महीने की एंट्री जोड़ी/बदली/हटाई नहीं जाएगी। सेटिंग / बैकअप से महीना खोलो।";
   } else bar.style.display = "none";
 }
 window.smRenderMonthLockBar = smRenderMonthLockBar;
@@ -4215,26 +4217,26 @@ function smOpenMonthLock() {
   const prevMon = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"); // default: chal raha mahina
   const locked = Object.keys(monthLocks || {}).filter((m) => smIsMonthLocked(monthLocks, m)).sort().reverse();
   body.innerHTML =
-    '<h3 style="margin:0 0 6px;font-size:16px">🔒 महीना बंद करो (Month-end lock)</h3>' +
-    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">Band mahine ki hazri, ledger, material, kharcha aur site lagat add/edit/delete nahi hogi — purana hisaab chup-chaap nahi badlega. Unlock kabhi bhi yahin se ho jayega.</div>' +
+    '<h3 style="margin:0 0 6px;font-size:16px">🔒 महीना बंद करो</h3>' +
+    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">बंद महीने की हाज़री, खाता, मटेरियल, खर्च और साइट लागत जोड़ी/बदली/हटाई नहीं जाएगी — पुराना हिसाब चुप-चाप नहीं बदलेगा। महीना कभी भी यहीं से खोला जा सकता है।</div>' +
     '<label for="smLockMonth" style="font-size:12px;font-weight:800;color:#334155">महीना चुनो *</label>' +
     '<input id="smLockMonth" type="month" class="input" value="' + prevMon + '" style="margin:6px 0 10px" onchange="var b=document.getElementById(\'smLockBtn\');if(b)b.textContent=\'🔒 \'+smMonthLabel(this.value)+\' बंद करो\'">' +
     '<button type="button" id="smLockBtn" class="btn" style="background:#92400E;color:#fff;margin:0 0 14px" onclick="smLockMonth()">🔒 ' + smEscHtml(smMonthLabel(prevMon)) + ' बंद करो</button>' +
-    '<div style="font-weight:900;font-size:13px;margin-bottom:8px">Band mahine (' + locked.length + ')</div>' +
-    (locked.length ? locked.map((m) => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b style="font-size:13px">🔒 ' + smEscHtml(smMonthLabel(m)) + '</b><button type="button" class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:7px 12px;font-weight:800" onclick="smUnlockMonth(\'' + m + '\')">🔓 Unlock karo</button></div>').join("")
-      : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:10px 0">Abhi koi mahina band nahi hai.</div>') +
+    '<div style="font-weight:900;font-size:13px;margin-bottom:8px">बंद महीने (' + locked.length + ')</div>' +
+    (locked.length ? locked.map((m) => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b style="font-size:13px">🔒 ' + smEscHtml(smMonthLabel(m)) + '</b><button type="button" class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:7px 12px;font-weight:800" onclick="smUnlockMonth(\'' + m + '\')">🔓 महीना खोलो</button></div>').join("")
+      : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:10px 0">अभी कोई महीना बंद नहीं है।</div>') +
     '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">बंद करें (बिना लॉक किए)</button>';
   ov.style.display = "flex";
 }
 window.smOpenMonthLock = smOpenMonthLock;
 function smLockMonth() {
   const mon = document.getElementById("smLockMonth")?.value || "";
-  if (!smValidMonth(mon)) { alert("Mahina chuno"); return; }
-  if (smIsMonthLocked(monthLocks, mon)) { alert(smMonthLabel(mon) + " pehle se band hai."); return; }
+  if (!smValidMonth(mon)) { alert("महीना चुनो"); return; }
+  if (smIsMonthLocked(monthLocks, mon)) { alert(smMonthLabel(mon) + " पहले से बंद है।"); return; }
   const curMon = fmtLocalDate(new Date()).slice(0, 7);
-  if (mon > curMon) { alert("Aane wala mahina band nahi kar sakte — pehle mahina khatm hone do."); return; }
-  if (mon === curMon && !confirm("⚠️ Ye chal raha mahina hai. Band karne par aaj se is mahine ki koi entry add/edit/delete nahi hogi, roz ki hazri bhi rukegi.\n\nPakka band karein?")) return;
-  if (mon !== curMon && !confirm(smMonthLabel(mon) + " ka hisaab band karein? Is mahine ki entry add/edit/delete ruk jayegi (unlock kabhi bhi ho sakta hai).")) return;
+  if (mon > curMon) { alert("आने वाला महीना बंद नहीं कर सकते — पहले महीना ख़त्म होने दो।"); return; }
+  if (mon === curMon && !confirm("⚠️ यह चल रहा महीना है। बंद करने पर आज से इस महीने की कोई एंट्री जोड़ी/बदली/हटाई नहीं जाएगी, रोज़ की हाज़री भी रुकेगी।\n\nपक्का बंद करें?")) return;
+  if (mon !== curMon && !confirm(smMonthLabel(mon) + " का हिसाब बंद करें? इस महीने की एंट्री जोड़ना/बदलना/हटाना रुक जाएगा (महीना कभी भी खोला जा सकता है)।")) return;
   db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: true, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
   smAudit("lock", "monthLock", mon, smMonthLabel(mon) + " band (lock) kiya");
   monthLocks[mon] = { locked: true, ts: Date.now() };
@@ -4243,7 +4245,7 @@ function smLockMonth() {
 }
 window.smLockMonth = smLockMonth;
 function smUnlockMonth(mon) {
-  if (!confirm("🔓 " + smMonthLabel(mon) + " unlock karein? Iske baad is mahine ki entry add/edit/delete phir ho sakegi.")) return;
+  if (!confirm("🔓 " + smMonthLabel(mon) + " खोलें? इसके बाद इस महीने की एंट्री फिर जोड़ी/बदली/हटाई जा सकेगी।")) return;
   db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: false, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
   smAudit("unlock", "monthLock", mon, smMonthLabel(mon) + " unlock kiya");
   monthLocks[mon] = { locked: false, ts: Date.now() };
@@ -4254,13 +4256,13 @@ window.smUnlockMonth = smUnlockMonth;
 function smOpenAuditLog() {
   const ov = smIntegrityOverlay();
   const body = document.getElementById("smIntegrityBody");
-  const labels = { create: "➕ Bana", update: "✏️ Badla", delete: "🗑️ Hataya", "undo-delete": "↩️ Undo — wapas", lock: "🔒 Mahina band", unlock: "🔓 Mahina khula" };
+  const labels = { create: "➕ बना", update: "✏️ बदला", delete: "🗑️ हटाया", "undo-delete": "↩️ वापस लाया", lock: "🔒 महीना बंद", unlock: "🔓 महीना खुला" };
   const rows = Object.values(auditLogCache || {}).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
   body.innerHTML =
-    '<h3 style="margin:0 0 6px;font-size:16px">🧾 Audit log — kya badla tha</h3>' +
-    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">Aakhri ' + rows.length + ' badlav (naye pehle). Ye sirf padhne ke liye hai — yahan se kuch badla nahi ja sakta.</div>' +
+    '<h3 style="margin:0 0 6px;font-size:16px">🧾 बदलाव सूची — क्या बदला था</h3>' +
+    '<div style="font-size:12.5px;color:#64748B;font-weight:600;line-height:1.6;margin-bottom:12px">Aakhri ' + rows.length + ' बदलाव (नए पहले)। यह सिर्फ़ पढ़ने के लिए है — यहाँ से कुछ बदला नहीं जा सकता।</div>' +
     (rows.length ? rows.map((r) => '<div style="background:#fff;border:1.5px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:12px">' + smEscHtml(labels[r.action] || r.action) + '</b><small style="color:#64748B;font-weight:700;white-space:nowrap">' + smEscHtml(new Date(r.ts || 0).toLocaleString("hi-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) + '</small></div><div style="font-size:13px;font-weight:700;margin-top:3px">' + smEscHtml(r.summary || "") + '</div>' + (r.by ? '<small style="color:#64748B;font-weight:600">' + smEscHtml(r.by) + '</small>' : '') + '</div>').join("")
-      : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:14px 0">Abhi koi badlav दर्ज nahi hai — nayi entry/delete yahan dikhega.</div>') +
+      : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:14px 0">अभी कोई बदलाव दर्ज नहीं है — नई एंट्री/हटाना यहाँ दिखेगा।</div>') +
     '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">बंद करें</button>';
   ov.style.display = "flex";
 }
@@ -4929,7 +4931,7 @@ function showSiteDetail(siteId) {
     <div style="margin-top:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <b style="font-size:13px">📁 बिल PDF सूची <span style="font-size:11px;color:#64748B">(${billPdfsList.length})</span></b>
-        <span style="display:flex;gap:6px;flex-wrap:wrap"><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">➕ PDF Add karo<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="addSiteBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 Photos se PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label></span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap"><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">➕ PDF Add karo<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="addSiteBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:6px 12px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 फ़ोटो से PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label></span>
       </div>
       <div style="background:#F8FAFF;border:1px solid #E2E8F0;border-radius:12px;padding:6px 8px;margin-top:8px">
         ${legacyPdfItems.length ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;color:#92400E;font-weight:700">⚠️ Is site ki ${legacyPdfItems.length} purani PDF (${pdfFmtSize(legacyPdfItems.reduce(function(a,x){return a+x.size;},0))}) abhi sites data me hain — isse website slow hoti hai. <button type="button" onclick="event.stopPropagation();migrateThisSitePdfs('${siteId}')" style="background:#92400E;color:#fff;border:0;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;margin-left:6px">📁 Alag jagah le jao</button></div>` : ""}${!pdfMetaLoaded ? `<div style="padding:8px;text-align:center;color:#64748B;font-size:12px">⏳ PDF list load ho rahi hai…</div>` : ""}${billPdfsList.length ? billPdfsList.map(p => `
@@ -4946,7 +4948,7 @@ function showSiteDetail(siteId) {
       </div>
     </div>
   `;
-  let sumHtml = (feAmtDetail > 0 ? `<div style="background:#EDE9FE;border:1.5px solid #C7D2FE;padding:10px 12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-size:12px;color:#4338CA;">🧾 आखिरी बिल${feDateTxtDetail ? " • " + feDateTxtDetail : ""}</span><span style="display:flex;gap:6px;align-items:center;"><b style="color:#4338CA;font-size:14px;">₹${Math.round(feAmtDetail).toLocaleString("en-IN")}</b>${feHasPdf ? `<button type="button" onclick="event.stopPropagation();viewLastBillPdf('${siteId}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📄 PDF देखो</button>` : ""}<button type="button" onclick="event.stopPropagation();deleteFinalEstimate('${siteId}')" style="background:#FEE2E2;color:#991B1B;border:1.5px solid #FECACA;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">🗑️ हटाओ</button></span></div>` : "") + `<div style="background:#FFFBEB;border:1.5px solid #FDE68A;padding:10px 12px;border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:800;font-size:12px;color:#92400E;">📄 आखिरी बिल PDF: <span style="color:#334155;">${feHasPdf ? mEsc(fePdfName || "Bill.pdf") : "कोई PDF नहीं"}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${feHasPdf ? `<button type="button" onclick="event.stopPropagation();viewLastBillPdf('${siteId}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📄 PDF देखो</button><label style="background:#065F46;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">✏️ PDF बदलो<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="uploadLastBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 Photos se PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label><button type="button" onclick="event.stopPropagation();deleteLastBillPdf('${siteId}')" style="background:#FEE2E2;color:#991B1B;border:1.5px solid #FECACA;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">🗑️ हटाओ</button>` : `<label style="background:#065F46;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📤 PDF Upload<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="uploadLastBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 Photos se PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label>`}</span></div>` + billPdfsHtml + `
+  let sumHtml = (feAmtDetail > 0 ? `<div style="background:#EDE9FE;border:1.5px solid #C7D2FE;padding:10px 12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-size:12px;color:#4338CA;">🧾 आखिरी बिल${feDateTxtDetail ? " • " + feDateTxtDetail : ""}</span><span style="display:flex;gap:6px;align-items:center;"><b style="color:#4338CA;font-size:14px;">₹${Math.round(feAmtDetail).toLocaleString("en-IN")}</b>${feHasPdf ? `<button type="button" onclick="event.stopPropagation();viewLastBillPdf('${siteId}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📄 PDF देखो</button>` : ""}<button type="button" onclick="event.stopPropagation();deleteFinalEstimate('${siteId}')" style="background:#FEE2E2;color:#991B1B;border:1.5px solid #FECACA;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">🗑️ हटाओ</button></span></div>` : "") + `<div style="background:#FFFBEB;border:1.5px solid #FDE68A;padding:10px 12px;border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-weight:800;font-size:12px;color:#92400E;">📄 आखिरी बिल PDF: <span style="color:#334155;">${feHasPdf ? mEsc(fePdfName || "Bill.pdf") : "कोई PDF नहीं"}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${feHasPdf ? `<button type="button" onclick="event.stopPropagation();viewLastBillPdf('${siteId}')" style="background:#FEF3C7;color:#92400E;border:1.5px solid #FDE68A;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📄 PDF देखो</button><label style="background:#065F46;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">✏️ PDF बदलो<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="uploadLastBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 फ़ोटो से PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label><button type="button" onclick="event.stopPropagation();deleteLastBillPdf('${siteId}')" style="background:#FEE2E2;color:#991B1B;border:1.5px solid #FECACA;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">🗑️ हटाओ</button>` : `<label style="background:#065F46;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;">📤 PDF डालो<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="uploadLastBillPdf(this, '${siteId}')"></label><label style="background:#7C3AED;color:white;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11px;cursor:pointer;"><span>📷 फ़ोटो से PDF</span><input type="file" accept="image/*" multiple style="display:none" onchange="makeBillPdfFromPhotos(this, '${siteId}')"></label>`}</span></div>` + billPdfsHtml + `
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
       <div style="background:#FEF3C7;padding:8px 4px;border-radius:12px;text-align:center;overflow:hidden">
         <small style="color:#92400E;font-weight:700;font-size:10px">\u0932\u093E\u0917\u0924</small><br><b style="color:#B45309;font-size:13px;white-space:nowrap;overflow-wrap:normal;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis">\u20B9${sc.cost.toLocaleString("en-IN")}</b>
@@ -4998,7 +5000,7 @@ function showSiteDetail(siteId) {
             <div style="font-weight:800;font-size:14px">${mEsc(l.name)} <span style="font-size:10px;color:#64748B">₹${l.wage}/दिन</span></div>
             <div style="font-size:12px;color:#334155;margin-top:2px"><b>${l.days.toFixed(1)} दिन</b> × ₹${l.wage} = <b style="color:#B45309">₹${Math.round(l.cost).toLocaleString('en-IN')}</b></div>
             ${l.bike>0 ? `<div style="font-size:11px;color:#166534;font-weight:700;margin-top:2px">\u{1F3CD} Bike bhada: + Rs ${Math.round(l.bike).toLocaleString('en-IN')}</div>` : ""}
-            <div style="font-size:10px;color:#64748B;margin-top:2px">${l.entries.length} एंट्री • Avg ₹${l.days>0? Math.round(l.cost/l.days) : l.wage}/दिन</div>
+            <div style="font-size:10px;color:#64748B;margin-top:2px">${l.entries.length} एंट्री • औसत ₹${l.days>0? Math.round(l.cost/l.days) : l.wage}/दिन</div>
           </div>
           <button class="btn-sm" style="background:#F1F5F9;color:#334155;padding:6px 10px;font-size:11px;flex-shrink:0" onclick="let el=this.parentElement.nextElementSibling; el.style.display = el.style.display==='none' ? 'block' : 'none';">📋</button>
         </div>
@@ -9413,7 +9415,7 @@ window.exportExcel = downloadExcelBackup;
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
 const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta", "monthLocks"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च श्रेणी", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)", monthLocks: "बंद महीने (lock)" };
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "अतिरिक्त पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च श्रेणी", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल भाग", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "बिल PDF सूची (फ़ाइल नहीं)", monthLocks: "बंद महीने" };
 const BK_HIDE_COUNT = { finalAmount: 1 };
 let bkBusy = false;
 
@@ -9484,7 +9486,7 @@ async function bkSnapshot() {
   const stripped = pdfStripBackupData(data);
   Object.keys(data).forEach((k) => { delete data[k]; });
   Object.assign(data, stripped);
-  // NEW Agreement Generator (Classic/Modern) ka data sirf localStorage me hota hai — isko bhi backup me daalo
+  // NEW एग्रीमेंट बनाओ (Classic/Modern) ka data sirf localStorage me hota hai — isko bhi backup me daalo
   try {
     const ag = {};
     const dr = localStorage.getItem("shukla_marble_current_drafts_v2");
@@ -9595,14 +9597,14 @@ function bkParseFile(text) {
 async function bkRestore(data) {
   const root = bkRoot();
   if (!root) throw new Error("Database उपलब्ध नहीं है");
-  await bkCreate("safety", "Restore से पहले का data (अपने आप बना — undo के लिए)");
+  await bkCreate("safety", "पुराना डेटा वापस लाने से पहले का डेटा (अपने आप बना — वापस लाने के लिए)");
   // MERGE restore: sirf backup me maujood keys wapas aati hain. Backup me NAHI maujood live keys kabhi delete nahi hoti.
   const jobs = [];
   Object.keys(data).forEach((k) => {
     if (!k || k[0] === "_" || k === "settings" || k === "auditLog" || k === "siteBillPdfs") return; // PDF files + audit log restore se kabhi delete/overwrite nahi hote
     if (data[k] !== undefined && data[k] !== null) {
       if (k === "agreementGenerator") {
-        // Naya Agreement Generator ka data localStorage me wapas daalo — Firebase me nahi
+        // Naya एग्रीमेंट बनाओ ka data localStorage me wapas daalo — Firebase me nahi
         try {
           if (data[k].drafts) localStorage.setItem("shukla_marble_current_drafts_v2", JSON.stringify(data[k].drafts));
           if (data[k].savedSites) localStorage.setItem("shukla_marble_saved_agreements_v2", JSON.stringify(data[k].savedSites));
@@ -10130,7 +10132,7 @@ function matEntryRow(id, e, showDate) {
           <b style="color: #B45309; font-size: 15px; white-space: nowrap;">${mRs(e.total)}</b>
           <div style="display: flex; gap: 4px; margin-top: 6px; justify-content: flex-end;">
             <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 6px 10px;" onclick="editMatEntry('${id}')">✏️</button>
-            <button class="btn-sm" style="background: #FEE2E2; color: #991B1B; padding: 6px 10px;" onclick="deleteMatEntry('${id}')">X</button>
+            <button class="btn-sm" style="background: #F1F5F9; color: #475569; padding: 6px 10px;" onclick="deleteMatEntry('${id}')">🗑️ हटाओ</button>
           </div>
         </div>
       </div>
@@ -10162,7 +10164,7 @@ function renderMaterial() {
         <div style="min-width:0;"><b style="font-size:13px;">${mEsc(it.name)}</b><br><small style="color:#64748B;font-weight:600;">${mRs(it.rate)} प्रति ${mEsc(it.unit || "")}</small></div>
         <div style="display:flex;gap:4px;flex-shrink:0;">
           <button class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:6px 10px;" onclick="editMatItem('${id}')">✏️ रेट</button>
-          <button class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:6px 10px;" onclick="deleteMatItem('${id}')">X</button>
+          <button class="btn-sm" style="background:#F1F5F9;color:#475569;padding:6px 10px;" onclick="deleteMatItem('${id}')">🗑️ हटाओ</button>
         </div>
       </div>`;
     }).join("");
@@ -11556,8 +11558,8 @@ async function smLogout() {
   const pending = (typeof smOutbox !== "undefined" && smOutbox) ? smOutbox.length : 0;
   if (pending > 0) {
     if (!confirm("⚠️ " + pending + " entry abhi sync nahi hui hai. Logout karne par wo is phone par surakshit rahegi aur agle login par sync hogi, lekin tab tak doosre device par nahi dikhegi.\n\nPhir bhi logout karein?")) return;
-  } else if (!confirm("Logout karein? Dobara hisaab dekhne ke liye login karna hoga.")) return;
-  try { if (smAuth) await smAuth.signOut(); } catch (e) { alert("Logout nahi ho paya — internet check karo."); }
+  } else if (!confirm("लॉगआउट करें? दोबारा हिसाब देखने के लिए लॉगिन करना होगा।")) return;
+  try { if (smAuth) await smAuth.signOut(); } catch (e) { alert("लॉगआउट नहीं हो पाया — इंटरनेट जाँचो।"); }
 }
 window.smLogout = smLogout;
 function guardAuthProtectedFns() {
@@ -12256,7 +12258,7 @@ if (document.readyState === "loading") {
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-book="' + id + '" onclick="faOpenBook(this.dataset.book)">' +
         '<div style="min-width:0;"><div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💰 ' + mEsc(book.name || 'Hisab') + '</div>' +
         '<div style="font-size:11px;color:#64748B;font-weight:600;margin-top:2px;">' + st.count + ' entries • <span style="color:#16A34A;">+₹' + st.cred.toLocaleString('en-IN') + '</span> • <span style="color:#DC2626;">-₹' + st.deb.toLocaleString('en-IN') + '</span></div></div>' +
-        '<div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#64748B;font-weight:800;">Closing</div><div style="font-weight:900;font-size:17px;color:' + (st.closing < 0 ? '#DC2626' : '#166534') + ';">₹' + st.closing.toLocaleString('en-IN') + '</div></div>' +
+        '<div style="text-align:right;flex-shrink:0;"><div style="font-size:10px;color:#64748B;font-weight:800;">अंतिम शेष</div><div style="font-weight:900;font-size:17px;color:' + (st.closing < 0 ? '#DC2626' : '#166534') + ';">₹' + st.closing.toLocaleString('en-IN') + '</div></div>' +
         '</div>' +
         '<div style="margin-top:10px;background:' + (st.closing < 0 ? '#FEE2E2' : '#DCFCE7') + ';color:' + (st.closing < 0 ? '#991B1B' : '#166534') + ';border:1.5px solid ' + (st.closing < 0 ? '#FECACA' : '#BBF7D0') + ';padding:8px;border-radius:10px;text-align:center;font-size:13px;font-weight:900;">' + (st.closing >= 0 ? '✅ लेना है' : '⚠️ देना है') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:10px;">' +
@@ -12344,7 +12346,7 @@ if (document.readyState === "loading") {
 
     let box;
     if (!editing) {
-      box = '<div style="font-size:12px;font-weight:800;color:#64748B">अंतिम बकाया (Closing)</div>' +
+      box = '<div style="font-size:12px;font-weight:800;color:#64748B">अंतिम बकाया</div>' +
         '<div style="font-size:38px;font-weight:800;color:' + (closing < 0 ? '#B91C1C' : '#166534') + ';margin:6px 0 2px;white-space:nowrap">' + faMoney(closing) + '</div>' +
         '<div style="font-size:12px;font-weight:800;color:#64748B;margin-bottom:4px">' + (closing>=0?'लेना है':'देना है') + '</div>' +
         (upd ? '<div style="font-size:11px;color:#64748B;font-weight:600;margin-bottom:8px">आखिरी अपडेट: ' + upd + '</div>' : '<div style="height:8px"></div>') +
@@ -12555,14 +12557,14 @@ if (document.readyState === "loading") {
     report += '*कुल जमा:* +₹'+totalCred.toLocaleString('en-IN')+'\n';
     report += '*कुल खर्च:* -₹'+totalDeb.toLocaleString('en-IN')+'\n';
     report += '*अंतिम बकाया:* ₹'+closing.toLocaleString('en-IN')+' '+(closing>=0?'(Lena hai)':'(Dena hai)')+'\n\n';
-    report += '--- *Date-wise Entries* ---\n';
+    report += '--- *तारीख़-वार एंट्री* ---\n';
     Object.keys(grouped).sort().forEach(date=>{
       report += '\n📅 *'+date+'*\n';
       grouped[date].forEach(l=>{
         report += (l.type==='credit'?'🟢⬆️ +':'🔴⬇️ -')+'₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+' - '+(l.note||'')+'\n';
       });
     });
-    report += '\n*Final Closing: ₹'+closing.toLocaleString('en-IN')+'*';
+    report += '\n*अंतिम बकाया: ₹'+closing.toLocaleString('en-IN')+'*';
     window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(report), '_blank');
   };
   window.faShareDayLedger = function(date) {
@@ -12594,7 +12596,7 @@ if (document.readyState === "loading") {
     ledgerArr.sort((a,b)=> new Date(a.date)-new Date(b.date)).forEach(l=>{ if(!grouped[l.date]) grouped[l.date]=[]; grouped[l.date].push(l); });
     let html = '<div style="font-family:system-ui; padding:20px; max-width:800px; margin:0 auto;">';
     html += '<div style="border-bottom:3px solid #15171C; padding-bottom:12px; margin-bottom:14px; display:flex; justify-content:space-between;"><div><h1 style="margin:0; font-size:18px;">SHUKLA MARBLE - ' + mEsc((faActive().name || '').toUpperCase()) + '</h1><p style="margin:4px 0 0; font-size:11px; color:#64748B;">Date-wise Credit/Debit Report</p></div><div style="background:#15171C; color:#FDE68A; padding:6px 14px; border-radius:20px; font-size:11px; font-weight:900;">LEDGER</div></div>';
-    html += '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;"><div style="background:#DCFCE7; border:1.5px solid #BBF7D0; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#166534;">Credit</div><div style="font-weight:900; color:#166534;">₹'+totalCred.toLocaleString('en-IN')+'</div></div><div style="background:#FEE2E2; border:1.5px solid #FECACA; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#991B1B;">Debit</div><div style="font-weight:900; color:#991B1B;">₹'+totalDeb.toLocaleString('en-IN')+'</div></div><div style="background:#15171C; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; color:#64748B;">Closing</div><div style="font-weight:900; color:'+(closing>=0?'#4ADE80':'#F87171')+';">₹'+closing.toLocaleString('en-IN')+'</div></div></div>';
+    html += '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;"><div style="background:#DCFCE7; border:1.5px solid #BBF7D0; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#166534;">Credit</div><div style="font-weight:900; color:#166534;">₹'+totalCred.toLocaleString('en-IN')+'</div></div><div style="background:#FEE2E2; border:1.5px solid #FECACA; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#991B1B;">Debit</div><div style="font-weight:900; color:#991B1B;">₹'+totalDeb.toLocaleString('en-IN')+'</div></div><div style="background:#15171C; padding:10px; border-radius:12px; text-align:center;"><div style="font-size:10px; color:#64748B;">अंतिम शेष</div><div style="font-weight:900; color:'+(closing>=0?'#4ADE80':'#F87171')+';">₹'+closing.toLocaleString('en-IN')+'</div></div></div>';
     Object.keys(grouped).sort().forEach(date=>{
       html += '<div style="border:1.5px solid #E2E8F0; border-radius:12px; overflow:hidden; margin-bottom:12px;"><div style="background:#EEF2FF; padding:8px 12px; font-weight:900; font-size:12px; color:#4338CA;">📅 '+date+'</div><table style="width:100%; font-size:11px; border-collapse:collapse;"><tr style="background:#F8FAFC; font-weight:800;"><td style="padding:8px; border-bottom:1px solid #E2E8F0;">Type</td><td style="padding:8px; border-bottom:1px solid #E2E8F0;">Note</td><td style="padding:8px; text-align:right; border-bottom:1px solid #E2E8F0;">Amount</td></tr>';
       grouped[date].forEach(l=>{
@@ -12680,37 +12682,37 @@ if (document.readyState === "loading") {
     const lastAny = list[0], lastAuto = list.find((b) => b.type === 'auto');
     const old = lastAny ? (Date.now() - lastAny.ts) > 2 * BK_INTERVAL : true;
     let head;
-    if (err) head = '<div style="color:#B91C1C;font-weight:800">⚠️ Backup list नहीं मिली</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + he(err) + '</div>';
-    else if (!lastAny) head = '<div style="color:#B45309;font-weight:800">⚠️ अभी तक कोई backup नहीं बना</div><div style="font-size:12px;color:#64748B;margin-top:4px">नीचे "☁️ अभी Backup" दबाओ.</div>';
-    else head = '<div style="color:' + (old ? '#B45309' : '#166534') + ';font-weight:800">' + (old ? '⚠️ ' : '✅ ') + 'आखिरी backup ' + bkAgo(lastAny.ts) + '</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + bkFmtDT(lastAny.ts) + ' • ' + (bkTypeInfo[lastAny.type] || bkTypeInfo.manual)[0] + (lastAny.device ? ' • ' + he(lastAny.device) : '') + '</div>';
+    if (err) head = '<div style="color:#B91C1C;font-weight:800">⚠️ बैकअप सूची नहीं मिली</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + he(err) + '</div>';
+    else if (!lastAny) head = '<div style="color:#B45309;font-weight:800">⚠️ अभी तक कोई बैकअप नहीं बना</div><div style="font-size:12px;color:#64748B;margin-top:4px">नीचे "☁️ अभी Backup" दबाओ.</div>';
+    else head = '<div style="color:' + (old ? '#B45309' : '#166534') + ';font-weight:800">' + (old ? '⚠️ ' : '✅ ') + 'आखिरी बैकअप ' + bkAgo(lastAny.ts) + '</div><div style="font-size:12px;color:#64748B;margin-top:4px">' + bkFmtDT(lastAny.ts) + ' • ' + (bkTypeInfo[lastAny.type] || bkTypeInfo.manual)[0] + (lastAny.device ? ' • ' + he(lastAny.device) : '') + '</div>';
     const nextAuto = lastAuto ? lastAuto.ts + BK_INTERVAL : null;
     const lines = [];
-    if (bad && (!ok || bad.ts > ok.ts)) lines.push('<div style="color:#B91C1C;font-size:12px;font-weight:700;margin-top:8px">❌ पिछला backup fail हुआ (' + bkFmtDT(bad.ts) + '): ' + he(bad.msg) + '</div>');
-    if (nextAuto) lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">अगला auto backup: ' + (nextAuto <= Date.now() ? '<b>अभी due है</b> (app खुलते ही)' : bkFmtDT(nextAuto) + ' के बाद') + '</div>');
-    lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">अभी का data: ' + he(bkCountLine(bkLiveCounts())) + '</div>');
+    if (bad && (!ok || bad.ts > ok.ts)) lines.push('<div style="color:#B91C1C;font-size:12px;font-weight:700;margin-top:8px">❌ पिछला बैकअप नहीं बन पाया (' + bkFmtDT(bad.ts) + '): ' + he(bad.msg) + '</div>');
+    if (nextAuto) lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">अगला अपने-आप बैकअप: ' + (nextAuto <= Date.now() ? '<b>अभी बनना है</b> (ऐप खुलते ही)' : bkFmtDT(nextAuto) + ' के बाद') + '</div>');
+    lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">अभी का डेटा: ' + he(bkCountLine(bkLiveCounts())) + '</div>');
     let pend = 0; try { pend = (typeof smOutbox !== 'undefined' && smOutbox) ? smOutbox.length : 0; } catch (e) {}
-    if (pend) lines.push('<div style="font-size:12px;color:#B45309;font-weight:700;margin-top:6px">⏳ ' + pend + ' बदलाव अभी cloud पर sync नहीं हुए</div>');
+    if (pend) lines.push('<div style="font-size:12px;color:#B45309;font-weight:700;margin-top:6px">⏳ ' + pend + ' बदलाव अभी ऑनलाइन सेव नहीं हुए</div>');
         const tot = list.reduce((a, b) => a + (b.bytes || 0), 0);
-    lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">' + list.length + ' backups सुरक्षित • ' + bkKB(tot) + ' • Auto: आखिरी 15 रखे जाते हैं</div>');
+    lines.push('<div style="font-size:12px;color:#64748B;margin-top:6px">' + list.length + ' बैकअप सुरक्षित • ' + bkKB(tot) + ' • अपने-आप वाले: आखिरी 15 रखे जाते हैं</div>');
     const btn = (bg, col, fn, label) => '<button type="button" class="btn" style="background:' + bg + ';color:' + col + ';margin:0;font-size:13px;padding:12px 8px" onclick="' + fn + '">' + label + '</button>';
     let rows = list.map((b) => '<div class="bk-row" data-bk-search="' + he((bkFmtDT(b.ts) + ' ' + (bkTypeInfo[b.type]||[])[0] + ' ' + bkCountLine(b.counts) + ' ' + (b.note||'')).toLowerCase()) + '" onclick="bkDetails(\'' + b.id + '\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + bkTag(b.type) + '<b style="font-size:13px;color:#0F172A">' + bkFmtDT(b.ts) + '</b></div><div style="font-size:11.5px;color:#64748B;margin-top:6px;line-height:1.5">' + he(bkCountLine(b.counts)) + '</div><div style="font-size:11px;color:#64748B;margin-top:4px">' + bkKB(b.rawBytes || b.bytes || 0) + (b.device ? ' • ' + he(b.device) : '') + (b.note ? ' • ' + he(b.note) : '') + '</div></div>').join('');
-    if (legacy) rows += '<div class="bk-row" onclick="bkDetails(\'__legacy\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + bkTag('legacy') + '<b style="font-size:13px;color:#0F172A">' + bkFmtDT(legacy.ts) + '</b></div><div style="font-size:11.5px;color:#64748B;margin-top:6px">पुराने system का single backup</div></div>';
+    if (legacy) rows += '<div class="bk-row" onclick="bkDetails(\'__legacy\')"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + bkTag('legacy') + '<b style="font-size:13px;color:#0F172A">' + bkFmtDT(legacy.ts) + '</b></div><div style="font-size:11.5px;color:#64748B;margin-top:6px">पुराने तरीके का एक बैकअप</div></div>';
     bodyEl.innerHTML =
       '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px">' + head + lines.join('') + '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">' +
-        btn('linear-gradient(135deg,#D9B55A,#99701F)', '#1a1405', 'bkRunManual(this)', '☁️ अभी Backup') +
-        btn('#EEF2FF', '#4338CA', 'bkDownloadNow(this)', '📥 File डाउनलोड') +
+        btn('linear-gradient(135deg,#D9B55A,#99701F)', '#1a1405', 'bkRunManual(this)', '☁️ अभी बैकअप बनाओ') +
+        btn('#EEF2FF', '#4338CA', 'bkDownloadNow(this)', '📥 फ़ाइल डाउनलोड करो') +
         btn('#F1F5F9', '#334155', 'closeByUserFn();openPdfBackup()', '📄 PDF / Excel रिपोर्ट') +
-        btn('#FEF3C7', '#92400E', 'closeByUserFn();smOpenMonthLock()', '🔒 महीना बंद करो (lock)') +
-        btn('#EEF2FF', '#4338CA', 'closeByUserFn();smOpenAuditLog()', '🧾 ऑडिट लॉग — क्या बदला') +
+        btn('#FEF3C7', '#92400E', 'closeByUserFn();smOpenMonthLock()', '🔒 महीना बंद करो') +
+        btn('#EEF2FF', '#4338CA', 'closeByUserFn();smOpenAuditLog()', '🧾 बदलाव सूची — क्या बदला') +
       '</div>' +
       '<input type="file" id="bkFileIn" accept=".json,application/json" style="display:none" onchange="bkFileChosen(this)">' +
-      '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px;color:#92400E;font-weight:700;line-height:1.5">📄 नोट: Backup me PDF <b>files</b> nahi jaati (sirf unki list jaati hai) taaki backup aur website halke rahein. PDF files apni alag jagah surakshit rehti hain, restore se delete nahi hoti.</div>' +
+      '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:12px;color:#92400E;font-weight:700;line-height:1.5">📄 नोट: बैकअप में PDF <b>फ़ाइलें</b> नहीं जातीं (सिर्फ़ उनकी सूची जाती है) ताकि बैकअप और वेबसाइट हलके रहें। PDF फ़ाइलें अपनी अलग जगह सुरक्षित रहती हैं, पुराना डेटा वापस लाने से हटती नहीं हैं।</div>' +
       ((typeof pdfLegacyStats === 'function' && pdfLegacyStats(sites).count > 0) ? '<button type="button" id="pdfMigrateBtn" class="btn" style="background:#7C3AED;color:#fff;margin-top:8px;font-size:13px;padding:12px 8px;width:100%" onclick="migrateAllLegacyPdfs()">📁 Purani ' + pdfLegacyStats(sites).count + ' PDF alag karo — website tez karo (' + pdfFmtSize(pdfLegacyStats(sites).bytes) + ')</button>' : '') +
-      '<div style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:14px;padding:12px;margin-top:12px"><div style="font-weight:900;color:#991B1B;font-size:13px">⚠️ ख़तरा क्षेत्र — Restore</div><div style="font-size:12px;color:#7F1D1D;margin:4px 0 8px;line-height:1.5">Restore से अभी का data backup वाले data से बदल जाएगा। पहले नीचे सही backup चुनकर उसकी तारीख़ पक्की करो।</div><button type="button" class="btn" style="background:#fff;color:#991B1B;border:1.5px solid #FCA5A5;margin:0" onclick="bkPickFile()">📤 File से Restore करो</button></div>' +
-      '<div style="font-weight:800;font-size:13px;color:#475569;margin:14px 2px 8px">सुरक्षित backups (नए पहले)</div>' +
-      '<label for="bkSearch" style="font-size:12px;font-weight:800;color:#475569">Backup खोजो</label><input id="bkSearch" class="input" placeholder="तारीख़ / प्रकार / note खोजो" oninput="var q=this.value.toLowerCase();document.querySelectorAll(\'.bk-row\').forEach(function(r){r.style.display=(!q||(r.dataset.bkSearch||\'\').indexOf(q)>-1)?\'\':\'none\'})">' +
-      (rows || '<div style="text-align:center;color:#64748B;font-weight:700;padding:18px 0">कोई backup नहीं</div>');
+      '<div style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:14px;padding:12px;margin-top:12px"><div style="font-weight:900;color:#991B1B;font-size:13px">⚠️ ख़तरा क्षेत्र — पुराना डेटा वापस लाओ</div><div style="font-size:12px;color:#7F1D1D;margin:4px 0 8px;line-height:1.5">पुराना डेटा वापस लाने से अभी का डेटा बैकअप वाले डेटा से बदल जाएगा। पहले नीचे सही बैकअप चुनकर उसकी तारीख़ पक्की करो।</div><button type="button" class="btn" style="background:#fff;color:#991B1B;border:1.5px solid #FCA5A5;margin:0" onclick="bkPickFile()">📤 फ़ाइल से पुराना डेटा वापस लाओ</button></div>' +
+      '<div style="font-weight:800;font-size:13px;color:#475569;margin:14px 2px 8px">सुरक्षित बैकअप (नए पहले)</div>' +
+      '<label for="bkSearch" style="font-size:12px;font-weight:800;color:#475569">बैकअप खोजो</label><input id="bkSearch" class="input" placeholder="तारीख़ / प्रकार / नोट खोजो" oninput="var q=this.value.toLowerCase();document.querySelectorAll(\'.bk-row\').forEach(function(r){r.style.display=(!q||(r.dataset.bkSearch||\'\').indexOf(q)>-1)?\'\':\'none\'})">' +
+      (rows || '<div style="text-align:center;color:#64748B;font-weight:700;padding:18px 0">कोई बैकअप नहीं</div>');
   };
   window.closeByUserFn = function () { finish(); };
   const bkBusyBtn = (el, txt) => { if (el) { el.disabled = true; el.dataset.t = el.innerHTML; el.innerHTML = txt; } };
@@ -12743,11 +12745,11 @@ if (document.readyState === "loading") {
       const ver = loaded.verified === true ? '<span style="color:#166534;font-weight:800">✔ सही (checksum मिला)</span>' : loaded.verified === false ? '<span style="color:#B91C1C;font-weight:800">✖ गड़बड़ — data बदला हुआ लगता है</span>' : '<span style="color:#64748B">जाँच उपलब्ध नहीं</span>';
       const rowsH = Object.keys(loaded.data || {}).filter((k) => k[0] !== '_' && !BK_HIDE_COUNT[k]).sort().map((k) => '<tr><td style="padding:6px 4px;font-size:12.5px;border-top:1px solid #EEF2F7">' + he(bkLabel(k)) + '</td><td style="padding:6px 4px;text-align:right;font-weight:800;border-top:1px solid #EEF2F7">' + Object.keys(loaded.data[k] || {}).length.toLocaleString('en-IN') + '</td></tr>').join('');
       bodyEl.innerHTML =
-        '<button type="button" class="hs-back" onclick="openBackupCenter()" style="margin-bottom:10px">← Backup Center</button>' +
+        '<button type="button" class="hs-back" onclick="openBackupCenter()" style="margin-bottom:10px">← बैकअप केंद्र</button>' +
         '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center">' + bkTag(m.type || 'manual') + '<b>' + bkFmtDT(m.ts) + '</b></div>' +
         '<div style="font-size:12px;color:#64748B;margin-top:8px;line-height:1.7">' + (m.device ? 'डिवाइस: ' + he(m.device) + '<br>' : '') + (m.note ? 'नोट: ' + he(m.note) + '<br>' : '') + (m.rawBytes ? 'Size: ' + bkKB(m.rawBytes) + (m.bytes && m.enc === 'gz-b64' ? ' (compressed ' + bkKB(m.bytes) + ')' : '') + '<br>' : '') + 'जाँच: ' + ver + '</div></div>' +
         '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><th style="text-align:left;font-size:11px;color:#64748B">Data</th><th style="text-align:right;font-size:11px;color:#64748B">Records</th></tr>' + rowsH + '</table>' +
-        '<button type="button" class="btn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkRestoreFromId(\'' + id + '\')">♻️ इसे Restore करो</button>' +
+        '<button type="button" class="btn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkRestoreFromId(\'' + id + '\')">♻️ यही पुराना डेटा वापस लाओ</button>' +
         '<button type="button" class="btn" style="background:#EEF2FF;color:#4338CA;margin:0 0 8px" onclick="bkDownloadId(\'' + id + '\',this)">📥 File डाउनलोड</button>' +
         (id === '__legacy' ? '' : '<button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;margin:0" onclick="bkDeleteId(\'' + id + '\')">🗑️ Backup हटाओ</button>');
     } catch (e) { bodyEl.innerHTML = '<div style="color:#B91C1C;font-weight:800;padding:18px 4px">❌ ' + he((e && e.message) || e) + '</div><button type="button" class="hs-back" onclick="openBackupCenter()">← वापस</button>'; }
@@ -12768,7 +12770,7 @@ if (document.readyState === "loading") {
   let bkPending = null;
   async function bkRestorePanel(loaded, src) {
     bkPending = loaded;
-    openPanel('♻️ Restore — पुष्टि', '<div style="text-align:center;padding:30px 0;color:#64748B;font-weight:700">⏳ अभी के data से तुलना हो रही है…</div>');
+    openPanel('♻️ पुराना डेटा वापस लाओ — पुष्टि', '<div style="text-align:center;padding:30px 0;color:#64748B;font-weight:700">⏳ अभी के डेटा से तुलना हो रही है…</div>');
     cur.cfg.kind = 'bkrestore';
     let curCounts = {};
     try { curCounts = bkCounts(await bkSnapshot()); } catch (e) { curCounts = bkLiveCounts(); }
@@ -12782,16 +12784,16 @@ if (document.readyState === "loading") {
       (bad ? '<div style="background:#FEE2E2;color:#991B1B;border-radius:12px;padding:10px 12px;font-weight:800;font-size:12.5px;margin-bottom:10px">✖ इस backup की integrity जाँच fail हुई — data बदला/खराब हो सकता है. सोच-समझकर आगे बढ़ो.</div>' : '') +
       '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:10px;font-size:12.5px;color:#475569;line-height:1.6">Backup: <b>' + bkFmtDT(loaded.meta.ts) + '</b> (' + (bkTypeInfo[loaded.meta.type] || bkTypeInfo.manual)[0] + ')<br>' + (diff ? '<b style="color:#B45309">' + diff + ' जगह फ़र्क है</b> — नीचे देखो' : 'अभी का data और backup बराबर हैं') + '</div>' +
       '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr><th style="text-align:left;font-size:11px;color:#64748B">Data</th><th style="text-align:right;font-size:11px;color:#64748B">अभी</th><th style="text-align:right;font-size:11px;color:#64748B">Backup</th><th></th></tr>' + rowsH + '</table>' +
-      '<div style="background:#ECFDF5;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.5">🛟 Restore से पहले अभी का पूरा data अपने आप "Safety" backup में सुरक्षित हो जाएगा — गलती हो तो उसे वापस restore कर सकते हो. (PDF files restore se delete nahi hoti)</div>' +
-      '<button type="button" class="btn" id="bkGoBtn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkConfirmRestore(this)">♻️ हाँ, Restore करो</button>' +
+      '<div style="background:#ECFDF5;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;margin-bottom:12px;line-height:1.5">🛟 पुराना डेटा वापस लाने से पहले अभी का पूरा डेटा अपने आप "Safety" बैकअप में सुरक्षित हो जाएगा — गलती हो तो उसे वापस ला सकते हो। (PDF फ़ाइलें इससे हटती नहीं हैं)</div>' +
+      '<button type="button" class="btn" id="bkGoBtn" style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;margin:0 0 8px" onclick="bkConfirmRestore(this)">♻️ हाँ, पुराना डेटा वापस लाओ</button>' +
       '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin:0" onclick="closeByUserFn()">रद्द करो</button>';
   }
   window.bkConfirmRestore = async function (el) {
     if (!bkPending) return;
     if (!confirm('⚠️ Backup me maujood data abhi ke data se badal jayega. Jo data backup me NAHI hai, wo bana rahega. Pukka aage badhen?')) return;
     bkBusyBtn(el, '⏳ Safety backup + restore हो रहा है… (app बंद मत करो)');
-    try { await bkRestore(bkPending.data); alert('✅ Restore पूरा हुआ. App दोबारा खुलेगा.'); location.reload(); }
-    catch (e) { bkFree(el); alert('❌ Restore नहीं हो पाया: ' + ((e && e.message) || e) + '\nआपका पुराना data सुरक्षित है.'); }
+    try { await bkRestore(bkPending.data); alert('✅ पुराना डेटा वापस आ गया। ऐप दोबारा खुलेगा।'); location.reload(); }
+    catch (e) { bkFree(el); alert('❌ पुराना डेटा वापस नहीं आ पाया: ' + ((e && e.message) || e) + '\nआपका अभी का डेटा सुरक्षित है।'); }
   };
 
   /* "⋯" menus (site / kaarigar) */
@@ -13400,10 +13402,10 @@ function exportAllSitesPayList(){
     var m = document.createElement("div");
     m.id = "smUserMenu"; m.className = "sm-user-menu"; m.setAttribute("role", "menu");
     m.innerHTML = '<div style="font-weight:900;font-size:13px;word-break:break-all">👤 ' + email.replace(/[<>&"]/g, "") + '</div>' +
-      '<button type="button" data-act="audit">🧾 ऑडिट लॉग — क्या बदला</button>' +
+      '<button type="button" data-act="audit">🧾 बदलाव सूची — क्या बदला</button>' +
       '<button type="button" data-act="lock">🔒 महीना बंद करो (lock)</button>' +
       '<button type="button" data-act="backup">⚙️ सेटिंग / बैकअप</button>' +
-      '<button type="button" class="sm-logout" data-act="logout">🚪 Logout करो</button>';
+      '<button type="button" class="sm-logout" data-act="logout">🚪 लॉगआउट करो</button>';
     document.body.appendChild(m);
     try { var r = btn && btn.getBoundingClientRect(); if (r) { m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(12, window.innerWidth - r.right) + "px"; } } catch (e) {}
     m.addEventListener("click", function (e) {
