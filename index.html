@@ -1254,8 +1254,15 @@ small{font-size:max(11px,1em)}
 .sm-skeleton-box{background:linear-gradient(100deg,#F1F5F9 40%,#E2E8F0 50%,#F1F5F9 60%);background-size:200% 100%;animation:smSkel 1.2s infinite;border-radius:16px;padding:22px 16px;margin:12px 14px;font-weight:800;color:#475569;text-align:center}
 @keyframes smSkel{to{background-position:-200% 0}}
 body.sm-privacy-on #kDena,body.sm-privacy-on #kLena,body.sm-privacy-on #msEarn,body.sm-privacy-on #msPaid,body.sm-privacy-on #msOpening,body.sm-privacy-on #msOpeningLeft,body.sm-privacy-on .sm-site-metric b{filter:blur(7px);user-select:none}
-#bhSummary{position:sticky;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:90;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-#bhBox .btn-save{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+/* Bulk hazri sticky footer: summary+save hamesha dikhe. Modal (.sm-edit-box)
+   ka overflow:hidden sticky ko tod deta tha, isliye visible + radius head/body par. */
+.sm-edit-ov .sm-edit-box{overflow:visible!important}
+.sm-edit-head{border-radius:22px 22px 0 0}
+.sm-edit-body{background:#fff;border-radius:0 0 22px 22px}
+.bh-sticky-footer{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:90;background:#fff;padding:8px;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);margin-top:10px}
+.bh-sticky-footer #bhSummary{margin:0 0 8px!important}
+.bh-sticky-footer .btn-save{width:100%}
+#waImportClearBtn{flex:0 0 auto;background:#F1F5F9;color:#991B1B;border:1.5px solid #FECACA;border-radius:14px;font-weight:800;padding:13px 16px;cursor:pointer;min-height:48px}
 span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!important;height:44px!important;line-height:44px!important;font-size:16px!important}
 .sm-more-list-btn{display:block;width:calc(100% - 28px);margin:10px 14px;min-height:48px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;border-radius:14px;font-weight:900;cursor:pointer}
 .sm-prompt-ov{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1538,14 +1545,19 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
           <button class="btn-sm" style="flex: 1; background: #F1F5F9; color: #475569; padding: 10px 6px;" onclick="bulkHazriAll(null)">सब साफ</button>
         </div>
         <div id="bhList"></div>
-        <div id="bhSummary" style="background: #0F172A; color: white; padding: 10px 14px; border-radius: 12px; margin: 10px 0; font-size: 13px; font-weight: 700; text-align: center;"></div>
-        <button class="btn btn-save" onclick="saveBulkHazri()">💾 सबकी हाज़री सेव करें</button>
-        <div id="bhMsg" style="font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
+        <div class="bh-sticky-footer" id="bhStickyFooter">
+          <div id="bhSummary" style="background: #0F172A; color: white; padding: 10px 14px; border-radius: 12px; margin: 10px 0; font-size: 13px; font-weight: 700; text-align: center;">0 कारीगर चुने · कुल 0 दिन</div>
+          <button class="btn btn-save" onclick="saveBulkHazri()">💾 सबकी हाज़री सेव करें</button>
+          <div id="bhMsg" style="font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
+        </div>
       </div>
       <div id="waImportBox" style="display: none; margin-top: 12px;">
         <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 साइट से आया WhatsApp message यहाँ paste करो</div>
         <textarea id="waImportText" class="input" rows="7" placeholder="उदाहरण:&#10;🏠 78/8&#10;📅 17 दिसंबर 2026&#10;• Usman – P&#10;• Brijesh – P" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
-        <button type="button" class="btn btn-save" onclick="waImportParse()">👀 झलक (Preview) बनाओ</button>
+        <div style="display:flex;gap:8px;align-items:stretch">
+          <button type="button" class="btn btn-save" style="flex:1" onclick="waImportParse()">👀 झलक (Preview) बनाओ</button>
+          <button type="button" id="waImportClearBtn" onclick="waImportClear()" aria-label="WhatsApp message और preview साफ़ करो">✕ साफ़ करो</button>
+        </div>
         <div id="waImportMsg" style="font-size:12px;margin-top:6px;font-weight:700;text-align:center"></div>
         <div id="waImportPreview"></div>
       </div>
@@ -13391,7 +13403,7 @@ function exportAllSitesPayList(){
       if (act === "audit" && window.smOpenAuditLog) smOpenAuditLog();
       else if (act === "lock" && window.smOpenMonthLock) smOpenMonthLock();
       else if (act === "backup" && window.openBackupCenter) openBackupCenter();
-      else if (act === "logout") { if (confirm("Logout karein? Dobara login karna padega.")) smLogout(); }
+      else if (act === "logout") { smLogout(); } /* confirm smLogout() ke andar hai (pending-sync warning ke saath) — dohra confirm nahi */
     });
     setTimeout(function () {
       document.addEventListener("click", function h(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", h); } });
