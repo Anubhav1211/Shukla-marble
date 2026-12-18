@@ -138,7 +138,8 @@ check("login par: listeners + outbox flush + auto-backup, overlay band", () => {
   assert.strictEqual(w.calls.flush, 1);
   assert.strictEqual(w.calls.autoBackup, 1);
   assert.strictEqual(w.els.authOverlay.style.display, "none");
-  assert(w.els.authUserBtn.textContent.includes("admin@example.com"));
+  assert(w.els.authUserBtn.textContent.includes("खाता"), "header par khata menu button");
+  assert((w.els.authUserBtn.title || "").includes("admin@example.com"), "email menu/title me");
   const n = w.calls.listenPaths.length;
   cb({ email: "admin@example.com", uid: "u1" }); // dobara event — duplicate listener nahi
   assert.strictEqual(w.calls.listenPaths.length, n);
