@@ -73,7 +73,28 @@ check("dead Profit Filter gaya, dash shortcuts, bulk legend+sticky", () => {
   assert(!html.includes("Profit Filter"));
   assert(html.includes("smDashShortcuts"));
   assert(html.includes("bhLegend"));
-  assert(html.includes("#bhBox .btn-save{position:sticky"));
+});
+check("WhatsApp panel me static ✕ साफ़ करो button (preview se pehle bhi)", () => {
+  const panel = html.slice(html.indexOf('id="waImportBox"'), html.indexOf('id="waImportPreview"'));
+  assert(panel.includes('id="waImportClearBtn"'), "clear button panel DOM me nahi");
+  assert(panel.includes('onclick="waImportClear()"'));
+  assert(panel.includes("✕ साफ़ करो"));
+  // waImportClear textarea + preview + state + msg sab saaf karta hai
+  assert(/function waImportClear\(\) \{ waImportState = null;.*waImportPreview.*waImportText.*waImportMsg/.test(html));
+});
+check("bulk hazri sticky footer summary+save, modal overflow sticky nahi todta", () => {
+  assert(html.includes('class="bh-sticky-footer" id="bhStickyFooter"'));
+  assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html));
+  assert(html.includes(".sm-edit-ov .sm-edit-box{overflow:visible!important}"));
+  // summary aur save dono footer ke andar hain
+  const foot = html.slice(html.indexOf('id="bhStickyFooter"'), html.indexOf('id="waImportBox"'));
+  assert(foot.includes('id="bhSummary"') && foot.includes("saveBulkHazri()"));
+  assert(foot.includes("0 कारीगर चुने · कुल 0 दिन"));
+});
+check("logout par ek confirm (smLogout ke andar), menu me dohra nahi", () => {
+  assert(html.includes('else if (act === "logout") { smLogout(); }'));
+  assert(!html.includes('confirm("Logout karein? Dobara login karna padega.")'));
+  assert(/async function smLogout\(\) \{[\s\S]{0,600}confirm\("Logout karein\?/.test(html));
 });
 check("hisaab lena/dena + zero collapse, kharch opening-closing line", () => {
   assert(html.includes("__hsShowZero"));
