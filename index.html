@@ -1245,6 +1245,23 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
 .sm-more-list-btn{display:block;width:calc(100% - 28px);margin:10px 14px;min-height:40px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;border-radius:14px;font-weight:900;cursor:pointer}
 .sm-prompt-ov{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .sm-prompt-box{background:#fff;border-radius:20px;padding:18px;width:min(420px,100%);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+/* Popup screen-fit (phone): box kabhi screen se bada nahi, head/close hamesha
+   dikhe, sirf body scroll ho. Pehle lambe popup ka box viewport se lamba tha,
+   poora overlay scroll hota tha aur close button upar gayab ho jaata tha. */
+.site-detail-modal,.popup-overlay,.sm-prompt-ov{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))!important;overflow:hidden!important;box-sizing:border-box}
+.site-detail-box,.popup-box,.sm-prompt-box,#breakdownModal>div,#allSitesPayModal>div{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;margin:auto}
+.site-detail-box,.popup-box,.sm-prompt-box{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.site-detail-box>div:first-child{position:sticky;top:-16px;z-index:6;background:#fff;margin:-16px -16px 12px;padding:16px 16px 10px;border-radius:16px 16px 0 0}
+#allLabourMonthOverlay .site-detail-box>div:first-child{position:static;margin:0 0 12px;padding:0}
+.popup-box>button[aria-label="बंद करें"],.sm-prompt-box>button[aria-label="बंद करें"]{position:sticky!important;top:0;float:right;z-index:6}
+.kp-overlay{overflow:hidden!important;box-sizing:border-box}
+.kp-box{max-height:calc(100dvh - env(safe-area-inset-top,0px))!important;box-sizing:border-box}
+.kp-hero{position:sticky;top:0;z-index:6}
+@media(min-width:700px){.kp-box{max-height:calc(100dvh - 40px)!important}}
+#smIntegrityOv{overflow:hidden!important}
+#hzHisabOv>div{display:flex;flex-direction:column;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+#hzHisabOv>div>div:first-child,#hzHisabOv>div>div:last-child{flex:0 0 auto}
+#hzHisabOv>div>div:nth-child(2){flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body class="">
@@ -4160,8 +4177,8 @@ function smIntegrityOverlay() {
   if (!ov) {
     ov = document.createElement("div");
     ov.id = "smIntegrityOv";
-    ov.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto";
-    ov.innerHTML = '<div style="background:#FAF8F4;width:100%;max-width:560px;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden"><div style="position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:10px 12px 0"><button type="button" aria-label="बंद करें" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'" style="width:34px;height:34px;border:0;border-radius:10px;background:#F1F5F9;color:#334155;font-size:16px;font-weight:900;cursor:pointer">✕</button></div><div id="smIntegrityBody" style="padding:4px 18px 18px"></div></div>';
+    ov.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));overflow:hidden;box-sizing:border-box";
+    ov.innerHTML = '<div style="background:#FAF8F4;width:100%;max-width:560px;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column"><div style="flex:0 0 auto;z-index:5;display:flex;justify-content:flex-end;padding:10px 12px 0;background:#FAF8F4"><button type="button" aria-label="बंद करें" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'" style="width:34px;height:34px;border:0;border-radius:10px;background:#F1F5F9;color:#334155;font-size:16px;font-weight:900;cursor:pointer">✕</button></div><div id="smIntegrityBody" style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px calc(18px + env(safe-area-inset-bottom,0px))"></div></div>';
     ov.addEventListener("click", (e) => { if (e.target === ov) ov.style.display = "none"; });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.style.display !== "none") ov.style.display = "none"; });
     document.body.appendChild(ov);
@@ -4196,6 +4213,7 @@ function smOpenMonthLock() {
     (locked.length ? locked.map((m) => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b style="font-size:13px">🔒 ' + smEscHtml(smMonthLabel(m)) + '</b><button type="button" class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:7px 12px;font-weight:800" onclick="smUnlockMonth(\'' + m + '\')">🔓 महीना खोलो</button></div>').join("")
       : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:10px 0">अभी कोई महीना बंद नहीं है।</div>') +
     '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">बंद करें (बिना लॉक किए)</button>';
+  body.scrollTop = 0;
   ov.style.display = "flex";
 }
 window.smOpenMonthLock = smOpenMonthLock;
@@ -4234,6 +4252,7 @@ function smOpenAuditLog() {
     (rows.length ? rows.map((r) => '<div style="background:#fff;border:1.5px solid #E2E8F0;border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:12px">' + smEscHtml(labels[r.action] || r.action) + '</b><small style="color:#64748B;font-weight:700;white-space:nowrap">' + smEscHtml(new Date(r.ts || 0).toLocaleString("hi-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) + '</small></div><div style="font-size:13px;font-weight:700;margin-top:3px">' + smEscHtml(r.summary || "") + '</div>' + (r.by ? '<small style="color:#64748B;font-weight:600">' + smEscHtml(r.by) + '</small>' : '') + '</div>').join("")
       : '<div style="color:#64748B;font-size:12.5px;font-weight:700;padding:14px 0">अभी कोई बदलाव दर्ज नहीं है — नई एंट्री/हटाना यहाँ दिखेगा।</div>') +
     '<button type="button" class="btn" style="background:#F1F5F9;color:#475569;margin-top:8px" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'">बंद करें</button>';
+  body.scrollTop = 0;
   ov.style.display = "flex";
 }
 window.smOpenAuditLog = smOpenAuditLog;

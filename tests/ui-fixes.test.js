@@ -178,4 +178,24 @@ check("koi blur/masking nahi: text hamesha saaf", () => {
   assert.strictEqual(masks.length, 0, "masking bacha: " + masks.length);
   assert(html.includes('placeholder="••••••••"'));
 });
+check("popup screen-fit: box max-height dvh, head/close hamesha dikhe, body scroll", () => {
+  // audit/month-lock integrity overlay: box screen se bada nahi, head flex-fixed, body scroll
+  assert(html.includes('align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));overflow:hidden;box-sizing:border-box'));
+  assert(html.includes('max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto'));
+  assert(html.includes('flex:0 0 auto;z-index:5;display:flex;justify-content:flex-end'));
+  assert(html.includes('id="smIntegrityBody" style="flex:1 1 auto;min-height:0;overflow-y:auto'));
+  assert((html.match(/body\.scrollTop = 0;/g) || []).length >= 2, "audit+month-lock open par scroll reset");
+  assert(!html.includes('align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto'), "purana overlay scroll wala pattern gaya");
+  // shared popups
+  assert(/\.site-detail-modal,\.popup-overlay,\.sm-prompt-ov\{[^}]*overflow:hidden!important/.test(html));
+  assert(/\.site-detail-box,\.popup-box,\.sm-prompt-box,#breakdownModal>div,#allSitesPayModal>div\{max-height:calc\(100dvh - 24px/.test(html));
+  assert(html.includes(".site-detail-box>div:first-child{position:sticky;top:-16px;z-index:6"));
+  assert(html.includes('.popup-box>button[aria-label="बंद करें"],.sm-prompt-box>button[aria-label="बंद करें"]{position:sticky!important;top:0;float:right;z-index:6}'));
+  assert(html.includes(".kp-box{max-height:calc(100dvh - env(safe-area-inset-top,0px))!important"));
+  assert(html.includes(".kp-hero{position:sticky;top:0;z-index:6}"));
+  assert(/#hzHisabOv>div\{display:flex;flex-direction:column;max-height:calc\(100dvh - 24px/.test(html));
+  // bulk hazri sticky head/footer barkarar
+  assert(html.includes(".sm-edit-head{position:sticky;top:0;z-index:6;flex:0 0 auto}"));
+  assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html));
+});
 console.log("\n" + n + " tests passed");
