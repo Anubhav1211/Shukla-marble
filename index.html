@@ -1223,7 +1223,7 @@ header,[id^="t-"]{max-width:720px;margin-left:auto;margin-right:auto}
 .sm-delete-hidden{display:none!important}
 .sm-more-btn{min-width:34px;min-height:34px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;border-radius:10px;font-weight:900;cursor:pointer;padding:6px 10px}
 .sm-more-btn[aria-expanded="true"]{background:#EEF2FF;color:#4338CA}
-.sm-user-menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:12px;z-index:var(--z-modal);background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:10px;width:min(300px,calc(100vw - 24px))}
+.sm-user-menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:12px;right:auto;z-index:1600;background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:10px;width:min(280px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 76px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sm-user-menu button{display:block;width:100%;text-align:left;background:#F8FAFC;border:0;border-radius:12px;padding:12px;margin-top:6px;font-weight:800;cursor:pointer;color:#1E293B}
 .sm-user-menu .sm-logout{background:#FEF2F2;color:#991B1B}
 .sm-skeleton-box{background:linear-gradient(100deg,#F1F5F9 40%,#E2E8F0 50%,#F1F5F9 60%);background-size:200% 100%;animation:smSkel 1.2s infinite;border-radius:16px;padding:22px 16px;margin:12px 14px;font-weight:800;color:#475569;text-align:center}
@@ -13347,6 +13347,28 @@ function exportAllSitesPayList(){
     });
   };
 
+  /* Dropdown/menu viewport clamp: menu kabhi screen se bahar nahi.
+     Button beech me ho to right-align karne se menu left se kat jaata tha
+     (390px phone par khata menu aadha gayab) — left clamp karo. */
+  window.smMenuLeft = function (vw, btnRight, width) {
+    var w = Math.min(width || 280, Math.max(0, vw - 24));
+    return Math.max(12, Math.min(btnRight - w, vw - w - 12));
+  };
+  window.smPositionMenu = function (m, btn) {
+    if (!m || !btn) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    var r = btn.getBoundingClientRect();
+    var w = Math.min(280, Math.max(0, vw - 24));
+    m.style.width = w + "px";
+    m.style.left = window.smMenuLeft(vw, r.right, w) + "px";
+    m.style.right = "auto";
+    var top = r.bottom + 8;
+    var h = m.offsetHeight || 0;
+    if (h && top + h > vh - 12) top = Math.max(12, vh - h - 12);
+    m.style.top = top + "px";
+  };
+
   /* Header user menu: email tap = logout nahi */
   window.smUserMenu = function (ev) {
     if (ev) ev.stopPropagation();
@@ -13362,7 +13384,9 @@ function exportAllSitesPayList(){
       '<button type="button" data-act="backup">⚙️ सेटिंग / बैकअप</button>' +
       '<button type="button" class="sm-logout" data-act="logout">🚪 लॉगआउट करो</button>';
     document.body.appendChild(m);
-    try { var r = btn && btn.getBoundingClientRect(); if (r) { m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(12, window.innerWidth - r.right) + "px"; } } catch (e) {}
+    try { window.smPositionMenu(m, btn); } catch (e) {}
+    var onResize = function () { if (document.body.contains(m)) { try { window.smPositionMenu(m, btn); } catch (e) {} } else window.removeEventListener("resize", onResize); };
+    window.addEventListener("resize", onResize);
     m.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-act]"); if (!b) return;
       var act = b.dataset.act; m.remove();
