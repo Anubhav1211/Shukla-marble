@@ -17,11 +17,14 @@ check("duplicate smEditOv DOM nahi (sirf JS banata hai)", () => {
   assert.strictEqual((html.match(/ov\.id = 'smEditOv'/g) || []).length, 1);
   assert.strictEqual((html.match(/<style>\.sm-edit-ov\{display:none/g) || []).length, 1);
 });
-check("viewport zoom allowed, input 16px, nav 11px", () => {
+check("viewport zoom allowed, font sizes normal (pre-PR5 reset)", () => {
   assert(!html.includes("user-scalable=no"));
   assert(!html.includes("maximum-scale"));
-  assert(html.includes(".input,select.input,textarea.input{font-size:16px!important"));
-  assert(html.includes(".bnav-item{font-size:11px!important}"));
+  assert(html.includes(".input,select.input,textarea.input{font-size:14px!important}"));
+  assert(html.includes(".btn-sm{font-size:11.5px!important;padding:6px 12px!important}"));
+  assert(html.includes(".bnav-item{font-size:9.5px!important}"));
+  assert(!html.includes("font-size:16px!important;min-height:48px"));
+  assert(!html.includes("small{font-size:max(11px"));
   assert(!html.includes("#94A3B8"));
 });
 check("toast resolve + last-saved + skeleton", () => {
@@ -85,7 +88,7 @@ check("WhatsApp panel me static ✕ साफ़ करो button (preview se pe
 check("bulk hazri sticky footer summary+save, modal overflow sticky nahi todta", () => {
   assert(html.includes('class="bh-sticky-footer" id="bhStickyFooter"'));
   assert(/\.bh-sticky-footer\{position:sticky;bottom:calc\(8px/.test(html));
-  assert(html.includes(".sm-edit-ov .sm-edit-box{overflow:visible!important}"));
+  assert(html.includes(".sm-edit-ov .sm-edit-box{overflow:hidden!important}")); assert(html.includes(".sm-edit-head{position:sticky;top:0"));
   // summary aur save dono footer ke andar hain
   const foot = html.slice(html.indexOf('id="bhStickyFooter"'), html.indexOf('id="waImportBox"'));
   assert(foot.includes('id="bhSummary"') && foot.includes("saveBulkHazri()"));
@@ -106,5 +109,42 @@ check("agreement fit centre, copy fixes", () => {
   assert(html.includes("#t-a .a4-wrapper{justify-content:center!important"));
   assert(!html.includes("v25-FIXED"));
   assert(html.includes("उदाहरण:"));
+});
+check("regression: hisaab TDZ nahi, har popup close, pagination allowlist", () => {
+  const fn = html.slice(html.indexOf("function hsRenderAll()"), html.indexOf("function hsRenderDateWise()"));
+  assert(fn.indexOf("const q =") < fn.indexOf("const zeroRows"), "q pehle declare hona chahiye");
+  assert(html.includes("PAGE_ALLOW"), "pagination allowlist");
+  assert(html.includes("#smIntegrityOv"), "integrity overlay");
+  assert(/smIntegrityBody.*padding:4px 18px/.test(html));
+  assert(html.includes('id="editFieldModal" class="popup-overlay" onclick='));
+  assert(html.includes("#editFieldModal{z-index:1500!important}"));
+  assert(html.includes('onclick="document.getElementById(\'addLabourBoxMain\').style.display=\'none\'"'));
+  assert(html.includes('onclick="document.getElementById(\'waImportBox\').style.display=\'none\'"'));
+  assert(html.includes('onclick="document.getElementById(\'bmBox\').style.display=\'none\'"'));
+  assert(!html.includes("toast('सेव हो रहा है…')"), "panel kholne par saving toast nahi");
+  assert(html.includes("#t-a{max-width:1600px!important"));
+  assert(html.includes("कुल कमाई (काम का)"));
+});
+check("runtime smoke: hsRenderAll mock data se chalta hai (TDZ regression)", () => {
+  const vm = require("vm");
+  const start = html.indexOf("function hsRenderAll()");
+  const end = html.indexOf("function hsRenderDateWise()");
+  const src = html.slice(start, end);
+  const box = { innerHTML: "" };
+  const ctx = {
+    console, window: {},
+    document: { getElementById: (id) => id === "hsAll" ? box : id === "hsSearch" ? { value: "" } : id === "hsFilterBtn" ? { classList: { toggle() {} } } : null },
+    hsRows: () => [
+      { id: "1", l: { name: "Gouri" }, c: { net: 500, days: 10, bal: 0, earn: 5000, bike: 0, with: 4500, rent: 0, bijli: 0, bijliCalc: 0 } },
+      { id: "2", l: { name: "Raju" }, c: { net: 0, days: 0, bal: 0, earn: 0, bike: 0, with: 0, rent: 0, bijli: 0, bijliCalc: 0 } }
+    ],
+    hsFilter: "all", hsSort: "name", hsShowArch: false, hsDateWiseOpen: false,
+    hsMoney: (x) => "₹" + Math.abs(Math.round(x)),
+    mEsc: (x) => String(x)
+  };
+  vm.createContext(ctx);
+  vm.runInContext(src + "; hsRenderAll();", ctx);
+  assert(box.innerHTML.includes("Gouri"), "worker card render hona chahiye");
+  assert(box.innerHTML.includes("कुल देना"), "sums render");
 });
 console.log("\n" + n + " tests passed");
