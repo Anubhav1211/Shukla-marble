@@ -1224,21 +1224,25 @@ img, canvas, svg, video { max-width: 100%; }
 .bottom-nav{z-index:var(--z-nav)!important;padding:7px 10px!important;max-width:720px;margin:0 auto}
 .sm-edit-ov{z-index:var(--z-modal)!important}
 .kp-overlay{z-index:1200!important}
+.site-detail-modal,#pdfBackupModal{z-index:1100!important}
+#t-a .z-50{z-index:1100!important}
+.sm-edit-ov{z-index:1300!important}
+.popup-overlay{z-index:1400!important}
+#editFieldModal{z-index:1500!important}
 .sm-toast{z-index:var(--z-toast)!important;font-size:13px!important;pointer-events:none}
 #smUndoToast{z-index:var(--z-undo)!important}
 #authOverlay{z-index:var(--z-auth)!important}
 body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 header,[id^="t-"]{max-width:720px;margin-left:auto;margin-right:auto}
+#t-a{max-width:1600px!important;width:100%}
+@media(min-width:1024px){#t-a .lg\:max-h-\[calc\(100vh-92px\)\]{max-height:none!important}#t-a .lg\:overflow-y-auto{overflow-y:visible!important}}
 @media(min-width:760px){.bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(720px,calc(100% - 20px))}}
-.input,select.input,textarea.input{font-size:16px!important;min-height:48px}
-.btn,.btn-gold,.btn-save{min-height:48px}
-.btn-sm{min-height:44px!important;font-size:12.5px!important;padding:10px 14px!important}
-button{min-height:44px}
-.bnav-item{font-size:11px!important}
-.bnav-item .tl{font-size:11px}
-small{font-size:max(11px,1em)}
+.input,select.input,textarea.input{font-size:14px!important}
+.btn-sm{font-size:11.5px!important;padding:6px 12px!important}
+.bnav-item{font-size:9.5px!important}
+.bnav-item .tl{font-size:9.5px}
 :focus-visible{outline:3px solid #D4A94E!important;outline-offset:2px}
-.sm-field-label{display:block;font-size:12px;font-weight:800;color:#475569;margin:8px 0 4px 2px}
+.sm-field-label{display:block;font-size:11px;font-weight:800;color:#475569;margin:8px 0 4px 2px}
 .sm-field-wrap{flex:1;min-width:120px}
 .sm-field-wrap .input{width:100%}
 .hz-tile{min-height:84px!important;padding:12px!important}
@@ -1246,7 +1250,7 @@ small{font-size:max(11px,1em)}
 #t-a .a4-wrapper{justify-content:center!important;overflow-x:auto;touch-action:pinch-zoom pan-x pan-y}
 #t-a .a4-sheet{transform-origin:top center}
 .sm-delete-hidden{display:none!important}
-.sm-more-btn{min-width:44px;min-height:44px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;border-radius:10px;font-weight:900;cursor:pointer;padding:6px 10px}
+.sm-more-btn{min-width:34px;min-height:34px;border:1px solid #E2E8F0;background:#F8FAFC;color:#475569;border-radius:10px;font-weight:900;cursor:pointer;padding:6px 10px}
 .sm-more-btn[aria-expanded="true"]{background:#EEF2FF;color:#4338CA}
 .sm-user-menu{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));right:12px;z-index:var(--z-modal);background:#fff;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:10px;width:min(300px,calc(100vw - 24px))}
 .sm-user-menu button{display:block;width:100%;text-align:left;background:#F8FAFC;border:0;border-radius:12px;padding:12px;margin-top:6px;font-weight:800;cursor:pointer;color:#1E293B}
@@ -1256,15 +1260,17 @@ small{font-size:max(11px,1em)}
 body.sm-privacy-on #kDena,body.sm-privacy-on #kLena,body.sm-privacy-on #msEarn,body.sm-privacy-on #msPaid,body.sm-privacy-on #msOpening,body.sm-privacy-on #msOpeningLeft,body.sm-privacy-on .sm-site-metric b{filter:blur(7px);user-select:none}
 /* Bulk hazri sticky footer: summary+save hamesha dikhe. Modal (.sm-edit-box)
    ka overflow:hidden sticky ko tod deta tha, isliye visible + radius head/body par. */
-.sm-edit-ov .sm-edit-box{overflow:visible!important}
+.sm-edit-ov .sm-edit-box{overflow:hidden!important}
+.sm-edit-head{position:sticky;top:0;z-index:6}
+#bhList{padding-bottom:8px}
 .sm-edit-head{border-radius:22px 22px 0 0}
 .sm-edit-body{background:#fff;border-radius:0 0 22px 22px}
-.bh-sticky-footer{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:90;background:#fff;padding:8px;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);margin-top:10px}
+.bh-sticky-footer{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;padding:8px;border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);margin-top:10px}
 .bh-sticky-footer #bhSummary{margin:0 0 8px!important}
 .bh-sticky-footer .btn-save{width:100%}
-#waImportClearBtn{flex:0 0 auto;background:#F1F5F9;color:#991B1B;border:1.5px solid #FECACA;border-radius:14px;font-weight:800;padding:13px 16px;cursor:pointer;min-height:48px}
-span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!important;height:44px!important;line-height:44px!important;font-size:16px!important}
-.sm-more-list-btn{display:block;width:calc(100% - 28px);margin:10px 14px;min-height:48px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;border-radius:14px;font-weight:900;cursor:pointer}
+#waImportClearBtn{flex:0 0 auto;background:#F1F5F9;color:#991B1B;border:1.5px solid #FECACA;border-radius:14px;font-weight:800;padding:10px 14px;cursor:pointer}
+span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-height:28px!important;font-size:13px!important}
+.sm-more-list-btn{display:block;width:calc(100% - 28px);margin:10px 14px;min-height:40px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#4338CA;border-radius:14px;font-weight:900;cursor:pointer}
 .sm-prompt-ov{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .sm-prompt-box{background:#fff;border-radius:20px;padding:18px;width:min(420px,100%);box-shadow:0 24px 70px rgba(0,0,0,.3)}
 </style>
@@ -1407,8 +1413,8 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <div id="addPayBox2" style="display: none; margin-top: 12px;">
         <select id="spSite" class="input"></select>
         <div style="display: flex; gap: 8px;">
-          <input id="spAmt" type="number" class="input" placeholder="रकम ₹">
-          <input id="spDate" type="date" class="input">
+          <input id="spAmt" type="number" inputmode="decimal" class="input" placeholder="रकम ₹" style="flex:1.4;min-width:0">
+          <input id="spDate" type="date" class="input" style="flex:1;min-width:0">
         </div>
         <input id="spNote" class="input" placeholder="Note / टिप्पणी">
         <button class="btn" id="spSaveBtn" onclick="addSitePayment()">सेव करो</button>
@@ -1428,7 +1434,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
         <button type="button" class="tg-btn gold" data-box="rbListBox" onclick="toggleBoxX('rbListBox'); renderRentBijliLists();">🏠⚡ किराया / बिजली</button>
         <button type="button" class="tg-btn gold" data-box="bijliCalcBox" onclick="toggleBoxX('bijliCalcBox')">⚡ बिजली कैलकुलेटर</button>
       </div>
-      <div id="addLabourBoxMain" style="display: none; margin-top: 12px;">
+      <div id="addLabourBoxMain" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('addLabourBoxMain').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <input id="fName" class="input" placeholder="कारीगर का नाम">
         <input id="fPhone" class="input" placeholder="मोबाइल नंबर">
         <div style="display: flex; gap: 8px;">
@@ -1443,7 +1449,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
         <button class="btn btn-gold" onclick="addLabour()">कारीगर जोड़ो</button>
         <div id="addMsg" style="color: #16A34A; font-size: 12px; margin-top: 6px; font-weight: 700;"></div>
       </div>
-      <div id="rbListBox" style="display: none; margin-top: 14px;">
+      <div id="rbListBox" style="display: none; margin-top: 14px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('rbListBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <div style="font-size: 11px; color: #64748B; font-weight: 600; text-align: center; margin-bottom: 12px;">ऊपर कारीगर tab के महीना-बटन से जुड़ा है — उसी महीने की लिस्ट दिखेगी</div>
 
         <h4 style="margin: 0 0 8px 0; font-size: 13.5px;">🏠 किराया वाले कारीगर</h4>
@@ -1454,7 +1460,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
         <div id="bijliList"></div>
         <div id="bijliEmpty" style="display: none; text-align: center; color: #64748B; font-size: 12.5px; padding: 10px 0;">इस महीने किसी की बिजली नहीं जोड़ी</div>
       </div>
-      <div id="bijliCalcBox" style="display: none; margin-top: 12px; overflow: hidden;">
+      <div id="bijliCalcBox" style="display: none; margin-top: 12px; overflow: hidden;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('bijliCalcBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <input id="bcMonth" type="month" class="input" style="max-width: 100%; box-sizing: border-box;" onchange="bcRenderList()">
         <div style="font-size: 11px; font-weight: 700; color: #64748B; margin: 2px 0 6px 2px;">कारीगर चुनो <span style="font-weight: 500;">(एक से ज़्यादा चुनोगे तो बिल बराबर बंट जाएगा)</span></div>
         <div id="bcLabPicker" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;"></div>
@@ -1499,9 +1505,9 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <div id="hzDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनो (किसी भी दिन की हाज़री देखो / एडिट करो)</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 12px;">
-        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(-1)">◀</button>
+        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(-1)" aria-label="पिछला दिन">◀</button>
         <input id="eDate" type="date" class="input" style="margin-bottom: 0; flex: 1;" onchange="smRenderSoon()">
-        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(1)">▶</button>
+        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftEDate(1)" aria-label="अगला दिन">▶</button>
         <button class="btn-sm" style="background: #DCFCE7; color: #166534; padding: 13px 14px;" onclick="setEDateToday()">आज</button>
       </div>
       </div>
@@ -1525,7 +1531,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <div style="display: flex; gap: 10px; margin-bottom: 12px;">
         <div style="position: relative; flex: 1 1 0; min-width: 0;">
           <input id="eWith" type="number" class="input" placeholder="निकासी ₹" style="margin-bottom: 0; padding-right: 50px;">
-          <button type="button" onclick="openExtraPay()" title="दूसरी पेमेंट जोड़ो" aria-label="दूसरी पेमेंट जोड़ो" style="position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #065F46; color: #fff; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer;">+</button>
+          <button type="button" onclick="openExtraPay()" title="दूसरी पेमेंट जोड़ो" aria-label="दूसरी पेमेंट जोड़ो" style="position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #065F46; color: #fff; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer;">+</button>
         </div>
         <input id="eNote" class="input" placeholder="काम विवरण / Note" style="margin-bottom: 0; flex: 1 1 0; width: auto;">
       </div>
@@ -1551,8 +1557,8 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
           <div id="bhMsg" style="font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
         </div>
       </div>
-      <div id="waImportBox" style="display: none; margin-top: 12px;">
-        <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 साइट से आया WhatsApp message यहाँ paste करो</div>
+      <div id="waImportBox" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('waImportBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
+        <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 WhatsApp message यहाँ paste करो — तारीख़, साइट, फिर कारीगर P/A</div>
         <textarea id="waImportText" class="input" rows="7" placeholder="उदाहरण:&#10;🏠 78/8&#10;📅 17 दिसंबर 2026&#10;• Usman – P&#10;• Brijesh – P" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;align-items:stretch">
           <button type="button" class="btn btn-save" style="flex:1" onclick="waImportParse()">👀 झलक (Preview) बनाओ</button>
@@ -1698,7 +1704,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <h3 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 800;">💰 <span id="mpNSLabel">NOVA</span> से पेमेंट (पेमेंट प्राप्ति)</h3>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;">
         <div style="background: #EEF2FF; padding: 10px 4px; border-radius: 14px; text-align: center;">
-          <small style="color: #4338CA; font-weight: 700; font-size: 9.5px;">कुल पेमेंट (अब तक)</small><br>
+          <small style="color: #4338CA; font-weight: 700; font-size: 9.5px;">कुल कमाई (काम का)</small><br>
           <b id="mpEarned" style="font-size: 13px; color: #4338CA; white-space: nowrap;">₹0</b>
         </div>
         <div style="background: #DCFCE7; padding: 10px 4px; border-radius: 14px; text-align: center;">
@@ -1734,7 +1740,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <button class="btn" style="background: #0F172A; display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('mItemBox')">
         <span>📦 मटेरियल आइटम व रेट (एक बार सेव करें)</span><span id="mItemCount" style="background:#334155;padding:2px 10px;border-radius:20px;font-size:11px;">0 आइटम</span>
       </button>
-      <div id="mItemBox" style="display: none; margin-top: 12px;">
+      <div id="mItemBox" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('mItemBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <input id="miName" class="input" placeholder="आइटम का नाम (जैसे: Chemical, Epoxy, Cement)">
         <div style="display: flex; gap: 8px;">
           <input id="miUnit" class="input" list="miUnitList" placeholder="यूनिट (बैग / बाल्टी)" style="flex: 1;">
@@ -1757,9 +1763,9 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <div id="meDateBlock">
       <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📅 तारीख चुनें</div>
       <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 4px;">
-        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftMDate(-1)">◀</button>
+        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftMDate(-1)" aria-label="पिछला दिन">◀</button>
         <input id="meDate" type="date" class="input" style="margin-bottom: 0; flex: 1;" onchange="renderMaterial()">
-        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftMDate(1)">▶</button>
+        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 13px 14px;" onclick="shiftMDate(1)" aria-label="अगला दिन">▶</button>
         <button class="btn-sm" style="background: #DCFCE7; color: #166534; padding: 13px 14px;" onclick="setMDateToday()">आज</button>
       </div>
       </div>
@@ -1793,7 +1799,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
       <button class="btn" style="background: linear-gradient(135deg, #21242C, #15171C); display: flex; justify-content: space-between; align-items: center;" onclick="toggleBox('bmBox'); renderBulkMat(true);">
         <span>📦 एक साथ कई मटेरियल</span><span>▼</span>
       </button>
-      <div id="bmBox" style="display: none; margin-top: 12px;">
+      <div id="bmBox" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('bmBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <div style="background: #FEF3C7; color: #92400E; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; text-align: center;">📅 तारीख: <span id="bmDateTxt"></span> (ऊपर से बदलें)</div>
         <select id="bmSite" class="input"></select>
         <input id="bmCustomer" class="input" placeholder="या ग्राहक का नाम लिखें">
@@ -1820,7 +1826,7 @@ span[onclick*="deleteMatSection"],span[onclick*="editMatSection"]{width:44px!imp
 
     <!-- Reports -->
     <div class="card" id="matReportCard" style="display: none;">
-      <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 10px;">📊 मटेरियल रिपोर्ट</h3>
+      <h3 style="font-size: 15px; margin-top: 0; margin-bottom: 10px; display:none;">📊 मटेरियल रिपोर्ट</h3>
       <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;">
         <button class="ag-subtab m-mode" id="mMode-day" onclick="setMatMode('day')">दिन</button>
         <button class="ag-subtab m-mode active" id="mMode-month" onclick="setMatMode('month')">महीना</button>
@@ -3912,8 +3918,8 @@ function showToast(msg) {
   </div>
 
   <!-- Custom Success Popup -->
-  <div id="customPopup" class="popup-overlay">
-    <div class="popup-box">
+  <div id="customPopup" class="popup-overlay" onclick="if(event.target===this)closePopup()">
+    <div class="popup-box" style="position:relative"><button type="button" aria-label="बंद करें" onclick="closePopup()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#F1F5F9;color:#475569;font-weight:900;cursor:pointer">✕</button>
       <div style="font-size: 40px; margin-bottom: 8px;">✅</div>
       <h3 style="margin: 0 0 8px 0; color: #16A34A; font-size: 18px;">हाज़री सफलतापूर्वक सेव हुई!</h3>
       <div id="popupDetails" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; margin-bottom: 14px; font-size: 12px; color: #334155; text-align: left;"></div>
@@ -3940,10 +3946,10 @@ function showToast(msg) {
     </div>
   </div>
 
-  <div id="editFieldModal" class="popup-overlay">
-    <div class="popup-box">
+  <div id="editFieldModal" class="popup-overlay" onclick="if(event.target===this)closeEditFieldModal()">
+    <div class="popup-box" style="position:relative"><button type="button" aria-label="बंद करें" onclick="closeEditFieldModal()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#F1F5F9;color:#475569;font-weight:900;cursor:pointer">✕</button>
       <div style="font-size: 32px; margin-bottom: 8px;">✏️</div>
-      <h3 id="efTitle" style="margin: 0 0 4px 0; color: #0F172A; font-size: 16px;">Edit</h3>
+      <h3 id="efTitle" style="margin: 0 0 4px 0; color: #0F172A; font-size: 16px;">बदलो</h3>
       <div id="efSub" style="font-size: 12px; color: #64748B; margin-bottom: 12px;"></div>
       <input id="efInput" type="number" class="input" placeholder="₹ राशि" style="text-align: center; font-size: 18px; font-weight: 800;" onkeydown="if(event.key==='Enter')saveEditField()">
       <div id="wageModeBox" style="display: none; text-align: left; margin: 4px 0 10px 0;">
@@ -4183,8 +4189,9 @@ function smIntegrityOverlay() {
     ov = document.createElement("div");
     ov.id = "smIntegrityOv";
     ov.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:18px 12px;overflow-y:auto";
-    ov.innerHTML = '<div style="background:#FAF8F4;width:100%;max-width:560px;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.3)"><div id="smIntegrityBody"></div></div>';
+    ov.innerHTML = '<div style="background:#FAF8F4;width:100%;max-width:560px;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden"><div style="position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:10px 12px 0"><button type="button" aria-label="बंद करें" onclick="document.getElementById(\'smIntegrityOv\').style.display=\'none\'" style="width:34px;height:34px;border:0;border-radius:10px;background:#F1F5F9;color:#334155;font-size:16px;font-weight:900;cursor:pointer">✕</button></div><div id="smIntegrityBody" style="padding:4px 18px 18px"></div></div>';
     ov.addEventListener("click", (e) => { if (e.target === ov) ov.style.display = "none"; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.style.display !== "none") ov.style.display = "none"; });
     document.body.appendChild(ov);
   }
   return ov;
@@ -5108,7 +5115,7 @@ function showSiteDetail(siteId) {
             <span>${profitUnlocked ? `Total received: ₹${runningTotal.toLocaleString("en-IN")}` : "रकम छुपी है"}</span>
           </div>
           <div class="payment-timeline-actions">
-            <button class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:6px 10px" onclick="event.stopPropagation();editSitePayment('${pid}')">✏️ Edit</button>
+            <button class="btn-sm" style="background:#EEF2FF;color:#4338CA;padding:6px 10px" onclick="event.stopPropagation();editSitePayment('${pid}')">✏️ बदलो</button>
             <button class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:6px 10px" onclick="event.stopPropagation();deletePay('${pid}')">हटाओ</button>
           </div>
         </div>
@@ -5186,7 +5193,7 @@ function showSiteDetail(siteId) {
   const extras = Object.entries(siteCosts).filter(([_, c]) => c.siteId === siteId && c.extra).sort((a, b) => (b[1].date || "").localeCompare(a[1].date || ""));
   let extraHtml = "";
   if (extras.length === 0) {
-    extraHtml = '<div style="padding:10px;text-align:center;color:#888;font-size:12px">कोई Extra खर्च नहीं जोड़ा</div>';
+    extraHtml = '<div style="padding:10px;text-align:center;color:#888;font-size:12px">कोई अतिरिक्त खर्च नहीं जोड़ा</div>';
   } else {
     extraHtml = '<table style="margin-top:8px"><tr><th>तारीख</th><th>रकम</th><th>Note</th><th>X</th></tr>';
     extras.forEach(([cid, c]) => {
@@ -5203,7 +5210,7 @@ function showSiteDetail(siteId) {
   sumHtml += `
     <div style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <b>➕ Extra खर्च</b>
+        <b>➕ अतिरिक्त खर्च</b>
         <button class="btn-sm" style="background:#B45309;color:white;padding:6px 12px" onclick="event.stopPropagation();openSiteExtra('${siteId}')">+ जोड़ो</button>
       </div>
       <div style="background:#FEF2F2;padding:10px;border-radius:12px;margin-top:6px;border:1.5px solid #FECACA">
@@ -6118,7 +6125,7 @@ function siteCardHtmlInner(id) {
           <div class="sm-site-metric" style="background:#eff6ff;cursor:pointer" onclick="toggleProfitEye(event)">${profitUnlocked ? `<small style="color:#1e40af">🙈 लिया</small><b style="color:#1d4ed8">₹${sc.received.toLocaleString("en-IN")}</b>` : `<small style="color:#475569">👁️ लिया</small><b style="color:#475569">••••</b>`}</div>
           ${profitUnlocked ? `<div class="sm-site-metric" style="background:${sc.profit>=0?"#f0fdf4":"#fef2f2"};cursor:pointer" onclick="toggleProfitEye(event)"><small style="color:${sc.profit>=0?"#166534":"#991b1b"}">🙈 लाभ ${Math.round(sc.profitPct)}%</small><b style="color:${profitColor}">₹${sc.profit.toLocaleString("en-IN")}</b></div>` : `<div class="sm-site-metric" style="background:#f8fafc;cursor:pointer" onclick="toggleProfitEye(event)"><small style="color:#475569">👁️ लाभ</small><b style="color:#475569">••••</b></div>`}
         </div>
-        <div class="sm-site-actions"><button class="btn-sm" style="background:#065F46;color:white;padding:8px 13px" onclick="openSitePay('${id}')">💰 पैसा लिया</button><button class="btn-sm" style="background:#B45309;color:white;padding:8px 13px" onclick="openSiteExtra('${id}')">➕ Extra खर्च</button><button class="btn-sm" style="background:#7C3AED;color:white;padding:8px 13px" onclick="openWorkDone('${id}')">🧾 आखिरी बिल</button><button class="btn-sm" style="background:#4f46e5;color:white;padding:8px 13px" onclick="showSiteDetail('${id}')">📋 Detail</button></div>
+        <div class="sm-site-actions"><button class="btn-sm" style="background:#065F46;color:white;padding:8px 13px" onclick="openSitePay('${id}')">💰 पैसा लिया</button><button class="btn-sm" style="background:#B45309;color:white;padding:8px 13px" onclick="openSiteExtra('${id}')">➕ अतिरिक्त खर्च</button><button class="btn-sm" style="background:#7C3AED;color:white;padding:8px 13px" onclick="openWorkDone('${id}')">🧾 आखिरी बिल</button><button class="btn-sm" style="background:#4f46e5;color:white;padding:8px 13px" onclick="showSiteDetail('${id}')">📋 विवरण</button></div>
       </div>
     `;
 }
@@ -7865,10 +7872,10 @@ function hsRenderAll() {
   const dena = rows.filter((r) => r.c.net > 0.5), lena = rows.filter((r) => r.c.net < -0.5);
   const sumD = dena.reduce((a, r) => a + r.c.net, 0), sumL = lena.reduce((a, r) => a - r.c.net, 0);
   let shown = rows.slice();
+  const q = (document.getElementById("hsSearch")?.value || "").trim().toLowerCase();
   const zeroRows = shown.filter((r) => Math.abs(r.c.net) < 0.5 && !(r.c.days > 0));
   if (!q && hsFilter === "all" && !window.__hsShowZero) shown = shown.filter((r) => !(Math.abs(r.c.net) < 0.5 && !(r.c.days > 0)));
   if (hsFilter === "dena") shown = dena; else if (hsFilter === "lena") shown = lena;
-  const q = (document.getElementById("hsSearch")?.value || "").trim().toLowerCase();
   if (q) shown = shown.filter((r) => (r.l.name || "").toLowerCase().includes(q));
   const byName = (a, b) => (a.l.name || "").toLowerCase().localeCompare((b.l.name || "").toLowerCase());
   if (hsSort === "name") shown.sort(byName);
@@ -7885,7 +7892,7 @@ function hsRenderAll() {
     const pct = Math.max(4, Math.round(Math.abs(r.c.net) / maxAbs * 100));
     return `<div class="hs-card" onclick="hsPick('${r.id}')"><div class="hs-av">${mEsc(initials(r.l.name))}</div><div class="hs-mid"><b>${mEsc(r.l.name || "")}</b><small>${Math.round(r.c.days * 10) / 10} \u0926\u093F\u0928 \u2022 \u092A\u093F\u091B\u0932\u093E ${r.c.bal < 0 ? "\u0932\u0947\u0928\u093E" : "\u0926\u0947\u0928\u093E"} ${hsMoney(r.c.bal)} + \u0915\u092E\u093E\u0908 ${hsMoney(r.c.earn + (r.c.bike || 0))} \u2212 \u0928\u093F\u0915\u093E\u0938\u0940 ${hsMoney(r.c.with)}${(r.c.rent + r.c.bijli + r.c.bijliCalc) > 0 ? " \u2212 \u0915\u093F\u0930\u093E\u092F\u093E/\u092C\u093F\u091C\u0932\u0940 " + hsMoney(r.c.rent + r.c.bijli + r.c.bijliCalc) : ""}</small><div class="hs-bar" role="progressbar" aria-label="बकाया अनुपात" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" title="सबसे बड़े बकाया के मुक़ाबले ${pct}%"><i style="width:${pct}%;background:${due ? "#22C55E" : "#EF4444"}"></i></div><small style="font-size:11px;color:#64748B">बकाया अनुपात ${pct}%</small></div><div class="hs-amt ${due ? "dena" : "lena"}"><button type="button" class="hs-cal-btn" onclick="event.stopPropagation();openHsCal('${r.id}')" aria-label="\u0915\u0948\u0932\u0947\u0902\u0921\u0930">\u{1F5D3}\uFE0F</button><small>${due ? "\u0926\u0947\u0928\u093E" : "\u0932\u0947\u0928\u093E"}</small><b>${hsMoney(r.c.net)}</b></div></div>`;
   }).join("") || '<div class="hs-empty">\u0915\u094B\u0908 \u0915\u093E\u0930\u0940\u0917\u0930 \u0928\u0939\u0940\u0902</div>') + "</div>";
-  if (zeroRows.length && !q && hsFilter === "all") html += '<div style="margin:10px 14px 0;text-align:center"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569;min-height:44px" onclick="window.__hsShowZero=!window.__hsShowZero;hsRenderAll()">' + (window.__hsShowZero ? "शून्य हिसाब वाले छुपाओ" : "शून्य हिसाब वाले " + zeroRows.length + " कारीगर दिखाओ") + '</button></div>';
+  if (zeroRows.length && !q && hsFilter === "all") html += '<div style="margin:10px 14px 0;text-align:center"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="window.__hsShowZero=!window.__hsShowZero;hsRenderAll()">' + (window.__hsShowZero ? "शून्य हिसाब वाले छुपाओ" : "शून्य हिसाब वाले " + zeroRows.length + " कारीगर दिखाओ") + '</button></div>';
   html += '<div style="margin: 12px 14px 0;"><button type="button" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;" onclick="hsShareAll()">\u{1F4E4} \u0938\u092C\u0915\u093E \u0939\u093F\u0938\u093E\u092C \u0936\u0947\u092F\u0930 \u0915\u0930\u094B</button></div>';
   box.innerHTML = html;
   if (hsDateWiseOpen) hsRenderDateWise();
@@ -8761,9 +8768,9 @@ async function addExpenseCategory() {
   const clean = name.trim();
   const id = clean.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40) || ("cat_"+Date.now());
   const all = Object.assign({}, DEFAULT_EXPENSE_CATEGORIES, expenseCategories || {});
-  if (all[id]) { alert("यह Category पहले से मौजूद है"); return; }
+  if (all[id]) { alert("यह श्रेणी पहले से मौजूद है"); return; }
   db.ref("companies/" + company + "/expenseCategories/" + id).set("📦 " + clean).then(() => {
-    const sel=document.getElementById("xCat"); if(sel) sel.value=id; alert("✅ नई Category जोड़ दी गई");
+    const sel=document.getElementById("xCat"); if(sel) sel.value=id; alert("✅ नई श्रेणी जोड़ दी गई");
   });
 }
 window.addExpenseCategory = addExpenseCategory;
@@ -8877,7 +8884,7 @@ function showExpenseBreakdown() {
   });
   const rows = Object.entries(sums).map(([name, amount]) => ({ name, amount }));
   const monthLabel = new Date(mon + "-01T00:00:00").toLocaleDateString("hi-IN", { month: "long", year: "numeric" });
-  showBreakdown("\u{1F4B8} \u0916\u0930\u094D\u091A \u0915\u093E \u0935\u093F\u0935\u0930\u0923 (Category wise)", monthLabel, rows);
+  showBreakdown("\u{1F4B8} \u0916\u0930\u094D\u091A \u0915\u093E \u0935\u093F\u0935\u0930\u0923 (श्रेणी अनुसार)", monthLabel, rows);
 }
 window.showExpenseBreakdown = showExpenseBreakdown;
 function renderExpenses() {
@@ -9406,7 +9413,7 @@ window.exportExcel = downloadExcelBackup;
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
 const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta", "monthLocks"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च Category", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)", monthLocks: "बंद महीने (lock)" };
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "Extra पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च श्रेणी", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल सेक्शन", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "Bill PDF सूची (file नहीं)", monthLocks: "बंद महीने (lock)" };
 const BK_HIDE_COUNT = { finalAmount: 1 };
 let bkBusy = false;
 
@@ -9739,8 +9746,8 @@ function renderMatSectionTabs() {
       <button class="mat-ns-btn${active ? " active" : ""}" style="width:100%;${active ? `background:linear-gradient(135deg, ${sec.color}, ${sec.color}CC);box-shadow:0 6px 14px ${sec.color}55;` : ""}" onclick="setMatNS('${id}')">
         <span class="mat-ns-icon">${sec.icon || "\u{1F539}"}</span>${mEsc(sec.name)}
       </button>
-      <span onclick="editMatSection('${id}', event)" style="position:absolute;top:-8px;left:-6px;background:#0EA5E9;color:white;width:19px;height:19px;border-radius:50%;font-size:10px;line-height:19px;text-align:center;cursor:pointer;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,0.25);">\u270F\uFE0F</span>
-      <span onclick="deleteMatSection('${id}', event)" style="position:absolute;top:-8px;right:-6px;background:#EF4444;color:white;width:19px;height:19px;border-radius:50%;font-size:12px;line-height:19px;text-align:center;cursor:pointer;font-weight:800;box-shadow:0 2px 4px rgba(0,0,0,0.25);">\u00D7</span>
+      <span onclick="editMatSection('${id}', event)" title="नाम बदलो" aria-label="नाम बदलो" style="position:absolute;top:-6px;left:-4px;background:#F1F5F9;color:#334155;border:1px solid #E2E8F0;width:20px;height:20px;border-radius:50%;font-size:10px;line-height:18px;text-align:center;cursor:pointer;font-weight:800;">✏️</span>
+      <span onclick="deleteMatSection('${id}', event)" title="सेक्शन हटाओ" aria-label="सेक्शन हटाओ" style="position:absolute;top:-6px;right:-4px;background:#F1F5F9;color:#991B1B;border:1px solid #FECACA;width:20px;height:20px;border-radius:50%;font-size:11px;line-height:18px;text-align:center;cursor:pointer;font-weight:800;">⋯</span>
     </div>`;
   }).join("") + `<button class="mat-ns-btn mat-ns-add" onclick="addMatSection()" style="flex:0 0 auto;min-width:56px;margin-top:10px;">+</button>`;
 }
@@ -10913,7 +10920,7 @@ function renderBulkHazri(force) {
         ${hasAny ? `<small style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;">✅ पहले से ${already} दिन</small>` : ""}
       </div>
       <div style="display: flex; gap: 4px; align-items: center;">
-        ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick" aria-label="${l}" style="flex:1;min-height:44px;padding:8px 0;font-weight:800;${st.days === v ? "background:#0F172A;color:white;" : "background:#F1F5F9;color:#334155;"}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
+        ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick" aria-label="${l}" style="flex:1;min-height:38px;padding:8px 0;white-space:nowrap;font-weight:800;${st.days === v ? "background:#0F172A;color:white;" : "background:#F1F5F9;color:#334155;"}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
         <input type="number" class="input" placeholder="निकासी ₹" inputmode="decimal" aria-label="निकासी ₹" value="${st.withdraw || ""}" oninput="bulkHazriWith('${id}',this.value)" style="width:86px;margin:0;padding:8px;font-size:12px;">
         <input type="number" class="input" placeholder="बाइक ₹" inputmode="decimal" aria-label="बाइक ₹" value="${st.bike || ""}" oninput="bulkHazriBike('${id}',this.value)" style="width:72px;margin:0;padding:8px;font-size:12px;">
       </div>
@@ -11643,7 +11650,7 @@ if (document.readyState === "loading") {
   // 5 profit/blur reveal enhancement: animate unlocked/revealed monetary blocks
   const obs=new MutationObserver(ms=>{ms.forEach(x=>x.addedNodes&&x.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('.card,.modal,.site-detail-box'))n.classList.add('sm-reveal');$$('[style*="blur"],.profit-value',n).forEach(e=>e.classList.add('sm-reveal'));$$('.card h2,.card h3,.amount,.stat-value',n).forEach(count)}}))});obs.observe(document.body,{subtree:true,childList:true});
   // 6 success animation + 7 tactile button/ripple
-  document.addEventListener('click',e=>{const b=e.target.closest('button,.btn,.btn-sm');if(!b)return;const r=b.getBoundingClientRect(),rip=document.createElement('i');rip.className='sm-ripple';const z=Math.max(r.width,r.height)*.55;rip.style.width=rip.style.height=z+'px';rip.style.left=(e.clientX-r.left-z/2)+'px';rip.style.top=(e.clientY-r.top-z/2)+'px';b.appendChild(rip);setTimeout(()=>rip.remove(),600);const txt=(b.innerText||'').toLowerCase();if(/save|सेव|update|जोड़|payment|पेमेंट/.test(txt)){b.classList.remove('sm-success');void b.offsetWidth;b.classList.add('sm-success');setTimeout(()=>toast('सेव हो रहा है…'),80)}});
+  document.addEventListener('click',e=>{const b=e.target.closest('button,.btn,.btn-sm');if(!b)return;const r=b.getBoundingClientRect(),rip=document.createElement('i');rip.className='sm-ripple';const z=Math.max(r.width,r.height)*.55;rip.style.width=rip.style.height=z+'px';rip.style.left=(e.clientX-r.left-z/2)+'px';rip.style.top=(e.clientY-r.top-z/2)+'px';b.appendChild(rip);setTimeout(()=>rip.remove(),600);const txt=(b.innerText||'').toLowerCase();if(/save|सेव|update|जोड़|payment|पेमेंट/.test(txt)){b.classList.remove('sm-success');void b.offsetWidth;b.classList.add('sm-success');/* saving toast sirf asal save par — panel kholne par nahi */}});
   // 9 modern modal entrance
   const mo=new MutationObserver(ms=>ms.forEach(x=>{if(x.target.nodeType===1&&x.target.style&&x.target.style.display==='flex'&&x.target.classList.contains('site-detail-modal'))x.target.querySelector('.site-detail-box')?.classList.add('sm-modal-enter')}));mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['style']});
   // 10 search expand: inputs with placeholder search
@@ -11843,9 +11850,9 @@ if (document.readyState === "loading") {
     if (cur) userClose();
     let name = '';
     try { name = (sites[siteId] && sites[siteId].house) ? sites[siteId].house : ''; } catch (e) {}
-    titleEl.textContent = '➕ Extra खर्च' + (name ? ' — ' + name : '');
+    titleEl.textContent = '➕ अतिरिक्त खर्च' + (name ? ' — ' + name : '');
     bodyEl.innerHTML =
-      '<input id="seAmt" type="number" inputmode="decimal" class="input" placeholder="रकम ₹ (Extra खर्च)">' +
+      '<input id="seAmt" type="number" inputmode="decimal" class="input" placeholder="रकम ₹ (अतिरिक्त खर्च)">' +
       '<input id="seDate" type="date" class="input">' +
       '<input id="seNote" class="input" placeholder="किस काम का खर्च? (उदा. ट्रांसपोर्ट, केमिकल, मज़दूरी)">' +
       '<button type="button" class="btn btn-gold" id="seSave">💾 सेव करो</button>' +
@@ -12364,17 +12371,17 @@ if (document.readyState === "loading") {
     const faEditAmt = faEditEntry ? (faEditEntry.amount || '') : '';
     const faEditNote = faEditEntry ? String(faEditEntry.note || '').replace(/"/g, '&quot;') : '';
     const ledgerForm = '<div style="background:#F8FAFC; border:2px solid #E2E8F0; border-radius:16px; padding:14px; margin-top:14px;' + (faEditEntry ? ' border-color:#C7D2FE; background:#EEF2FF;' : '') + '">' +
-      '<div style="font-weight:900; font-size:13px; margin-bottom:10px;">' + (faEditEntry ? '✏️ Entry Edit kar rahe ho — ' + (faEditEntry.note || '') + ' <span style="font-size:11px; font-weight:700; color:#4338CA;">(neeche badal ke UPDATE dabao)</span>' : '➕ जमा / खर्च एंट्री') + '</div>' +
+      '<div style="font-weight:900; font-size:13px; margin-bottom:10px;">' + (faEditEntry ? '✏️ एंट्री बदल रहे हो — ' + (faEditEntry.note || '') + ' <span style="font-size:11px; font-weight:700; color:#4338CA;">(नीचे बदलकर अपडेट दबाओ)</span>' : '➕ जमा / खर्च एंट्री') + '</div>' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">' +
       '<div><label style="font-size:11px; font-weight:800;">📅 तारीख़ *</label><input id="faLedDate" type="date" class="input" value="' + faEditDate + '" style="margin-top:4px; padding:10px;"></div>' +
-      '<div><label style="font-size:11px; font-weight:800;">💵 रकम ₹ *</label><input id="faLedAmt" type="number" inputmode="decimal" class="input" placeholder="e.g. 5000" value="' + faEditAmt + '" style="margin-top:4px; padding:10px; font-weight:900;"></div>' +
+      '<div><label style="font-size:11px; font-weight:800;">💵 रकम ₹ *</label><input id="faLedAmt" type="number" inputmode="decimal" class="input" placeholder="जैसे 5000" value="' + faEditAmt + '" style="margin-top:4px; padding:10px; font-weight:900;"></div>' +
       '</div>' +
-      '<div style="margin-bottom:12px;"><label style="font-size:11px; font-weight:800;">📝 नोट / कारण</label><input id="faLedNote" class="input" placeholder="e.g. Extra cement, Client payment, Discount" value="' + faEditNote + '" style="margin-top:4px; padding:10px;"></div>' +
+      '<div style="margin-bottom:12px;"><label style="font-size:11px; font-weight:800;">📝 नोट / कारण</label><input id="faLedNote" class="input" placeholder="जैसे: अतिरिक्त सीमेंट, ग्राहक पेमेंट" value="' + faEditNote + '" style="margin-top:4px; padding:10px;"></div>' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
       '<button type="button" class="btn" style="background:linear-gradient(135deg,#16A34A,#15803D); color:white; padding:12px; font-size:13px; font-weight:900;" onclick="faAddLedger(\'credit\')">' + (faEditEntry ? '💾 UPDATE as CREDIT<br><span style="font-size:10px; opacity:0.9;">Jama / Lena</span>' : '💚 + CREDIT<br><span style="font-size:10px; opacity:0.9;">Jama / Lena</span>') + '</button>' +
       '<button type="button" class="btn" style="background:linear-gradient(135deg,#DC2626,#991B1B); color:white; padding:12px; font-size:13px; font-weight:900;" onclick="faAddLedger(\'debit\')">' + (faEditEntry ? '💾 UPDATE as DEBIT<br><span style="font-size:10px; opacity:0.9;">Kharche / Dena</span>' : '❤️ - DEBIT<br><span style="font-size:10px; opacity:0.9;">Kharche / Dena</span>') + '</button>' +
       '</div>' +
-      (faEditEntry ? '<button type="button" class="btn" style="background:#F1F5F9; color:#64748B; margin:10px 0 0;" onclick="faCancelLedgerEdit()">❌ Edit Cancel karo (naya entry mode)</button>' : '') +
+      (faEditEntry ? '<button type="button" class="btn" style="background:#F1F5F9; color:#64748B; margin:10px 0 0;" onclick="faCancelLedgerEdit()">❌ बदलाव रद्द करो (नई एंट्री)</button>' : '') +
       '<div style="font-size:10px; color:#64748B; margin-top:8px; background:white; padding:8px; border-radius:8px; border:1px dashed #CBD5E1;">💡 Credit = Jama (client se lena), Debit = Kharche/Payment.</div>' +
       '</div>';
 
@@ -12413,7 +12420,7 @@ if (document.readyState === "loading") {
         listHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid #F1F5F9; background:white;">' +
           '<div style="display:flex; gap:10px; align-items:center; flex:1; min-width:0;"><div style="width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; background:'+(isCred?'#DCFCE7; color:#166534':'#FEE2E2; color:#991B1B')+';">'+(isCred?'+':'-')+'</div>' +
           '<div style="flex:1; min-width:0;"><div style="font-weight:800; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">'+(l.note||'No note')+'</div><div style="font-size:10px; color:#64748B;">'+(isCred?'Credit':'Debit')+' • ₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+'</div></div></div>' +
-          '<div style="text-align:right;"><div style="font-weight:900; font-size:13px; color:'+(isCred?'#16A34A':'#DC2626')+';">'+(isCred?'+':'-')+'₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+'</div><div style="display:flex; gap:4px; justify-content:flex-end; margin-top:4px;"><button type="button" onclick="faEditLedger(\''+id+'\')" style="background:#EEF2FF; color:#4338CA; border:1px solid #C7D2FE; padding:3px 8px; border-radius:6px; font-size:9px; font-weight:700;">✏️ Edit</button><button type="button" onclick="faDelLedger(\''+id+'\')" style="background:#F1F5F9; border:1px solid #E2E8F0; padding:3px 8px; border-radius:6px; font-size:9px; font-weight:700;">हटाओ</button></div></div></div>';
+          '<div style="text-align:right;"><div style="font-weight:900; font-size:13px; color:'+(isCred?'#16A34A':'#DC2626')+';">'+(isCred?'+':'-')+'₹'+(parseFloat(l.amount)||0).toLocaleString('en-IN')+'</div><div style="display:flex; gap:4px; justify-content:flex-end; margin-top:4px;"><button type="button" onclick="faEditLedger(\''+id+'\')" style="background:#EEF2FF; color:#4338CA; border:1px solid #C7D2FE; padding:3px 8px; border-radius:6px; font-size:9px; font-weight:700;">✏️ बदलो</button><button type="button" onclick="faDelLedger(\''+id+'\')" style="background:#F1F5F9; border:1px solid #E2E8F0; padding:3px 8px; border-radius:6px; font-size:9px; font-weight:700;">हटाओ</button></div></div></div>';
       });
       listHtml += '</div>';
     });
@@ -12505,7 +12512,7 @@ if (document.readyState === "loading") {
     if (!entry) return;
     faEditLedgerId = String(id);
     faDraw();
-    setTimeout(() => { try { bodyEl.scrollTop = 0; const d = document.getElementById('faLedDate'); if (d) d.focus(); } catch(e) {} }, 80);
+    setTimeout(() => { try { const d = document.getElementById('faLedDate'); if (d) { d.scrollIntoView({behavior:'smooth',block:'center'}); d.focus(); } } catch(e) {} }, 80);
   };
   window.faCancelLedgerEdit = function() {
     faEditLedgerId = null;
@@ -13361,7 +13368,7 @@ function exportAllSitesPayList(){
     return new Promise(function (resolve) {
       var ov = document.createElement("div");
       ov.className = "sm-prompt-ov";
-      ov.innerHTML = '<div class="sm-prompt-box" role="dialog" aria-modal="true"><h3 style="margin:0 0 10px;font-size:16px"></h3>' +
+      ov.innerHTML = '<div class="sm-prompt-box" role="dialog" aria-modal="true" style="position:relative"><button type="button" id="smPromptX" aria-label="बंद करें" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#F1F5F9;color:#475569;font-weight:900;cursor:pointer">✕</button><h3 style="margin:0 0 10px;font-size:16px"></h3>' +
         '<label class="sm-field-label" for="smPromptIn"></label>' +
         '<input id="smPromptIn" class="input" autocomplete="off">' +
         '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn" id="smPromptCancel" style="background:#F1F5F9;color:#475569;flex:1">रद्द करो</button>' +
@@ -13377,6 +13384,7 @@ function exportAllSitesPayList(){
       function done(v) { ov.remove(); resolve(v); }
       ov.querySelector("#smPromptOk").addEventListener("click", function () { done(inp.value); });
       ov.querySelector("#smPromptCancel").addEventListener("click", function () { done(null); });
+      ov.querySelector("#smPromptX").addEventListener("click", function () { done(null); });
       ov.addEventListener("click", function (e) { if (e.target === ov) done(null); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") done(inp.value); if (e.key === "Escape") done(null); });
     });
@@ -13397,6 +13405,7 @@ function exportAllSitesPayList(){
       '<button type="button" data-act="backup">⚙️ सेटिंग / बैकअप</button>' +
       '<button type="button" class="sm-logout" data-act="logout">🚪 Logout करो</button>';
     document.body.appendChild(m);
+    try { var r = btn && btn.getBoundingClientRect(); if (r) { m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(12, window.innerWidth - r.right) + "px"; } } catch (e) {}
     m.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-act]"); if (!b) return;
       var act = b.dataset.act; m.remove();
@@ -13511,6 +13520,7 @@ function exportAllSitesPayList(){
       if (ph && !inp.getAttribute("aria-label")) inp.setAttribute("aria-label", ph.replace(/\s*\*\s*$/, ""));
       if (requiredIds[inp.id] || /\*\s*$/.test(ph)) { inp.required = true; inp.setAttribute("aria-required", "true"); }
       if (!ph || inp.closest("label")) return;
+      if (inp.closest("#bhList,#bmRows,#waImportBox,.hs-card,.kp-overlay")) return; /* dynamic rows: label-wrap layout todta hai */
       var labelText = ph.replace(/^🔍\s*/, "");
       if (!/\*\s*$/.test(labelText) && requiredIds[inp.id]) labelText += " *";
       var lab = document.createElement("label");
@@ -13520,15 +13530,8 @@ function exportAllSitesPayList(){
       var parent = inp.parentNode;
       if (!parent) return;
       var pd = getComputedStyle(parent).display;
-      if (pd === "flex" || pd === "grid") {
-        var wrap = document.createElement("div");
-        wrap.className = "sm-field-wrap";
-        if (inp.style.flex) wrap.style.flex = inp.style.flex;
-        parent.insertBefore(wrap, inp);
-        wrap.appendChild(lab); wrap.appendChild(inp);
-      } else {
-        parent.insertBefore(lab, inp);
-      }
+      if (pd === "flex" || pd === "grid") return; /* flex/grid rows me wrap nahi — aria-label kaafi hai */
+      parent.insertBefore(lab, inp);
     });
     /* Save disabled until required filled (known forms) */
     var saveMap = { siteSaveBtn: ["sHouse"], mpSaveBtn: ["mpAmount"], miSaveBtn: ["miName"] };
@@ -13554,6 +13557,8 @@ function exportAllSitesPayList(){
       if (!/हटाओ|Delete|🗑/.test(txt)) return;
       if (/Undo|वापस/.test(txt)) return;
       if (b.closest(".sm-user-menu") || b.closest("#smToast")) return;
+      if (b.closest(".sm-edit-body") && b.closest("[data-sm-menu]")) return;
+      if (b.parentNode && b.parentNode.querySelector(":scope > .sm-more-btn")) return; /* dohra ⋯ nahi */
       var oc = b.getAttribute("onclick") || "";
       if (/waImportRemoveRow|bkDeleteId|bkConfirmRestore/.test(oc)) return;
       b.dataset.smDemoted = "1";
@@ -13577,24 +13582,23 @@ function exportAllSitesPayList(){
     $$("button", root).forEach(function (b) {
       var txt = (b.textContent || "").trim();
       if (txt.length <= 2 && !b.getAttribute("aria-label")) {
-        var map = { "✕": "बंद करें", "×": "बंद करें", "⋯": "और विकल्प", "◀": "पिछला महीना", "▶": "अगला महीना", "+": "जोड़ो", "👁️": "रकम दिखाओ / छुपाओ", "🙈": "रकम छुपाओ" };
+        var map = { "✕": "बंद करें", "×": "बंद करें", "⋯": "और विकल्प", "◀": "पिछला", "▶": "अगला", "+": "जोड़ो", "👁️": "रकम दिखाओ / छुपाओ", "🙈": "रकम छुपाओ" };
         if (map[txt]) b.setAttribute("aria-label", map[txt]);
       }
     });
-    $$("[style*='font-size']", root).forEach(function (e) {
-      var fs = parseFloat(e.style.fontSize);
-      if (fs && fs < 11) e.style.fontSize = "11px";
-    });
+    /* font-size bump hata diya — normal size hi theek tha (Anubhav) */
   }
 
   /* Long lists: 50-50 aur dikhao */
+  var PAGE_ALLOW = ["labList","mDayList","mpList","mItemList","archivedList","rentList","bijliList","bcList"];
   function paginate(root) {
     $$("div,ul,tbody", root).forEach(function (box) {
       if (box.dataset.smPaged) return;
-      if (box.closest(".bottom-nav") || box.id === "bhList" || box.classList.contains("cal-grid")) return;
+      if (PAGE_ALLOW.indexOf(box.id) < 0 && !box.classList.contains("hs-list")) return; /* allowlist-only */
+      if (box.closest(".bottom-nav,.sm-edit-ov,#smIntegrityOv,.kp-overlay,.site-detail-modal,.popup-overlay,.sm-prompt-ov")) return;
       var kids = Array.from(box.children).filter(function (c) { return c.nodeType === 1; });
       if (kids.length < 60) return;
-      if (kids.some(function (c) { return c.tagName === "INPUT" || c.tagName === "SELECT"; })) return;
+      if (kids.some(function (c) { return c.tagName === "INPUT" || c.tagName === "SELECT" || c.tagName === "BUTTON"; })) return; /* close/save kabhi mat chhupao */
       box.dataset.smPaged = "1";
       var shown = 50;
       function apply() {
@@ -13610,12 +13614,22 @@ function exportAllSitesPayList(){
     });
   }
 
+  /* Esc: sabse upar wala popup band */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var menu = $("#smUserMenu"); if (menu) { menu.remove(); return; }
+    var ef = $("#editFieldModal"); if (ef && getComputedStyle(ef).display !== "none" && window.closeEditFieldModal) { closeEditFieldModal(); return; }
+    var cp = $("#customPopup"); if (cp && getComputedStyle(cp).display !== "none" && window.closePopup) { closePopup(); return; }
+    var bd = $("#breakdownModal"); if (bd && getComputedStyle(bd).display !== "none" && window.closeBreakdownModal) { closeBreakdownModal(); return; }
+    var kp = $("#karigarProfileOverlay"); if (kp && getComputedStyle(kp).display !== "none" && window.closeKarigarProfile) { closeKarigarProfile(); return; }
+    var sd = $("#siteDetailOverlay"); if (sd && getComputedStyle(sd).display !== "none" && window.closeSiteDetail) { closeSiteDetail(); return; }
+  });
   var scheduled = false;
   function runAll() {
     scheduled = false;
     try { addDashShortcuts(); addBulkLegend(); enhanceForms(document); demoteDeletes(document); polish(document); paginate(document); syncPrivacy(); } catch (e) { console.error("ui-fixes", e); }
   }
-  function schedule() { if (!scheduled) { scheduled = true; setTimeout(runAll, 250); } }
+  function schedule() { if (!scheduled) { scheduled = true; setTimeout(runAll, 400); } }
   new MutationObserver(schedule).observe(document.body, { subtree: true, childList: true });
   runAll();
 })();
