@@ -1029,9 +1029,15 @@ td { padding: 6px; border-bottom: 1px solid #E2E8F0; }
     background: white;
     padding: 0;
   }
-  header, .tabs, .site-detail-modal, #siteDetailModal button, #pdfBackupModal button, #t-d, #t-s, #t-l, #t-e, #t-r, #t-x, #t-m, #t-a {
+  header, .tabs, .site-detail-modal, #siteDetailModal button, #pdfBackupModal button, #t-d, #t-s, #t-l, #t-e, #t-r, #t-x, #t-m, #t-a, .bottom-nav {
     display: none !important;
   }
+  /* Calculator: sirf estimate print ho, baaki calc UI nahi */
+  body:not(.smCalcPrinting) #t-c { display: none !important; }
+  body.smCalcPrinting #t-c { display: block !important; padding: 0 !important; }
+  body.smCalcPrinting #pdfBackupModal { display: none !important; }
+  body.smCalcPrinting #smUndoToast, body.smCalcPrinting .sm-toast, body.smCalcPrinting #authOverlay, body.smCalcPrinting #smLockBar, body.smCalcPrinting .sm-edit-ov, body.smCalcPrinting .popup-overlay, body.smCalcPrinting .kp-overlay, body.smCalcPrinting .sm-prompt-ov, body.smCalcPrinting #smIntegrityOv { display: none !important; }
+  #t-c .calc-noprint { display: none !important; }
   #pdfBackupModal {
     display: block !important;
     position: static !important;
@@ -1293,6 +1299,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
     <button class="tab bnav-item" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
     <button class="tab bnav-item" id="bt-m" onclick="showTab('m')"><span class="ti">🧱</span><span class="tl">मटेरियल</span></button>
     <button class="tab bnav-item" id="bt-a" onclick="showTab('a')"><span class="ti">📄</span><span class="tl">एग्रीमेंट</span></button>
+    <button class="tab bnav-item" id="bt-c" onclick="showTab('c')"><span class="ti">🧮</span><span class="tl">कैल्क</span></button>
     
   </div>
 
@@ -2833,6 +2840,13 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
         <span id="toastMessage">Saved successfully!</span>
     </div>
   </div>
+
+  <!-- TAB: CALCULATOR (कैल्क) — merge v1 -->
+  <div id="t-c" style="display: none;">
+    <div id="calc-root"></div>
+    <div id="calc-modal"></div>
+    <div id="calc-toast" class="calc-noprint"></div>
+  </div>
 <script>
 /* ===== NEW AGREEMENT — Template 1 Classic Luxury Gold + Template 2 Modern Slate ===== */
 const DEFAULT_CLASSIC_DATA = {
@@ -4029,6 +4043,8 @@ const company = "shukla123";
 let labs = {};
 let ents = {};
 let sites = {};
+let smCalcData = {}; // calculator data per siteId (companies/<company>/calculator)
+let smCalcSiteId = "";
 let sitePays = {};
 let labourMonthly = {};
 let agreements = {};
@@ -4328,6 +4344,7 @@ function showTab(id) {
   }
   if (id === "m" && typeof renderMaterial === "function") renderMaterial();
   if (id === "r") { try { hsRender(); } catch (e) {} }
+  if (id === "c" && typeof smCalcRender === "function") smCalcRender();
   const bnavMore = document.getElementById("bnav-more");
   if (bnavMore) bnavMore.classList.toggle("bnav-more-active", ["s", "x", "m", "a"].includes(id));
 }
@@ -4364,6 +4381,7 @@ function startListen() {
     sites = s.val() || {};
     smRenderSoon();
     renderMaterial();
+    if (typeof smCalcOnSites === "function") smCalcOnSites();
   });
   db.ref("companies/" + company + "/sitePayments").on("value", (s) => {
     sitePays = smFixNums(s.val(), { amount: 0 });
@@ -4417,6 +4435,9 @@ function startListen() {
       ids.sort((a, b) => ((auditLogCache[a] || {}).ts || 0) - ((auditLogCache[b] || {}).ts || 0));
       ids.slice(0, ids.length - 500).forEach((id) => { try { db.ref("companies/" + company + "/auditLog/" + id).remove(); } catch (e) {} });
     }
+  });
+  db.ref("companies/" + company + "/calculator").on("value", (s) => {
+    if (typeof smCalcOnData === "function") smCalcOnData(s.val() || {});
   });
   startMatSectionsListener();
 }
@@ -9369,8 +9390,8 @@ window.exportExcel = downloadExcelBackup;
 // ================= BACKUP CENTER: versioned cloud backups (data layer) =================
 const BK_KEEP_AUTO = 30, BK_KEEP_OTHER = 30, BK_KEEP_MONTHLY = 12, BK_INTERVAL = 24 * 60 * 60 * 1000, BK_CHUNK = 900000;
 const BK_KEY_OK = "shukla_bk_last_ok_v2", BK_KEY_ERR = "shukla_bk_last_err_v2", BK_KEY_CHECK = "shukla_bk_last_check_v2";
-const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta", "monthLocks"];
-const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "अतिरिक्त पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च श्रेणी", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल भाग", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "बिल PDF सूची (फ़ाइल नहीं)", monthLocks: "बंद महीने" };
+const BK_KNOWN = ["labours", "entries", "withdrawals", "sites", "sitePayments", "siteCosts", "expenses", "expenseCategories", "bijliBills", "labourMonthly", "agreements", "agreementGenerator", "materialSections", "finalAmount", "siteBillPdfMeta", "monthLocks", "calculator"];
+const BK_LABELS = { labours: "कारीगर", entries: "हाज़री एंट्री", withdrawals: "अतिरिक्त पेमेंट", sites: "साइट", sitePayments: "साइट पेमेंट", siteCosts: "साइट लागत", expenses: "खर्च", expenseCategories: "खर्च श्रेणी", bijliBills: "बिजली बिल", labourMonthly: "किराया/बिजली (महीने-वार)", agreements: "एग्रीमेंट", agreementGenerator: "नया एग्रीमेंट", materialSections: "मटेरियल भाग", materialItems: "मटेरियल आइटम", materialEntries: "मटेरियल एंट्री", materialPayments: "मटेरियल पेमेंट", siteBillPdfMeta: "बिल PDF सूची (फ़ाइल नहीं)", monthLocks: "बंद महीने", calculator: "कैलकुलेटर (माप/एस्टिमेट)" };
 const BK_HIDE_COUNT = { finalAmount: 1 };
 let bkBusy = false;
 
@@ -11388,7 +11409,8 @@ const AUTH_PROTECTED_FNS = [
   "addSiteBillPdf", "uploadLastBillPdf", "makeBillPdfFromPhotos", "buildBillPdfFromOrderedPhotos",
   "deleteSiteBillPdf", "renameSiteBillPdf", "deleteLastBillPdf", "deleteFinalEstimate",
   "migrateAllLegacyPdfs", "migrateThisSitePdfs",
-  "bkCreate", "bkRestore", "bkDelete", "backupNow", "openBackupCenter", "smLockMonth", "smUnlockMonth", "smOpenMonthLock", "smOpenAuditLog"
+  "bkCreate", "bkRestore", "bkDelete", "backupNow", "openBackupCenter", "smLockMonth", "smUnlockMonth", "smOpenMonthLock", "smOpenAuditLog",
+  "smCalcSave", "smCalcDeleteItem", "smCalcDeleteSection", "smCalcDeleteSub", "smCalcDeleteCategory", "smCalcAdvDelete", "smCalcDeleteData", "smCalcImportApply"
 ];
 function smAuthErrorText(err) {
   const code = (err && err.code) || "";
@@ -11425,6 +11447,8 @@ function smUpdateAuthUI() {
 function smClearLocalData() {
   labs = {}; ents = {}; sites = {}; sitePays = {}; labourMonthly = {}; agreements = {};
   expenses = {}; expenseCategories = {}; finalAmountData = {}; bijliBills = {}; withdrawals = {}; siteCosts = {}; monthLocks = {}; auditLogCache = {};
+  smCalcData = {}; smCalcSiteId = "";
+  if (typeof smCalcReset === "function") smCalcReset();
   try { matItems = {}; matEntries = {}; matPayments = {}; matItemsBySection = {}; matEntriesBySection = {}; matPaymentsBySection = {}; } catch (e) {}
   try {
     const rm = [];
@@ -13604,4 +13628,1310 @@ function exportAllSitesPayList(){
 })();
 </script>
 
+<script>
+/* ===== SM CALC MERGE v1: Shukla Marble Calculator (vanilla JS) =====
+   Data: companies/<company>/calculator/<siteId> — main site ki sites ke saath.
+   Saare ids/classes/functions smCalc/calc- prefixed hain taaki global collision na ho. */
+(function () {
+"use strict";
+var smCalcSub = "measurements";
+var smCalcPending = null;          // verify modal ka pending item
+var smCalcEditingId = null;
+var smCalcConfirmCb = null;
+var smCalcPromptCb = null;
+var smCalcImport = null;           // {list:[], targets:[], modes:[]}
+var smCalcSearch = "";
+var smCalcFilterCat = "All";
+var smCalcScale = 90;
+var smCalcShowAdv = true;
+var smCalcDirty = {};              // siteId -> true (save pending; listener local data na ude)
+var smCalcSaveTimers = {};
+var smCalcLastAction = {};         // double-tap guard
+var smCalcForm = { section: "GROUND FLOOR", subHeading: "LOBBY", subSubHeading: "", item: "", category: "Italian Floor", unitType: "sqft", multiplier: "1" };
+var smCalcDimRows = [{ lFt: "", lIn: "", wFt: "", wIn: "" }];
+var smCalcAdvForm = { date: "", amount: "", note: "" };
+var smCalcCatForm = { name: "", rate: "" };
+var SM_CALC_DEFAULT_RATES = { "Italian Floor": 180, "Granite": 140, "Wall Tile": 75, "Floor Tile": 65, "General": 50 };
+var SM_CALC_DEFAULT_TERMS = "Any kind of wall breaking, scaffolding and generator will be arranged and paid by client. Patti less than 12 inch will be calculated in running feet. Labour rates only.";
+
+function smCalcEsc(v) {
+  if (typeof mEsc === "function") return mEsc(v);
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+}
+function smCalcNum(n) { var v = parseFloat(n); return isFinite(v) ? v : 0; }
+function smCalcRound2(n) { return Math.round(smCalcNum(n) * 100) / 100; }
+function smCalcFmt(n) { return smCalcRound2(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function smCalcRs(n) { return "₹" + Math.round(smCalcNum(n)).toLocaleString("en-IN"); }
+function smCalcToday() {
+  if (typeof fmtLocalDate === "function") return fmtLocalDate(new Date());
+  var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function smCalcId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function smCalcClone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+function smCalcGuard(key) { // double-tap se duplicate entry na bane
+  var now = Date.now();
+  if (smCalcLastAction[key] && now - smCalcLastAction[key] < 900) return true;
+  smCalcLastAction[key] = now; return false;
+}
+/* Firebase keys me . $ # [ ] / nahi chal sakte — category/section naam encode karke save karo */
+function smCalcEncKey(k) {
+  return encodeURIComponent(String(k)).replace(/[.'!~*()]/g, function (c) { return "%" + c.charCodeAt(0).toString(16).toUpperCase(); });
+}
+function smCalcDecKey(k) {
+  try { return decodeURIComponent(String(k)); } catch (e) { return String(k); }
+}
+function smCalcToArray(v) {
+  if (Array.isArray(v)) return v.filter(function (x) { return x != null; });
+  if (v && typeof v === "object") {
+    return Object.keys(v).sort(function (a, b) {
+      var na = parseInt(a, 10), nb = parseInt(b, 10);
+      if (isFinite(na) && isFinite(nb)) return na - nb;
+      return String(a).localeCompare(String(b));
+    }).map(function (k) { return v[k]; }).filter(function (x) { return x != null; });
+  }
+  return [];
+}
+function smCalcDefaultData() {
+  return {
+    rates: smCalcClone(SM_CALC_DEFAULT_RATES), items: [], advancePayments: [], sectionAlignments: {},
+    notes: "", terms: SM_CALC_DEFAULT_TERMS, estimateDate: smCalcToday(), clientName: "", siteLabel: "",
+    template: "image_style_pro", updatedAt: 0
+  };
+}
+function smCalcNormalize(raw) {
+  var d = smCalcDefaultData();
+  if (!raw || typeof raw !== "object") return d;
+  if (raw.rates && typeof raw.rates === "object" && Object.keys(raw.rates).length) {
+    d.rates = {};
+    Object.keys(raw.rates).forEach(function (k) { d.rates[smCalcDecKey(k)] = smCalcNum(raw.rates[k]); });
+  }
+  d.items = smCalcToArray(raw.items).map(function (it) {
+    it = it || {};
+    return {
+      id: String(it.id || smCalcId()), section: String(it.section || "General"),
+      subHeading: String(it.subHeading || "Main Work"), subSubHeading: String(it.subSubHeading || ""),
+      item: String(it.item || ""), category: String(it.category || "General"),
+      unitType: it.unitType === "rft" ? "rft" : "sqft", dimText: String(it.dimText || ""),
+      qty: smCalcRound2(it.qty)
+    };
+  });
+  var adv = smCalcToArray(raw.advancePayments);
+  if (!adv.length && smCalcNum(raw.advancePaid)) {
+    adv = [{ id: smCalcId(), date: String(raw.createdDate || smCalcToday()), amount: smCalcNum(raw.advancePaid), note: "Initial Advance" }];
+  }
+  d.advancePayments = adv.map(function (p) {
+    p = p || {};
+    return { id: String(p.id || smCalcId()), date: String(p.date || ""), amount: smCalcNum(p.amount), note: String(p.note || "Advance Payment") };
+  });
+  d.sectionAlignments = {};
+  if (raw.sectionAlignments && typeof raw.sectionAlignments === "object") {
+    Object.keys(raw.sectionAlignments).forEach(function (k) {
+      var a = raw.sectionAlignments[k];
+      d.sectionAlignments[smCalcDecKey(k)] = (a === "center" || a === "right") ? a : "left";
+    });
+  }
+  d.notes = String(raw.notes || "");
+  d.terms = raw.terms == null ? SM_CALC_DEFAULT_TERMS : String(raw.terms);
+  d.estimateDate = String(raw.estimateDate || raw.createdDate || smCalcToday());
+  d.clientName = String(raw.clientName || raw.client || "");
+  d.siteLabel = String(raw.siteLabel || "");
+  d.template = ["image_style_pro", "classic", "modern_exec", "royal_gold"].indexOf(raw.template) >= 0 ? raw.template : "image_style_pro";
+  d.updatedAt = smCalcNum(raw.updatedAt);
+  return d;
+}
+function smCalcForSave(data) {
+  var d = smCalcNormalize(data);
+  var out = {
+    rates: {}, items: d.items, advancePayments: d.advancePayments, sectionAlignments: {},
+    notes: d.notes, terms: d.terms, estimateDate: d.estimateDate, clientName: d.clientName,
+    siteLabel: d.siteLabel, template: d.template, updatedAt: Date.now()
+  };
+  Object.keys(d.rates).forEach(function (k) { out.rates[smCalcEncKey(k)] = smCalcNum(d.rates[k]); });
+  Object.keys(d.sectionAlignments).forEach(function (k) { out.sectionAlignments[smCalcEncKey(k)] = d.sectionAlignments[k]; });
+  return JSON.parse(JSON.stringify(out, function (k, v) { return v === undefined || (typeof v === "number" && !isFinite(v)) ? null : v; }));
+}
+function smCalcSiteIds() {
+  if (typeof sites === "undefined" || !sites) return [];
+  if (typeof smSelectableSiteIds === "function") return smSelectableSiteIds(sites, smCalcSiteId || "", true);
+  return Object.keys(sites);
+}
+function smCalcSiteLabel(id) {
+  var s = (typeof sites !== "undefined" && sites && sites[id]) || {};
+  var label = String(s.house || id);
+  if (s.client) label += " - " + s.client;
+  if (String(s.status || "").indexOf("पूरा") >= 0) label += " (पूरा)";
+  return label;
+}
+function smCalcEnsureSite() {
+  var ids = smCalcSiteIds();
+  if (!ids.length) { smCalcSiteId = ""; return ""; }
+  if (!smCalcSiteId || ids.indexOf(smCalcSiteId) < 0) {
+    var saved = "";
+    try { saved = localStorage.getItem("smCalcSiteId") || ""; } catch (e) {}
+    smCalcSiteId = ids.indexOf(saved) >= 0 ? saved : ids[0];
+  }
+  return smCalcSiteId;
+}
+function smCalcDataFor(siteId) {
+  if (!siteId) return smCalcDefaultData();
+  if (!smCalcData[siteId]) smCalcData[siteId] = smCalcDefaultData();
+  return smCalcData[siteId];
+}
+function smCalcCurrent() { return smCalcDataFor(smCalcEnsureSite()); }
+function smCalcTotals(data) {
+  var t = { sqft: 0, rft: 0, cost: 0, totalAdvance: 0, balanceDue: 0, byCategory: {} };
+  (data.items || []).forEach(function (it) {
+    var rate = smCalcNum((data.rates || {})[it.category]);
+    var cost = smCalcNum(it.qty) * rate;
+    if (it.unitType === "rft") t.rft += smCalcNum(it.qty); else t.sqft += smCalcNum(it.qty);
+    t.cost += cost;
+    if (!t.byCategory[it.category]) t.byCategory[it.category] = { sqft: 0, rft: 0, cost: 0, rate: rate, count: 0 };
+    var c = t.byCategory[it.category];
+    if (it.unitType === "rft") c.rft += smCalcNum(it.qty); else c.sqft += smCalcNum(it.qty);
+    c.cost += cost; c.count += 1;
+  });
+  t.totalAdvance = (data.advancePayments || []).reduce(function (s, p) { return s + smCalcNum(p.amount); }, 0);
+  t.balanceDue = t.cost - t.totalAdvance;
+  return t;
+}
+function smCalcGrouped(data, items) {
+  var sections = [], secMap = {};
+  (items || data.items || []).forEach(function (it) {
+    var secName = it.section || "General", subName = it.subHeading || "Main Work";
+    if (!secMap[secName]) { secMap[secName] = { name: secName, subs: [], subMap: {}, sqft: 0, rft: 0, cost: 0 }; sections.push(secMap[secName]); }
+    var sec = secMap[secName];
+    if (!sec.subMap[subName]) { sec.subMap[subName] = { name: subName, items: [], sqft: 0, rft: 0, cost: 0 }; sec.subs.push(sec.subMap[subName]); }
+    var sub = sec.subMap[subName];
+    var rate = smCalcNum((data.rates || {})[it.category]);
+    var row = smCalcClone(it); row.rate = rate; row.cost = smCalcNum(it.qty) * rate;
+    sub.items.push(row);
+    if (it.unitType === "rft") { sub.rft += smCalcNum(it.qty); sec.rft += smCalcNum(it.qty); }
+    else { sub.sqft += smCalcNum(it.qty); sec.sqft += smCalcNum(it.qty); }
+    sub.cost += row.cost; sec.cost += row.cost;
+  });
+  return sections;
+}
+/* Sanitized dimension parser — eval/Function bilkul nahi.
+   Format: 10'-6" X 5' , (10' + 5'-3") X 2 , 12" , 10.5 X 4 + 3 */
+function smCalcParseDim(text) {
+  if (!text) return 0;
+  var s = String(text);
+  s = s.replace(/(\d+(?:\.\d+)?)\s*'\s*(?:-\s*(\d+(?:\.\d+)?)\s*")?/g, function (m, ft, inch) {
+    return "(" + (parseFloat(ft) || 0) + "+" + ((parseFloat(inch) || 0) / 12) + ")";
+  });
+  s = s.replace(/(\d+(?:\.\d+)?)\s*"/g, function (m, inch) { return "(" + ((parseFloat(inch) || 0) / 12) + ")"; });
+  s = s.replace(/[xX×]/g, "*").replace(/,/g, "");
+  if (/[^0-9+\-*\/().\s]/.test(s)) return 0;
+  var tokens = s.match(/\d+(?:\.\d+)?|[+\-*\/()]/g) || [];
+  if (!tokens.length) return 0;
+  var pos = 0;
+  function peek() { return tokens[pos]; }
+  function parseExpr() {
+    var v = parseTerm();
+    while (peek() === "+" || peek() === "-") { var op = tokens[pos++]; var r = parseTerm(); v = op === "+" ? v + r : v - r; }
+    return v;
+  }
+  function parseTerm() {
+    var v = parseFactor();
+    while (peek() === "*" || peek() === "/") {
+      var op = tokens[pos++]; var r = parseFactor();
+      v = op === "*" ? v * r : (r === 0 ? NaN : v / r);
+    }
+    return v;
+  }
+  function parseFactor() {
+    var tk = tokens[pos++];
+    if (tk === undefined) return NaN;
+    if (tk === "(") { var v = parseExpr(); if (tokens[pos++] !== ")") return NaN; return v; }
+    if (tk === "-") return -parseFactor();
+    if (tk === "+") return parseFactor();
+    var n = parseFloat(tk);
+    return isFinite(n) ? n : NaN;
+  }
+  var result = parseExpr();
+  if (pos !== tokens.length || !isFinite(result)) return 0;
+  return smCalcRound2(result);
+}
+function smCalcWordsInner(num) {
+  var ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  var tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  function two(n) { return n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : ""); }
+  function three(n) { return (Math.floor(n / 100) ? ones[Math.floor(n / 100)] + " Hundred" + (n % 100 ? " " : "") : "") + (n % 100 ? two(n % 100) : ""); }
+  var parts = [];
+  var crore = Math.floor(num / 10000000), lakh = Math.floor((num % 10000000) / 100000);
+  var thousand = Math.floor((num % 100000) / 1000), rest = num % 1000;
+  if (crore) parts.push((crore < 100 ? two(crore) : smCalcWordsInner(crore)) + " Crore");
+  if (lakh) parts.push(two(lakh) + " Lakh");
+  if (thousand) parts.push(two(thousand) + " Thousand");
+  if (rest) parts.push(three(rest));
+  return parts.join(" ");
+}
+function smCalcAmountInWords(amount) {
+  var num = Math.round(Math.abs(smCalcNum(amount)));
+  if (!num) return "Rupees Zero Only";
+  return "Rupees " + smCalcWordsInner(num) + " Only";
+}
+/* Purane shuklacalc backup (bare array) ko normalize karo */
+function smCalcNormalizeImport(parsed) {
+  var list = null;
+  if (Array.isArray(parsed)) list = parsed;
+  else if (parsed && Array.isArray(parsed.sites)) list = parsed.sites;
+  else if (parsed && typeof parsed === "object" && (parsed.items || parsed.rates)) list = [parsed];
+  if (!list || !list.length) return null;
+  return list.map(function (site) {
+    site = site || {};
+    var data = smCalcNormalize(site);
+    return {
+      name: String(site.name || site.house || "My Site"), client: String(site.client || ""),
+      address: String(site.address || ""), createdDate: String(site.createdDate || ""),
+      data: data
+    };
+  });
+}
+function smCalcAutoMatch(imp) {
+  var ids = smCalcSiteIds();
+  function norm(v) { return String(v || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  var name = norm(imp.name), client = norm(imp.client);
+  var hit = ids.find(function (id) { return norm(sites[id].house) === name; });
+  if (hit) return hit;
+  hit = ids.find(function (id) { return norm((sites[id].house || "") + " - " + (sites[id].client || "")) === name; });
+  if (hit) return hit;
+  hit = ids.find(function (id) { return name && norm(sites[id].house) && (name.indexOf(norm(sites[id].house)) >= 0 || norm(sites[id].house).indexOf(name) >= 0); });
+  if (hit) return hit;
+  if (client) { hit = ids.find(function (id) { return norm(sites[id].client) === client; }); if (hit) return hit; }
+  return "";
+}
+function smCalcHasData(data) {
+  return !!(data && ((data.items && data.items.length) || (data.advancePayments && data.advancePayments.length) || String(data.notes || "").trim()));
+}
+function smCalcToast(msg) {
+  var el = document.getElementById("calc-toast");
+  if (!el) return;
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(smCalcToast._t);
+  smCalcToast._t = setTimeout(function () { el.style.display = "none"; }, 2600);
+}
+function smCalcSave(siteId, summary, immediate) {
+  siteId = siteId || smCalcSiteId;
+  if (!siteId) return;
+  smCalcDirty[siteId] = true;
+  var write = function () {
+    delete smCalcSaveTimers[siteId];
+    if (typeof smAuthUser !== "undefined" && !smAuthUser) { delete smCalcDirty[siteId]; return; } // logout ke baad pending timer write/local-default na banaye
+    var payload = smCalcForSave(smCalcDataFor(siteId));
+    smCalcData[siteId].updatedAt = payload.updatedAt;
+    if (typeof db === "undefined" || !db) { smCalcToast("⚠️ Database taiyaar nahi hai — login ke baad save hoga"); return; }
+    try {
+      db.ref("companies/" + company + "/calculator/" + siteId).set(payload);
+      delete smCalcDirty[siteId];
+      if (summary && typeof smAudit === "function") smAudit("update", "calculator", siteId, summary + " @ " + smCalcSiteLabel(siteId));
+    } catch (e) { smCalcToast("⚠️ Save nahi ho paya — internet check karo"); }
+  };
+  if (immediate) { if (smCalcSaveTimers[siteId]) clearTimeout(smCalcSaveTimers[siteId]); write(); }
+  else {
+    if (smCalcSaveTimers[siteId]) clearTimeout(smCalcSaveTimers[siteId]);
+    smCalcSaveTimers[siteId] = setTimeout(write, 600);
+  }
+}
+function smCalcTabActive() {
+  var t = document.getElementById("t-c");
+  return !!(t && t.style.display !== "none");
+}
+function smCalcTyping() {
+  var a = document.activeElement;
+  return !!(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && a.closest && a.closest("#t-c"));
+}
+function smCalcOnData(val) {
+  var incoming = {};
+  if (val && typeof val === "object") {
+    Object.keys(val).forEach(function (id) { incoming[id] = smCalcNormalize(val[id]); });
+  }
+  // Jis site ka save pending hai, uska local version rakho (typing wala data na ude)
+  Object.keys(smCalcDirty).forEach(function (id) { if (smCalcData[id]) incoming[id] = smCalcData[id]; });
+  var changed = JSON.stringify(incoming) !== JSON.stringify(smCalcData);
+  smCalcData = incoming;
+  if (changed && smCalcTabActive() && !smCalcTyping()) smCalcRender();
+}
+function smCalcOnSites() {
+  if (smCalcTabActive() && !smCalcTyping()) smCalcRender();
+}
+/* Logout par: pending timer/modal/import/form sab saaf — agle login par purana
+   pending kaam galat site par na lage aur dirty flag server data na roke. */
+function smCalcReset() {
+  Object.keys(smCalcSaveTimers).forEach(function (id) { clearTimeout(smCalcSaveTimers[id]); });
+  smCalcSaveTimers = {}; smCalcDirty = {}; smCalcLastAction = {};
+  smCalcPending = null; smCalcConfirmCb = null; smCalcPromptCb = null; smCalcEditingId = null;
+  smCalcImport = null; smCalcSearch = ""; smCalcFilterCat = "All"; smCalcSub = "measurements";
+  smCalcForm = { section: "GROUND FLOOR", subHeading: "LOBBY", subSubHeading: "", item: "", category: "Italian Floor", unitType: "sqft", multiplier: "1" };
+  smCalcDimRows = [{ lFt: "", lIn: "", wFt: "", wIn: "" }];
+  smCalcAdvForm = { date: "", amount: "", note: "" };
+  smCalcCatForm = { name: "", rate: "" };
+  var box = document.getElementById("calc-modal"); if (box) box.innerHTML = "";
+  var toast = document.getElementById("calc-toast"); if (toast) toast.style.display = "none";
+  var root = document.getElementById("calc-root"); if (root) root.innerHTML = "";
+}
+
+/* ---------- CSS (script se inject, taaki main file me sirf ek block bade) ---------- */
+function smCalcInjectCss() {
+  if (document.getElementById("calc-style")) return;
+  var st = document.createElement("style");
+  st.id = "calc-style";
+  st.textContent = [
+    "#t-c{padding:12px 12px 90px;max-width:980px;margin:0 auto}",
+    ".calc-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(21,23,28,.04)}",
+    ".calc-title{font-size:16px;font-weight:900;color:var(--ink)}",
+    ".calc-sub{font-size:12.5px;color:#64748B;font-weight:600;margin-top:2px}",
+    ".calc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}",
+    ".calc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
+    ".calc-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}",
+    ".calc-grid2>*,.calc-grid3>*{min-width:0}",
+    ".calc-row>.calc-inp{flex:1 1 0;min-width:0}",
+    "@media(max-width:560px){.calc-grid3{grid-template-columns:1fr 1fr}}",
+    ".calc-lab{font-size:11px;font-weight:800;color:#475569;display:block;margin:0 0 4px}",
+    ".calc-inp{width:100%;min-width:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:#fff;color:var(--ink);margin:0}",
+    ".calc-inp:focus{outline:none;border-color:var(--gold)}",
+    ".calc-btn{border:0;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#F1F5F9;color:#334155}",
+    ".calc-btn-gold{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:#2A1E05}",
+    ".calc-btn-dark{background:var(--ink);color:#F0E6CC}",
+    ".calc-btn-green{background:#16A34A;color:#fff}",
+    ".calc-btn-red{background:#FEE2E2;color:#B91C1C}",
+    ".calc-btn-sm{padding:6px 10px;font-size:12px;border-radius:10px}",
+    ".calc-icon-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:800;cursor:pointer;color:#475569}",
+    ".calc-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}",
+    "@media(max-width:560px){.calc-kpis{grid-template-columns:1fr 1fr}}",
+    ".calc-kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}",
+    ".calc-kpi-lab{font-size:11px;font-weight:800;color:#64748B}",
+    ".calc-kpi-val{font-size:18px;font-weight:900;color:var(--ink);margin-top:2px}",
+    ".calc-subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}",
+    ".calc-subtab{white-space:nowrap;border:1.5px solid var(--line);background:#fff;color:#475569;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer}",
+    ".calc-subtab.on{background:var(--ink);color:#F0E6CC;border-color:var(--ink)}",
+    ".calc-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}",
+    ".calc-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}",
+    ".calc-table th{background:#FAF6EC;color:#475569;font-size:11px;text-align:left;padding:8px;border-bottom:1px solid var(--line)}",
+    ".calc-table td{padding:8px;border-bottom:1px solid #F3EFE4;vertical-align:top}",
+    ".calc-sec-head{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--ink);color:#F0E6CC;border-radius:14px;padding:10px 12px;margin:14px 0 8px}",
+    ".calc-sec-name{font-size:14px;font-weight:900;flex:1;min-width:120px}",
+    ".calc-sub-head{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--gold-soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0 6px}",
+    ".calc-sub-name{font-size:13px;font-weight:900;color:#7C5A12;flex:1;min-width:100px}",
+    ".calc-total-row{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;font-size:13.5px;font-weight:700;border-bottom:1px dashed var(--line)}",
+    ".calc-empty{text-align:center;color:#64748B;font-weight:700;font-size:13.5px;padding:22px 10px;line-height:1.6}",
+    ".calc-modal-ov{position:fixed;inset:0;z-index:2600;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}",
+    ".calc-modal{background:#fff;border-radius:20px;width:100%;max-width:520px;max-height:88vh;max-height:calc(100dvh - 28px);overflow-y:auto;padding:18px;box-sizing:border-box;position:relative}",
+    ".calc-modal-x{position:sticky;top:0;float:right;width:32px;height:32px;border:0;border-radius:50%;background:#F1F5F9;color:#475569;font-weight:900;cursor:pointer;z-index:2}",
+    "#calc-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2700;background:#15171C;color:#F0E6CC;border:1px solid rgba(212,169,78,.55);border-radius:14px;padding:10px 16px;font-size:13px;font-weight:800;display:none;max-width:92vw;text-align:center}",
+    ".calc-est{background:#fff;border:1.5px solid #94A3B8;border-radius:14px;padding:16px;font-size:12.5px;color:#0F172A}",
+    ".calc-est table{width:100%;border-collapse:collapse;font-size:12px}",
+    ".calc-est th,.calc-est td{border:1px solid #CBD5E1;padding:5px 6px;text-align:left;vertical-align:top}",
+    ".calc-est .calc-est-sec td{background:#0F172A;color:#F0E6CC;font-weight:900}",
+    ".calc-est .calc-est-sub td{background:#F1F5F9;font-weight:800}",
+    ".calc-est .calc-est-tot td{background:#FEF3C7;font-weight:900}",
+    ".calc-est-head{text-align:center;border-bottom:3px double #AD832E;padding-bottom:8px;margin-bottom:10px}",
+    ".calc-est-brand{font-size:19px;font-weight:900;letter-spacing:.4px}",
+    ".calc-est-classic{border:2px solid #1E3A8A}.calc-est-classic .calc-est-sec td{background:#1E3A8A;color:#fff}",
+    ".calc-est-modern_exec{background:#F8FAFC;border:1px solid #94A3B8}.calc-est-modern_exec .calc-est-sec td{background:#334155;color:#fff}",
+    ".calc-est-royal_gold{background:#FFFBEB;border:2px solid #D4A94E}.calc-est-royal_gold .calc-est-sec td{background:#7C5A12;color:#FFF7E0}",
+    ".calc-sigs{display:flex;justify-content:space-between;gap:20px;margin-top:34px;font-size:11.5px;font-weight:700;color:#475569}",
+    ".calc-sigs div{border-top:1px solid #94A3B8;padding-top:5px;min-width:130px;text-align:center}",
+    "@media print{.calc-noprint,#calc-toast{display:none!important}.calc-est{border:none;border-radius:0;padding:0}}"
+  ].join("\n");
+  document.head.appendChild(st);
+}
+
+/* ---------- Render ---------- */
+function smCalcOpt(val, label, cur) {
+  return '<option value="' + smCalcEsc(val) + '"' + (String(val) === String(cur) ? " selected" : "") + ">" + smCalcEsc(label) + "</option>";
+}
+function smCalcRender() {
+  smCalcInjectCss();
+  var root = document.getElementById("calc-root");
+  if (!root) return;
+  var ids = smCalcSiteIds();
+  if (!ids.length) {
+    root.innerHTML = '<div class="calc-card"><div class="calc-title">🧮 कैलकुलेटर</div>' +
+      '<div class="calc-empty">Abhi koi site nahi hai. Pehle डैश (Dashboard) se ek site banao,<br>phir yahan uski measurement aur estimate banao.</div>' +
+      '<button type="button" class="calc-btn calc-btn-gold" onclick="showTab(\'d\')">📊 डैश पर जाओ</button></div>';
+    return;
+  }
+  var siteId = smCalcEnsureSite();
+  var data = smCalcDataFor(siteId);
+  var t = smCalcTotals(data);
+  var cats = Object.keys(data.rates).sort(function (a, b) { return a.localeCompare(b); });
+  if (cats.length && cats.indexOf(smCalcForm.category) < 0) smCalcForm.category = cats[0];
+  var hasLocal = false;
+  try { var ls = localStorage.getItem("calc_sites"); hasLocal = !!(ls && JSON.parse(ls).length); } catch (e) {}
+
+  var html = "";
+  html += '<div class="calc-card calc-noprint"><div class="calc-row" style="justify-content:space-between">' +
+    '<div><div class="calc-title">🧮 कैलकुलेटर</div><div class="calc-sub">Measurement, rate card aur estimate — site ke saath save hota hai</div></div></div>' +
+    '<div style="margin-top:10px"><label class="calc-lab" for="calc-site-sel">🏠 साइट चुनो (पूरा site bhi milegi)</label>' +
+    '<select id="calc-site-sel" class="calc-inp" data-sm-enhanced="1" onchange="smCalcSetSite(this.value)">' +
+    ids.map(function (id) { return smCalcOpt(id, smCalcSiteLabel(id), siteId); }).join("") + "</select></div>" +
+    '<div class="calc-row" style="margin-top:10px">' +
+    '<label class="calc-btn" style="cursor:pointer">📥 पुराना Backup Import<input id="calc-import-file" type="file" accept=".json,application/json" data-sm-enhanced="1" style="display:none" onchange="smCalcImportFile(this)"></label>' +
+    (hasLocal ? '<button type="button" class="calc-btn" onclick="smCalcImportLocal()">📲 इस फोन का पुराना Calc Data</button>' : "") +
+    '<button type="button" class="calc-btn" onclick="smCalcExport(\'current\')">📤 इस Site का Backup</button>' +
+    '<button type="button" class="calc-btn" onclick="smCalcExport(\'all\')">📤 सभी Sites का Backup</button>' +
+    "</div></div>";
+
+  if (smCalcImport) html += smCalcImportHtml();
+
+  html += '<div class="calc-kpis calc-noprint">' +
+    '<div class="calc-kpi"><div class="calc-kpi-lab">📐 कुल एरिया</div><div class="calc-kpi-val" id="calc-kpi-sqft">' + smCalcFmt(t.sqft) + ' <small>Sq Ft</small></div></div>' +
+    '<div class="calc-kpi"><div class="calc-kpi-lab">📏 रनिंग फीट</div><div class="calc-kpi-val" id="calc-kpi-rft">' + smCalcFmt(t.rft) + ' <small>RFT</small></div></div>' +
+    '<div class="calc-kpi"><div class="calc-kpi-lab">💵 कुल लागत</div><div class="calc-kpi-val" id="calc-kpi-cost" style="color:#15803D">' + smCalcRs(t.cost) + "</div></div>" +
+    '<div class="calc-kpi"><div class="calc-kpi-lab">📌 बैलेंस बाकी</div><div class="calc-kpi-val" id="calc-kpi-balance" style="color:#DC2626">' + smCalcRs(t.balanceDue) + "</div></div></div>";
+
+  var subs = [["measurements", "📐 Measurements (" + data.items.length + ")"], ["rates", "💰 Rate Card (" + cats.length + ")"],
+              ["summary", "📊 Summary & Advances"], ["estimate", "📄 Estimate"]];
+  html += '<div class="calc-subtabs calc-noprint">' + subs.map(function (s) {
+    return '<button type="button" class="calc-subtab' + (smCalcSub === s[0] ? " on" : "") + '" onclick="smCalcSetSub(\'' + s[0] + '\')">' + s[1] + "</button>";
+  }).join("") + "</div>";
+
+  if (smCalcSub === "measurements") html += smCalcMeasurementsHtml(data, cats);
+  else if (smCalcSub === "rates") html += smCalcRatesHtml(data, cats, t);
+  else if (smCalcSub === "summary") html += smCalcSummaryHtml(data, t);
+  else html += smCalcEstimateHtml(data, t, siteId);
+
+  root.innerHTML = html;
+}
+function smCalcUpdateKpis() {
+  var t = smCalcTotals(smCalcCurrent());
+  var set = function (id, v) { var e = document.getElementById(id); if (e) e.innerHTML = v; };
+  set("calc-kpi-sqft", smCalcFmt(t.sqft) + " <small>Sq Ft</small>");
+  set("calc-kpi-rft", smCalcFmt(t.rft) + " <small>RFT</small>");
+  set("calc-kpi-cost", smCalcRs(t.cost));
+  set("calc-kpi-balance", smCalcRs(t.balanceDue));
+}
+function smCalcDatalists(data, prefix) {
+  prefix = prefix || "calc";
+  var secs = [], subs = [], subsubs = [], items = [];
+  data.items.forEach(function (it) {
+    if (it.section && secs.indexOf(it.section) < 0) secs.push(it.section);
+    if (it.subHeading && subs.indexOf(it.subHeading) < 0) subs.push(it.subHeading);
+    if (it.subSubHeading && subsubs.indexOf(it.subSubHeading) < 0) subsubs.push(it.subSubHeading);
+    if (it.item && items.indexOf(it.item) < 0) items.push(it.item);
+  });
+  function dl(id, arr) { return '<datalist id="' + id + '">' + arr.map(function (v) { return '<option value="' + smCalcEsc(v) + '"></option>'; }).join("") + "</datalist>"; }
+  return dl(prefix + "-sections", secs) + dl(prefix + "-subheadings", subs) + dl(prefix + "-subsubheadings", subsubs) + dl(prefix + "-items", items);
+}
+function smCalcMeasurementsHtml(data, cats) {
+  var f = smCalcForm;
+  var html = smCalcDatalists(data);
+  html += '<div class="calc-card calc-noprint" id="calc-add-form"><div class="calc-title" style="font-size:15px">➕ नई Measurement जोड़ो</div>' +
+    '<div class="calc-grid3" style="margin-top:10px">' +
+    '<div><label class="calc-lab">Main Heading (Section)</label><input class="calc-inp" data-sm-enhanced="1" list="calc-sections" value="' + smCalcEsc(f.section) + '" oninput="smCalcFormInput(\'section\',this)"></div>' +
+    '<div><label class="calc-lab">Sub-Heading</label><input class="calc-inp" data-sm-enhanced="1" list="calc-subheadings" value="' + smCalcEsc(f.subHeading) + '" oninput="smCalcFormInput(\'subHeading\',this)"></div>' +
+    '<div><label class="calc-lab">Item Label (Sub-Sub)</label><input class="calc-inp" data-sm-enhanced="1" list="calc-subsubheadings" value="' + smCalcEsc(f.subSubHeading) + '" oninput="smCalcFormInput(\'subSubHeading\',this)"></div></div>' +
+    '<div class="calc-grid2" style="margin-top:8px">' +
+    '<div><label class="calc-lab">Item Description *</label><input id="calc-f-item" class="calc-inp" data-sm-enhanced="1" list="calc-items" placeholder="जैसे Italian flooring" value="' + smCalcEsc(f.item) + '" oninput="smCalcFormInput(\'item\',this)"></div>' +
+    '<div><label class="calc-lab">Category (Rate)</label><select class="calc-inp" data-sm-enhanced="1" onchange="smCalcFormInput(\'category\',this)">' +
+    cats.map(function (c) { return smCalcOpt(c, c + " — ₹" + smCalcNum(data.rates[c]), f.category); }).join("") + "</select></div></div>" +
+    '<div class="calc-grid2" style="margin-top:8px">' +
+    '<div><label class="calc-lab">Unit</label><select class="calc-inp" data-sm-enhanced="1" onchange="smCalcFormInput(\'unitType\',this)">' +
+    smCalcOpt("sqft", "Sq Ft (एरिया)", f.unitType) + smCalcOpt("rft", "RFT (रनिंग फीट)", f.unitType) + "</select></div>" +
+    '<div><label class="calc-lab">Multiplier (X कितनी बार)</label><input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" value="' + smCalcEsc(f.multiplier) + '" oninput="smCalcFormInput(\'multiplier\',this)"></div></div>' +
+    '<div style="margin-top:10px"><label class="calc-lab">' + (f.unitType === "rft" ? "Running Length (ft / in)" : "Dimensions — Length × Width (ft / in)") + "</label>";
+  smCalcDimRows.forEach(function (r, i) {
+    html += '<div class="calc-row" style="margin-bottom:6px;flex-wrap:nowrap">' +
+      '<input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="L ft" value="' + smCalcEsc(r.lFt) + '" oninput="smCalcDimInput(' + i + ',\'lFt\',this)">' +
+      '<input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="L in" value="' + smCalcEsc(r.lIn) + '" oninput="smCalcDimInput(' + i + ',\'lIn\',this)">';
+    if (f.unitType !== "rft") {
+      html += '<span style="font-weight:900;color:#94A3B8">×</span>' +
+        '<input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="W ft" value="' + smCalcEsc(r.wFt) + '" oninput="smCalcDimInput(' + i + ',\'wFt\',this)">' +
+        '<input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="W in" value="' + smCalcEsc(r.wIn) + '" oninput="smCalcDimInput(' + i + ',\'wIn\',this)">';
+    }
+    if (smCalcDimRows.length > 1) html += '<button type="button" class="calc-icon-btn" aria-label="Row हटाओ" onclick="smCalcRemoveDimRow(' + i + ')">✕</button>';
+    html += "</div>";
+  });
+  html += '<div class="calc-row"><button type="button" class="calc-btn calc-btn-sm" onclick="smCalcAddDimRow()">➕ एक और Dimension</button>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="flex:1" onclick="smCalcVerify()">✓ जाँचो और जोड़ो</button></div></div></div>';
+
+  html += '<div class="calc-card calc-noprint"><div class="calc-grid2">' +
+    '<div><label class="calc-lab">🔍 खोजो</label><input class="calc-inp" data-sm-enhanced="1" placeholder="Item / heading खोजो" value="' + smCalcEsc(smCalcSearch) + '" oninput="smCalcSearchInput(this)"></div>' +
+    '<div><label class="calc-lab">Category Filter</label><select class="calc-inp" data-sm-enhanced="1" onchange="smCalcFilterInput(this)">' +
+    smCalcOpt("All", "सभी Category", smCalcFilterCat) + cats.map(function (c) { return smCalcOpt(c, c, smCalcFilterCat); }).join("") + "</select></div></div></div>";
+
+  var q = smCalcSearch.trim().toLowerCase();
+  var filtered = data.items.filter(function (it) {
+    if (smCalcFilterCat !== "All" && it.category !== smCalcFilterCat) return false;
+    if (!q) return true;
+    return (it.item + " " + it.section + " " + it.subHeading + " " + it.subSubHeading).toLowerCase().indexOf(q) >= 0;
+  });
+  if (!data.items.length) {
+    html += '<div class="calc-card"><div class="calc-empty">Abhi koi measurement nahi hai.<br>Upar form se pehli measurement jodo — heading, size aur rate apne aap hisaab ban jayega. 📐</div></div>';
+    return html;
+  }
+  if (!filtered.length) {
+    html += '<div class="calc-card"><div class="calc-empty">Search/filter me kuch nahi mila. Filter saaf karke dekho.</div></div>';
+    return html;
+  }
+  var groups = smCalcGrouped(data, filtered);
+  groups.forEach(function (sec) {
+    var align = data.sectionAlignments[sec.name] || "left";
+    html += '<div class="calc-sec-head calc-noprint"><div class="calc-sec-name" style="text-align:' + align + '">' + smCalcEsc(sec.name) +
+      ' <small style="opacity:.75;font-weight:700">' + smCalcFmt(sec.sqft) + " SqFt · " + smCalcFmt(sec.rft) + " RFT · " + smCalcRs(sec.cost) + "</small></div>" +
+      '<button type="button" class="calc-icon-btn" title="Left" onclick="smCalcAlign(this.dataset.a,\'left\')" data-a="' + smCalcEsc(sec.name) + '">⬅</button>' +
+      '<button type="button" class="calc-icon-btn" title="Center" onclick="smCalcAlign(this.dataset.a,\'center\')" data-a="' + smCalcEsc(sec.name) + '">↔</button>' +
+      '<button type="button" class="calc-icon-btn" title="Right" onclick="smCalcAlign(this.dataset.a,\'right\')" data-a="' + smCalcEsc(sec.name) + '">➡</button>' +
+      '<button type="button" class="calc-icon-btn" onclick="smCalcRenameSection(this.dataset.a)" data-a="' + smCalcEsc(sec.name) + '">✏️ नाम</button>' +
+      '<button type="button" class="calc-icon-btn" onclick="smCalcCopySection(this.dataset.a)" data-a="' + smCalcEsc(sec.name) + '">📋 Copy</button>' +
+      '<button type="button" class="calc-icon-btn" aria-label="Section हटाओ" onclick="smCalcDeleteSection(this.dataset.a)" data-a="' + smCalcEsc(sec.name) + '">✕</button></div>';
+    sec.subs.forEach(function (sub) {
+      html += '<div class="calc-sub-head calc-noprint"><div class="calc-sub-name">' + smCalcEsc(sub.name) +
+        ' <small style="font-weight:700;color:#92400E">' + smCalcFmt(sub.sqft) + " SqFt · " + smCalcFmt(sub.rft) + " RFT · " + smCalcRs(sub.cost) + "</small></div>" +
+        '<button type="button" class="calc-icon-btn" onclick="smCalcQuickAdd(this.dataset.a,this.dataset.b)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">➕ जोड़ो</button>' +
+        '<button type="button" class="calc-icon-btn" onclick="smCalcMoveSub(this.dataset.a,this.dataset.b,-1)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">⬆</button>' +
+        '<button type="button" class="calc-icon-btn" onclick="smCalcMoveSub(this.dataset.a,this.dataset.b,1)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">⬇</button>' +
+        '<button type="button" class="calc-icon-btn" onclick="smCalcRenameSub(this.dataset.a,this.dataset.b)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">✏️ नाम</button>' +
+        '<button type="button" class="calc-icon-btn" onclick="smCalcCopySub(this.dataset.a,this.dataset.b)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">📋 Copy</button>' +
+        '<button type="button" class="calc-icon-btn" aria-label="Sub-heading हटाओ" onclick="smCalcDeleteSub(this.dataset.a,this.dataset.b)" data-a="' + smCalcEsc(sec.name) + '" data-b="' + smCalcEsc(sub.name) + '">✕</button></div>';
+      html += '<div class="calc-tablewrap calc-noprint"><table class="calc-table"><thead><tr><th>Label</th><th>Item</th><th>Dimension</th><th>Qty</th><th>Rate</th><th>रकम</th><th></th></tr></thead><tbody>';
+      sub.items.forEach(function (it) {
+        html += "<tr><td>" + smCalcEsc(it.subSubHeading || "-") + "</td><td><b>" + smCalcEsc(it.item) + "</b><br><small style=\"color:#64748B\">" + smCalcEsc(it.category) + "</small></td>" +
+          "<td>" + smCalcEsc(it.dimText || "-") + "</td><td><b>" + smCalcFmt(it.qty) + "</b> " + (it.unitType === "rft" ? "RFT" : "SqFt") + "</td>" +
+          "<td>₹" + smCalcNum(it.rate).toLocaleString("en-IN") + "</td><td><b>" + smCalcRs(it.cost) + "</b></td>" +
+          '<td style="white-space:nowrap"><button type="button" class="calc-icon-btn" onclick="smCalcMoveItem(this.dataset.a,-1)" data-a="' + smCalcEsc(it.id) + '">⬆</button> ' +
+          '<button type="button" class="calc-icon-btn" onclick="smCalcMoveItem(this.dataset.a,1)" data-a="' + smCalcEsc(it.id) + '">⬇</button> ' +
+          '<button type="button" class="calc-icon-btn" onclick="smCalcEditItem(this.dataset.a)" data-a="' + smCalcEsc(it.id) + '">✏️</button> ' +
+          '<button type="button" class="calc-icon-btn" aria-label="Row हटाओ" onclick="smCalcDeleteItem(this.dataset.a)" data-a="' + smCalcEsc(it.id) + '">✕</button></td></tr>';
+      });
+      html += '<tr><td colspan="3" style="font-weight:900">Sub-Total — ' + smCalcEsc(sub.name) + '</td><td><b>' + smCalcFmt(sub.sqft) + " SqFt<br>" + smCalcFmt(sub.rft) + ' RFT</b></td><td></td><td><b>' + smCalcRs(sub.cost) + "</b></td><td></td></tr>";
+      html += "</tbody></table></div>";
+    });
+  });
+  return html;
+}
+function smCalcRatesHtml(data, cats, t) {
+  var html = '<div class="calc-card calc-noprint"><div class="calc-title" style="font-size:15px">💰 Rate Card — इस site के rate</div>' +
+    '<div class="calc-sub">Rate badalte hi saari measurement ki rakam apne aap badal jayegi.</div><div style="margin-top:10px">';
+  if (!cats.length) html += '<div class="calc-empty">Koi category nahi hai — neeche se pehli category jodo.</div>';
+  cats.forEach(function (c) {
+    var use = t.byCategory[c] ? t.byCategory[c].count : 0;
+    html += '<div class="calc-row" style="flex-wrap:nowrap;margin-bottom:8px"><div style="flex:2"><b>' + smCalcEsc(c) + '</b><br><small style="color:#64748B;font-weight:700">' + use + " entry me use</small></div>" +
+      '<div style="flex:1"><label class="calc-lab">Rate ₹</label><input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" value="' + smCalcEsc(data.rates[c]) + '" data-a="' + smCalcEsc(c) + '" oninput="smCalcRateInput(this.dataset.a,this)"></div>' +
+      '<button type="button" class="calc-icon-btn" aria-label="Category हटाओ" onclick="smCalcDeleteCategory(this.dataset.a)" data-a="' + smCalcEsc(c) + '">✕</button></div>';
+  });
+  html += '</div><div class="calc-grid2" style="margin-top:12px">' +
+    '<div><label class="calc-lab">नई Category</label><input class="calc-inp" data-sm-enhanced="1" placeholder="जैसे Staircase" value="' + smCalcEsc(smCalcCatForm.name) + '" oninput="smCalcCatInput(\'name\',this)"></div>' +
+    '<div><label class="calc-lab">Rate ₹</label><input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="0" value="' + smCalcEsc(smCalcCatForm.rate) + '" oninput="smCalcCatInput(\'rate\',this)"></div></div>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="margin-top:10px;width:100%" onclick="smCalcAddCategory()">➕ Category जोड़ो</button></div>';
+  return html;
+}
+function smCalcSummaryHtml(data, t) {
+  if (!smCalcAdvForm.date) smCalcAdvForm.date = smCalcToday();
+  var html = '<div class="calc-card calc-noprint"><div class="calc-title" style="font-size:15px">📊 Category-wise Hisaab</div><div style="margin-top:8px">';
+  var cats = Object.keys(t.byCategory).sort();
+  if (!cats.length) html += '<div class="calc-empty">Abhi measurement nahi hai, isliye hisaab khali hai.</div>';
+  cats.forEach(function (c) {
+    var b = t.byCategory[c];
+    html += '<div class="calc-total-row"><span>' + smCalcEsc(c) + ' <small style="color:#64748B">₹' + smCalcNum(b.rate).toLocaleString("en-IN") + " · " + smCalcFmt(b.sqft) + " SqFt · " + smCalcFmt(b.rft) + ' RFT</small></span><b>' + smCalcRs(b.cost) + "</b></div>";
+  });
+  html += '<div class="calc-total-row"><span>कुल लागत (Grand Total)</span><b style="color:#15803D">' + smCalcRs(t.cost) + "</b></div>" +
+    '<div class="calc-total-row"><span>कुल Advance मिला</span><b>' + smCalcRs(t.totalAdvance) + "</b></div>" +
+    '<div class="calc-total-row" style="border-bottom:0"><span>बैलेंस बाकी</span><b style="color:#DC2626">' + smCalcRs(t.balanceDue) + "</b></div></div></div>";
+
+  html += '<div class="calc-card calc-noprint"><div class="calc-title" style="font-size:15px">💸 Advance Payments</div>' +
+    '<div class="calc-grid3" style="margin-top:10px">' +
+    '<div><label class="calc-lab">तारीख़</label><input type="date" class="calc-inp" data-sm-enhanced="1" value="' + smCalcEsc(smCalcAdvForm.date) + '" oninput="smCalcAdvInput(\'date\',this)"></div>' +
+    '<div><label class="calc-lab">रकम ₹</label><input class="calc-inp" data-sm-enhanced="1" inputmode="decimal" placeholder="0" value="' + smCalcEsc(smCalcAdvForm.amount) + '" oninput="smCalcAdvInput(\'amount\',this)"></div>' +
+    '<div><label class="calc-lab">Note</label><input class="calc-inp" data-sm-enhanced="1" placeholder="Advance Payment" value="' + smCalcEsc(smCalcAdvForm.note) + '" oninput="smCalcAdvInput(\'note\',this)"></div></div>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="margin-top:10px;width:100%" onclick="smCalcAdvAdd()">➕ Advance जोड़ो</button><div style="margin-top:12px">';
+  if (!data.advancePayments.length) html += '<div class="calc-empty">Abhi koi advance nahi mila — jab mile, yahan jod do.</div>';
+  data.advancePayments.forEach(function (p) {
+    html += '<div class="calc-total-row"><span>' + smCalcEsc(p.date || "-") + " · " + smCalcEsc(p.note || "Advance") + '</span><span><b>' + smCalcRs(p.amount) + '</b> <button type="button" class="calc-icon-btn" aria-label="Advance हटाओ" onclick="smCalcAdvDelete(this.dataset.a)" data-a="' + smCalcEsc(p.id) + '">✕</button></span></div>';
+  });
+  html += "</div></div>";
+  html += '<div class="calc-card calc-noprint"><div class="calc-sub">Is site ka pura calculator data (measurement + advance) saaf karna ho to:</div>' +
+    '<button type="button" class="calc-btn calc-btn-red" style="margin-top:8px" onclick="smCalcDeleteData()">✕ इस Site का Calc Data Saaf Karo</button></div>';
+  return html;
+}
+
+/* ---------- Estimate ---------- */
+function smCalcEstimatePreviewHtml(data, t, siteId) {
+  var site = (typeof sites !== "undefined" && sites && sites[siteId]) || {};
+  var siteName = data.siteLabel || site.house || smCalcSiteLabel(siteId);
+  var client = data.clientName || site.client || "";
+  var groups = smCalcGrouped(data);
+  var html = '<div class="calc-est calc-est-' + smCalcEsc(data.template) + '" id="calc-est-inner" style="zoom:' + smCalcScale + '%">';
+  html += '<div class="calc-est-head"><div class="calc-est-brand">SHUKLA <span style="color:#AD832E">MARBLE</span> CONTRACTOR</div>' +
+    '<div style="font-size:11px;color:#64748B;font-weight:700">Labour &amp; Fitting Estimate</div></div>';
+  html += '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-weight:700">' +
+    "<div>Site: " + smCalcEsc(siteName) + (client ? "<br>Client: " + smCalcEsc(client) : "") + "</div>" +
+    "<div>Date: " + smCalcEsc(data.estimateDate || smCalcToday()) + "</div></div>";
+  if (!data.items.length) {
+    html += '<div class="calc-empty">Estimate khali hai — pehle Measurements me entry jodo.</div>';
+  } else {
+    html += "<table><thead><tr><th>Label</th><th>Item</th><th>Dimension</th><th>Qty</th><th>Rate</th><th>रकम</th></tr></thead><tbody>";
+    groups.forEach(function (sec) {
+      var align = data.sectionAlignments[sec.name] || "left";
+      html += '<tr class="calc-est-sec"><td colspan="6" style="text-align:' + align + '">' + smCalcEsc(sec.name) + "</td></tr>";
+      sec.subs.forEach(function (sub) {
+        html += '<tr class="calc-est-sub"><td colspan="6">' + smCalcEsc(sub.name) + "</td></tr>";
+        var lastLabel = null;
+        sub.items.forEach(function (it) {
+          var showLabel = it.subSubHeading !== lastLabel; lastLabel = it.subSubHeading;
+          html += "<tr><td>" + (showLabel ? smCalcEsc(it.subSubHeading || "-") : "") + "</td><td>" + smCalcEsc(it.item) +
+            '<br><small style="color:#64748B">' + smCalcEsc(it.category) + "</small></td><td>" + smCalcEsc(it.dimText || "-") +
+            "</td><td>" + smCalcFmt(it.qty) + " " + (it.unitType === "rft" ? "RFT" : "SqFt") + "</td><td>₹" +
+            smCalcNum(it.rate).toLocaleString("en-IN") + "</td><td><b>" + smCalcRs(it.cost) + "</b></td></tr>";
+        });
+        html += '<tr class="calc-est-tot"><td colspan="3">Sub-Total — ' + smCalcEsc(sub.name) + "</td><td>" + smCalcFmt(sub.sqft) +
+          " SqFt<br>" + smCalcFmt(sub.rft) + " RFT</td><td></td><td>" + smCalcRs(sub.cost) + "</td></tr>";
+      });
+    });
+    html += "</tbody></table>";
+  }
+  html += '<div style="margin-top:12px">' +
+    '<div class="calc-total-row"><span>कुल एरिया / रनिंग</span><b>' + smCalcFmt(t.sqft) + " Sq Ft · " + smCalcFmt(t.rft) + " RFT</b></div>" +
+    '<div class="calc-total-row"><span>Grand Total</span><b>' + smCalcRs(t.cost) + "</b></div>";
+  if (smCalcShowAdv) {
+    if (data.advancePayments.length) {
+      data.advancePayments.forEach(function (p) {
+        html += '<div class="calc-total-row"><span>Advance — ' + smCalcEsc(p.date || "") + " " + smCalcEsc(p.note || "") + "</span><span>- " + smCalcRs(p.amount) + "</span></div>";
+      });
+    } else {
+      html += '<div class="calc-total-row"><span>Advance</span><span>None</span></div>';
+    }
+    html += '<div class="calc-total-row"><span>कुल Advance</span><b>- ' + smCalcRs(t.totalAdvance) + "</b></div>";
+  }
+  html += '<div class="calc-total-row" style="font-size:15px"><span>Balance Due (बैलेंस बाकी)</span><b style="color:#B91C1C">' + smCalcRs(t.balanceDue) + "</b></div>" +
+    '<div style="font-size:11px;color:#475569;font-style:italic;margin-top:4px">Balance in words: ' + smCalcEsc(smCalcAmountInWords(t.balanceDue)) + "</div></div>";
+  if (String(data.notes || "").trim()) html += '<div style="margin-top:10px"><b>Notes:</b> ' + smCalcEsc(data.notes).replace(/\n/g, "<br>") + "</div>";
+  if (String(data.terms || "").trim()) html += '<div style="margin-top:8px;font-size:11px;color:#475569"><b>Terms &amp; Conditions:</b> ' + smCalcEsc(data.terms).replace(/\n/g, "<br>") + "</div>";
+  html += '<div class="calc-sigs"><div>Client / Owner Signature</div><div>Contractor Signature</div></div></div>';
+  return html;
+}
+function smCalcEstimateHtml(data, t, siteId) {
+  var site = (typeof sites !== "undefined" && sites && sites[siteId]) || {};
+  var html = '<div class="calc-card calc-noprint"><div class="calc-title" style="font-size:15px">📄 Estimate Settings</div>' +
+    '<div class="calc-grid2" style="margin-top:10px">' +
+    '<div><label class="calc-lab">Template</label><select class="calc-inp" data-sm-enhanced="1" onchange="smCalcEstInput(\'template\',this)">' +
+    smCalcOpt("image_style_pro", "🎯 Image Style Pro", data.template) +
+    smCalcOpt("classic", "1. Classic Corporate", data.template) +
+    smCalcOpt("modern_exec", "2. Modern Executive Pro", data.template) +
+    smCalcOpt("royal_gold", "3. Royal Gold Luxury", data.template) + "</select></div>" +
+    '<div><label class="calc-lab">Estimate Date</label><input type="date" class="calc-inp" data-sm-enhanced="1" value="' + smCalcEsc(data.estimateDate || smCalcToday()) + '" oninput="smCalcEstInput(\'estimateDate\',this)"></div>' +
+    '<div><label class="calc-lab">Site का नाम (Estimate पर)</label><input class="calc-inp" data-sm-enhanced="1" value="' + smCalcEsc(data.siteLabel || site.house || "") + '" oninput="smCalcEstInput(\'siteLabel\',this)"></div>' +
+    '<div><label class="calc-lab">Client का नाम</label><input class="calc-inp" data-sm-enhanced="1" value="' + smCalcEsc(data.clientName || site.client || "") + '" oninput="smCalcEstInput(\'clientName\',this)"></div></div>' +
+    '<div style="margin-top:8px"><label class="calc-lab">Notes</label><textarea class="calc-inp" data-sm-enhanced="1" rows="2" placeholder="Estimate ke neeche note likho" oninput="smCalcEstInput(\'notes\',this)">' + smCalcEsc(data.notes) + "</textarea></div>" +
+    '<div style="margin-top:8px"><label class="calc-lab">Terms &amp; Conditions</label><textarea class="calc-inp" data-sm-enhanced="1" rows="2" oninput="smCalcEstInput(\'terms\',this)">' + smCalcEsc(data.terms) + "</textarea></div>" +
+    '<div class="calc-row" style="margin-top:10px"><label style="font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center"><input type="checkbox" data-sm-enhanced="1" ' + (smCalcShowAdv ? "checked" : "") + ' onchange="smCalcToggleAdv(this)"> Advance History dikhao</label>' +
+    '<div style="flex:1;min-width:160px"><label class="calc-lab">Print Size — <span id="calc-scale-lab">' + smCalcScale + '%</span></label>' +
+    '<input type="range" min="60" max="110" step="5" value="' + smCalcScale + '" data-sm-enhanced="1" style="width:100%" oninput="smCalcScaleInput(this)"></div></div>' +
+    '<div class="calc-row" style="margin-top:10px"><button type="button" class="calc-btn calc-btn-green" style="flex:1" onclick="smCalcWhatsApp()">📱 WhatsApp पर भेजो</button>' +
+    '<button type="button" class="calc-btn calc-btn-dark" style="flex:1" onclick="smCalcPrint()">🖨️ Print / PDF</button></div></div>';
+  html += '<div id="calc-est-preview">' + smCalcEstimatePreviewHtml(data, t, siteId) + "</div>";
+  return html;
+}
+function smCalcRefreshPreview() {
+  var box = document.getElementById("calc-est-preview");
+  if (!box) return;
+  var data = smCalcCurrent();
+  box.innerHTML = smCalcEstimatePreviewHtml(data, smCalcTotals(data), smCalcSiteId);
+}
+
+/* ---------- Import UI ---------- */
+function smCalcImportHtml() {
+  var ids = smCalcSiteIds();
+  var html = '<div class="calc-card calc-noprint" style="border:2px solid var(--gold)"><div class="calc-title" style="font-size:15px">📥 Import — पुराना Calculator Data</div>' +
+    '<div class="calc-sub">Har purani site ko main site se jodo. Jahan pehle se calc data hai, wahan Replace (purana hatega) ya Merge (dono jud jayega) chuno.</div><div style="margin-top:10px">';
+  smCalcImport.list.forEach(function (imp, i) {
+    var target = smCalcImport.targets[i];
+    var existing = target ? smCalcHasData(smCalcData[target]) : false;
+    html += '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px">' +
+      "<b>" + smCalcEsc(imp.name) + "</b>" + (imp.client ? ' <span style="color:#64748B;font-weight:700">(' + smCalcEsc(imp.client) + ")</span>" : "") +
+      '<div class="calc-sub">' + imp.data.items.length + " measurement · " + imp.data.advancePayments.length + " advance · कुल " + smCalcRs(smCalcTotals(imp.data).cost) + "</div>" +
+      '<div class="calc-grid2" style="margin-top:8px"><div><label class="calc-lab">किस Main Site में डालें?</label>' +
+      '<select class="calc-inp" data-sm-enhanced="1" onchange="smCalcImportTarget(' + i + ',this)">' +
+      smCalcOpt("", "— Skip (मत डालो) —", target) +
+      ids.map(function (id) { return smCalcOpt(id, smCalcSiteLabel(id), target); }).join("") + "</select></div>" +
+      '<div><label class="calc-lab">तरीका</label><select class="calc-inp" data-sm-enhanced="1" onchange="smCalcImportMode(' + i + ',this)">' +
+      smCalcOpt("replace", existing ? "Replace — purana calc data hatega ⚠️" : "Replace — naya data dalega", smCalcImport.modes[i]) +
+      smCalcOpt("merge", "Merge — purane ke saath jud jayega", smCalcImport.modes[i]) + "</select></div></div>" +
+      (existing ? '<div style="color:#B91C1C;font-size:12px;font-weight:800;margin-top:6px">⚠️ Is site par pehle se calculator data hai.</div>' : "") +
+      "</div>";
+  });
+  html += '</div><div class="calc-row"><button type="button" class="calc-btn" onclick="smCalcImportCancel()">रद्द करो</button>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="flex:1" onclick="smCalcImportApply()">✓ Import करो</button></div></div>';
+  return html;
+}
+
+/* ---------- Modal helpers ---------- */
+function smCalcModal(html) {
+  var box = document.getElementById("calc-modal");
+  if (!box) return;
+  box.innerHTML = '<div class="calc-modal-ov calc-noprint" onclick="if(event.target===this)smCalcCloseModal()"><div class="calc-modal" role="dialog" aria-modal="true">' +
+    '<button type="button" class="calc-modal-x" aria-label="बंद करें" onclick="smCalcCloseModal()">✕</button>' + html + "</div></div>";
+}
+function smCalcCloseModal() {
+  var box = document.getElementById("calc-modal");
+  if (box) box.innerHTML = "";
+  smCalcPending = null; smCalcConfirmCb = null; smCalcPromptCb = null; smCalcEditingId = null;
+}
+function smCalcConfirm(message, cb, detailHtml) {
+  smCalcConfirmCb = cb;
+  smCalcModal('<div class="calc-title" style="font-size:15px;padding-right:36px">⚠️ पक्का करो</div>' +
+    '<div style="font-size:13.5px;font-weight:700;line-height:1.6;margin:10px 0">' + smCalcEsc(message) + "</div>" +
+    (detailHtml || "") +
+    '<div class="calc-row" style="margin-top:12px"><button type="button" class="calc-btn" style="flex:1" onclick="smCalcCloseModal()">रद्द करो</button>' +
+    '<button type="button" class="calc-btn calc-btn-red" style="flex:1" onclick="smCalcConfirmYes()">हाँ, करो</button></div>');
+}
+function smCalcConfirmYes() {
+  var cb = smCalcConfirmCb;
+  smCalcCloseModal();
+  if (cb) cb();
+}
+function smCalcPrompt(title, value, cb, listValues) {
+  smCalcPromptCb = cb;
+  var dl = "";
+  if (listValues && listValues.length) {
+    dl = '<datalist id="calc-prompt-list">' + listValues.map(function (v) { return '<option value="' + smCalcEsc(v) + '"></option>'; }).join("") + "</datalist>";
+  }
+  smCalcModal('<div class="calc-title" style="font-size:15px;padding-right:36px">' + smCalcEsc(title) + "</div>" + dl +
+    '<input id="calc-prompt-input" class="calc-inp" data-sm-enhanced="1" style="margin-top:12px" ' + (dl ? 'list="calc-prompt-list" ' : "") + 'value="' + smCalcEsc(value || "") + '">' +
+    '<div class="calc-row" style="margin-top:12px"><button type="button" class="calc-btn" style="flex:1" onclick="smCalcCloseModal()">रद्द करो</button>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="flex:1" onclick="smCalcPromptYes()">✓ Save</button></div>');
+  setTimeout(function () { var i = document.getElementById("calc-prompt-input"); if (i) { i.focus(); i.select(); } }, 50);
+}
+function smCalcPromptYes() {
+  var i = document.getElementById("calc-prompt-input");
+  var v = i ? i.value.trim() : "";
+  var cb = smCalcPromptCb;
+  smCalcCloseModal();
+  if (cb && v) cb(v);
+}
+
+/* ---------- Actions: site / sub-tab / form ---------- */
+function smCalcSetSite(id) {
+  smCalcSiteId = id;
+  try { localStorage.setItem("smCalcSiteId", id); } catch (e) {}
+  smCalcRender();
+}
+function smCalcSetSub(sub) { smCalcSub = sub; smCalcRender(); }
+function smCalcFormInput(field, el) {
+  smCalcForm[field] = el.value;
+  if (field === "unitType") smCalcRender();
+}
+function smCalcDimInput(i, field, el) { if (smCalcDimRows[i]) smCalcDimRows[i][field] = el.value; }
+function smCalcAddDimRow() { smCalcDimRows.push({ lFt: "", lIn: "", wFt: "", wIn: "" }); smCalcRender(); }
+function smCalcRemoveDimRow(i) { if (smCalcDimRows.length > 1) smCalcDimRows.splice(i, 1); smCalcRender(); }
+function smCalcSearchInput(el) {
+  smCalcSearch = el.value;
+  var pos = el.selectionStart;
+  smCalcRender();
+  var n = document.querySelector("#t-c .calc-card input[placeholder*='खोजो']");
+  if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+}
+function smCalcFilterInput(el) { smCalcFilterCat = el.value; smCalcRender(); }
+function smCalcCatInput(field, el) { smCalcCatForm[field] = el.value; }
+function smCalcAdvInput(field, el) { smCalcAdvForm[field] = el.value; }
+
+function smCalcVerify() {
+  var f = smCalcForm, data = smCalcCurrent();
+  if (!String(f.item || "").trim()) { smCalcToast("⚠️ Item Description likho"); var i = document.getElementById("calc-f-item"); if (i) i.focus(); return; }
+  var mult = smCalcNum(f.multiplier) || 1;
+  var base = 0, parts = [];
+  smCalcDimRows.forEach(function (r) {
+    var l = smCalcNum(r.lFt) + smCalcNum(r.lIn) / 12;
+    if (l <= 0) return;
+    var lText = (r.lFt || 0) + "'" + (r.lIn ? "-" + r.lIn + '"' : "");
+    if (f.unitType === "rft") { base += l; parts.push(lText); }
+    else {
+      var hasW = String(r.wFt == null ? "" : r.wFt) !== "" || String(r.wIn == null ? "" : r.wIn) !== "";
+      var w = hasW ? smCalcNum(r.wFt) + smCalcNum(r.wIn) / 12 : 1;
+      base += l * w;
+      parts.push(hasW ? lText + " X " + (r.wFt || 0) + "'" + (r.wIn ? "-" + r.wIn + '"' : "") : lText);
+    }
+  });
+  if (base <= 0) { smCalcToast("⚠️ Sahi Length bharo"); return; }
+  var joined = parts.join(" + ");
+  var dimText = parts.length > 1 ? "(" + joined + ")" + (mult !== 1 ? " X " + mult : "") : joined + (mult !== 1 ? " X " + mult : "");
+  var qty = smCalcRound2(base * mult);
+  var rate = smCalcNum(data.rates[f.category]);
+  smCalcPending = {
+    section: String(f.section || "").trim() || "General", subHeading: String(f.subHeading || "").trim() || "Main Work",
+    subSubHeading: String(f.subSubHeading || "").trim(), item: String(f.item).trim(), category: f.category,
+    unitType: f.unitType, dimText: dimText, baseQty: smCalcRound2(base), multiplier: mult, qty: qty,
+    rate: rate, cost: qty * rate
+  };
+  var p = smCalcPending;
+  smCalcModal('<div class="calc-title" style="font-size:15px;padding-right:36px">✓ Entry जाँचो</div><div style="margin-top:10px">' +
+    '<div class="calc-total-row"><span>Main Heading</span><b>' + smCalcEsc(p.section) + "</b></div>" +
+    '<div class="calc-total-row"><span>Sub-Heading</span><b>' + smCalcEsc(p.subHeading) + "</b></div>" +
+    (p.subSubHeading ? '<div class="calc-total-row"><span>Item Label</span><b>' + smCalcEsc(p.subSubHeading) + "</b></div>" : "") +
+    '<div class="calc-total-row"><span>Item</span><b>' + smCalcEsc(p.item) + "</b></div>" +
+    '<div class="calc-total-row"><span>Category</span><b>' + smCalcEsc(p.category) + "</b></div>" +
+    '<div class="calc-total-row"><span>Dimension</span><b>' + smCalcEsc(p.dimText) + "</b></div>" +
+    '<div class="calc-total-row"><span>Base Qty</span><b>' + smCalcFmt(p.baseQty) + " " + (p.unitType === "rft" ? "RFT" : "SqFt") + "</b></div>" +
+    '<div class="calc-total-row"><span>Multiplier</span><b>X ' + smCalcEsc(p.multiplier) + "</b></div>" +
+    '<div class="calc-total-row"><span>Net Qty</span><b>' + smCalcFmt(p.qty) + " " + (p.unitType === "rft" ? "RFT" : "SqFt") + "</b></div>" +
+    '<div class="calc-total-row"><span>Rate</span><b>₹' + smCalcNum(p.rate).toLocaleString("en-IN") + "</b></div>" +
+    '<div class="calc-total-row" style="border-bottom:0"><span>रकम</span><b style="color:#15803D">' + smCalcRs(p.cost) + "</b></div></div>" +
+    '<div class="calc-row" style="margin-top:12px"><button type="button" class="calc-btn" style="flex:1" onclick="smCalcCloseModal()">✏️ बदलो (Edit)</button>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="flex:1" onclick="smCalcConfirmAdd()">✓ पक्का जोड़ो</button></div>');
+}
+function smCalcConfirmAdd() {
+  if (!smCalcPending || smCalcGuard("addItem")) return;
+  var p = smCalcPending, data = smCalcCurrent();
+  data.items.push({
+    id: smCalcId(), section: p.section, subHeading: p.subHeading, subSubHeading: p.subSubHeading,
+    item: p.item, category: p.category, unitType: p.unitType, dimText: p.dimText, qty: p.qty
+  });
+  smCalcCloseModal();
+  smCalcForm.item = ""; smCalcForm.multiplier = "1";
+  smCalcDimRows = [{ lFt: "", lIn: "", wFt: "", wIn: "" }];
+  smCalcSave(smCalcSiteId, "measurement jodi: " + p.item + " " + p.qty + (p.unitType === "rft" ? " RFT" : " SqFt"), true);
+  smCalcRender();
+  smCalcToast("✅ Measurement jud gayi");
+}
+
+/* ---------- Actions: rows / sections ---------- */
+function smCalcFindItem(id) {
+  var data = smCalcCurrent();
+  var idx = data.items.findIndex(function (it) { return String(it.id) === String(id); });
+  return { data: data, idx: idx, item: idx >= 0 ? data.items[idx] : null };
+}
+function smCalcDeleteItem(id) {
+  var found = smCalcFindItem(id);
+  if (!found.item) return;
+  smCalcConfirm('Kya aap is entry "' + found.item.item + '" ko hatana chahte hain?', function () {
+    var f2 = smCalcFindItem(id);
+    if (f2.idx < 0) return;
+    f2.data.items.splice(f2.idx, 1);
+    smCalcSave(smCalcSiteId, "measurement hatayi: " + found.item.item, true);
+    smCalcRender();
+  });
+}
+function smCalcMoveItem(id, dir) {
+  var found = smCalcFindItem(id);
+  var j = found.idx + dir;
+  if (found.idx < 0 || j < 0 || j >= found.data.items.length) return;
+  var tmp = found.data.items[found.idx];
+  found.data.items[found.idx] = found.data.items[j];
+  found.data.items[j] = tmp;
+  smCalcSave(smCalcSiteId, "", true);
+  smCalcRender();
+}
+function smCalcEditItem(id) {
+  var found = smCalcFindItem(id);
+  if (!found.item) return;
+  var it = found.item, data = found.data;
+  smCalcEditingId = id;
+  var cats = Object.keys(data.rates).sort();
+  if (cats.indexOf(it.category) < 0) cats.push(it.category);
+  function field(label, fid, val, list) {
+    return '<div><label class="calc-lab">' + label + '</label><input id="' + fid + '" class="calc-inp" data-sm-enhanced="1" ' +
+      (list ? 'list="' + list + '" ' : "") + 'value="' + smCalcEsc(val) + '"></div>';
+  }
+  smCalcModal('<div class="calc-title" style="font-size:15px;padding-right:36px">✏️ Entry बदलो</div>' + smCalcDatalists(data, "calc-e") +
+    '<div class="calc-grid2" style="margin-top:12px">' +
+    field("Main Heading", "calc-e-section", it.section, "calc-e-sections") +
+    field("Sub-Heading", "calc-e-sub", it.subHeading, "calc-e-subheadings") +
+    field("Item Label", "calc-e-subsub", it.subSubHeading, "calc-e-subsubheadings") +
+    field("Item Description", "calc-e-item", it.item, "calc-e-items") +
+    '<div><label class="calc-lab">Category</label><select id="calc-e-category" class="calc-inp" data-sm-enhanced="1">' +
+    cats.map(function (c) { return smCalcOpt(c, c + " — ₹" + smCalcNum(data.rates[c]), it.category); }).join("") + "</select></div>" +
+    '<div><label class="calc-lab">Unit</label><select id="calc-e-unit" class="calc-inp" data-sm-enhanced="1">' +
+    smCalcOpt("sqft", "Sq Ft", it.unitType) + smCalcOpt("rft", "RFT", it.unitType) + "</select></div></div>" +
+    '<div style="margin-top:8px"><label class="calc-lab">Dimension Text — जैसे (10\'-6" X 5\') X 2</label>' +
+    '<input id="calc-e-dim" class="calc-inp" data-sm-enhanced="1" value="' + smCalcEsc(it.dimText) + '"></div>' +
+    '<div class="calc-grid2" style="margin-top:8px;align-items:end">' +
+    '<div><label class="calc-lab">Qty</label><input id="calc-e-qty" class="calc-inp" data-sm-enhanced="1" inputmode="decimal" value="' + smCalcEsc(it.qty) + '"></div>' +
+    '<button type="button" class="calc-btn" onclick="smCalcEditRecalc()">🧮 Dimension से Qty निकालो</button></div>' +
+    '<div class="calc-row" style="margin-top:14px"><button type="button" class="calc-btn" style="flex:1" onclick="smCalcCloseModal()">रद्द करो</button>' +
+    '<button type="button" class="calc-btn calc-btn-gold" style="flex:1" onclick="smCalcSaveEdit()">✓ Save</button></div>');
+}
+function smCalcEditRecalc() {
+  var dim = document.getElementById("calc-e-dim"), qty = document.getElementById("calc-e-qty");
+  var v = smCalcParseDim(dim ? dim.value : "");
+  if (v > 0 && qty) qty.value = v;
+  else smCalcToast("⚠️ Dimension samajh nahi aaya — format dekho: (10'-6\" X 5') X 2");
+}
+function smCalcSaveEdit() {
+  var found = smCalcFindItem(smCalcEditingId);
+  if (!found.item) { smCalcCloseModal(); return; }
+  var get = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
+  var it = found.item;
+  it.section = get("calc-e-section").trim() || "General";
+  it.subHeading = get("calc-e-sub").trim() || "Main Work";
+  it.subSubHeading = get("calc-e-subsub").trim();
+  it.item = get("calc-e-item").trim() || it.item;
+  it.category = get("calc-e-category") || it.category;
+  it.unitType = get("calc-e-unit") === "rft" ? "rft" : "sqft";
+  it.dimText = get("calc-e-dim").trim();
+  it.qty = smCalcRound2(get("calc-e-qty"));
+  smCalcCloseModal();
+  smCalcSave(smCalcSiteId, "measurement badli: " + it.item, true);
+  smCalcRender();
+}
+function smCalcRenameSection(sec) {
+  smCalcPrompt("✏️ Section का नया नाम", sec, function (name) {
+    var data = smCalcCurrent();
+    data.items.forEach(function (it) { if (it.section === sec) it.section = name; });
+    if (data.sectionAlignments[sec]) { data.sectionAlignments[name] = data.sectionAlignments[sec]; delete data.sectionAlignments[sec]; }
+    smCalcSave(smCalcSiteId, "section naam: " + sec + " → " + name, true);
+    smCalcRender();
+  });
+}
+function smCalcRenameSub(sec, sub) {
+  smCalcPrompt("✏️ Sub-Heading का नया नाम", sub, function (name) {
+    var data = smCalcCurrent();
+    data.items.forEach(function (it) { if (it.section === sec && it.subHeading === sub) it.subHeading = name; });
+    smCalcSave(smCalcSiteId, "sub-heading naam: " + sub + " → " + name, true);
+    smCalcRender();
+  });
+}
+function smCalcAlign(sec, align) {
+  var data = smCalcCurrent();
+  data.sectionAlignments[sec] = align;
+  smCalcSave(smCalcSiteId, "", true);
+  smCalcRender();
+}
+function smCalcCopySection(sec) {
+  var data = smCalcCurrent();
+  var src = data.items.filter(function (it) { return it.section === sec; });
+  if (!src.length) return;
+  var name = sec + " (COPY)";
+  src.forEach(function (it) { var c = smCalcClone(it); c.id = smCalcId(); c.section = name; data.items.push(c); });
+  data.sectionAlignments[name] = data.sectionAlignments[sec] || "left";
+  smCalcSave(smCalcSiteId, "section copy: " + sec, true);
+  smCalcRender();
+  smCalcToast("📋 Section copy ho gaya: " + name);
+}
+function smCalcCopySub(sec, sub) {
+  var data = smCalcCurrent();
+  var secs = [];
+  data.items.forEach(function (it) { if (secs.indexOf(it.section) < 0) secs.push(it.section); });
+  smCalcPrompt("📋 Kis Main Section me copy karna hai?", sec, function (dest) {
+    var d = smCalcCurrent();
+    var src = d.items.filter(function (it) { return it.section === sec && it.subHeading === sub; });
+    src.forEach(function (it) {
+      var c = smCalcClone(it); c.id = smCalcId(); c.section = dest; c.subHeading = sub + " (COPY)"; d.items.push(c);
+    });
+    smCalcSave(smCalcSiteId, "sub-heading copy: " + sub + " → " + dest, true);
+    smCalcRender();
+    smCalcToast("📋 Copy ho gaya: " + sub + " (COPY)");
+  }, secs);
+}
+function smCalcDeleteSection(sec) {
+  smCalcConfirm('Kya aap pure SECTION "' + sec + '" ko uski saari entries ke saath hatana chahte hain?', function () {
+    var data = smCalcCurrent();
+    data.items = data.items.filter(function (it) { return it.section !== sec; });
+    delete data.sectionAlignments[sec];
+    smCalcSave(smCalcSiteId, "section hataya: " + sec, true);
+    smCalcRender();
+  });
+}
+function smCalcDeleteSub(sec, sub) {
+  smCalcConfirm('Kya aap SUB-HEADING "' + sub + '" ko uski saari entries ke saath hatana chahte hain?', function () {
+    var data = smCalcCurrent();
+    data.items = data.items.filter(function (it) { return !(it.section === sec && it.subHeading === sub); });
+    smCalcSave(smCalcSiteId, "sub-heading hataya: " + sub, true);
+    smCalcRender();
+  });
+}
+function smCalcQuickAdd(sec, sub) {
+  smCalcForm.section = sec; smCalcForm.subHeading = sub;
+  smCalcForm.subSubHeading = ""; smCalcForm.item = "";
+  smCalcDimRows = [{ lFt: "", lIn: "", wFt: "", wIn: "" }];
+  smCalcSub = "measurements";
+  smCalcRender();
+  var form = document.getElementById("calc-add-form");
+  if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(function () { var i = document.getElementById("calc-f-item"); if (i) i.focus(); }, 350);
+}
+function smCalcMoveSub(sec, sub, dir) {
+  var data = smCalcCurrent(), items = data.items;
+  var idxs = [];
+  items.forEach(function (it, i) { if (it.section === sec && it.subHeading === sub) idxs.push(i); });
+  if (!idxs.length) return;
+  var first = idxs[0], last = idxs[idxs.length - 1];
+  var block = idxs.map(function (i) { return items[i]; });
+  var rest = items.filter(function (it, i) { return idxs.indexOf(i) < 0; });
+  var insertAt;
+  if (dir < 0) { if (first === 0) return; insertAt = first - 1; }
+  else { if (last >= items.length - 1) return; insertAt = first + 1; }
+  rest.splice.apply(rest, [insertAt, 0].concat(block));
+  data.items = rest;
+  smCalcSave(smCalcSiteId, "", true);
+  smCalcRender();
+}
+
+/* ---------- Actions: rates / advances ---------- */
+function smCalcRateInput(cat, el) {
+  var data = smCalcCurrent();
+  data.rates[cat] = smCalcNum(el.value);
+  smCalcUpdateKpis(); // focus nahi todega — sirf KPI badlega
+  smCalcSave(smCalcSiteId, "rate badla: " + cat + " ₹" + data.rates[cat], false);
+}
+function smCalcAddCategory() {
+  var name = String(smCalcCatForm.name || "").trim();
+  if (!name) { smCalcToast("⚠️ Category ka naam likho"); return; }
+  var data = smCalcCurrent();
+  data.rates[name] = smCalcNum(smCalcCatForm.rate);
+  smCalcCatForm = { name: "", rate: "" };
+  smCalcSave(smCalcSiteId, "category jodi: " + name, true);
+  smCalcRender();
+}
+function smCalcDeleteCategory(cat) {
+  smCalcConfirm('Kya aap "' + cat + '" category hatana chahte hain? Is category ki entries ka rate ₹0 ho jayega.', function () {
+    var data = smCalcCurrent();
+    delete data.rates[cat];
+    smCalcSave(smCalcSiteId, "category hatayi: " + cat, true);
+    smCalcRender();
+  });
+}
+function smCalcAdvAdd() {
+  if (smCalcGuard("advAdd")) return;
+  var amt = smCalcNum(smCalcAdvForm.amount);
+  if (!amt) { smCalcToast("⚠️ Advance ki rakam likho"); return; }
+  var data = smCalcCurrent();
+  data.advancePayments.push({
+    id: smCalcId(), date: smCalcAdvForm.date || smCalcToday(), amount: amt,
+    note: String(smCalcAdvForm.note || "").trim() || "Advance Payment"
+  });
+  smCalcAdvForm = { date: smCalcToday(), amount: "", note: "" };
+  smCalcSave(smCalcSiteId, "advance joda ₹" + Math.round(amt), true);
+  smCalcRender();
+  smCalcToast("✅ Advance jud gaya");
+}
+function smCalcAdvDelete(id) {
+  smCalcConfirm("Kya aap is advance entry ko hatana chahte hain?", function () {
+    var data = smCalcCurrent();
+    data.advancePayments = data.advancePayments.filter(function (p) { return String(p.id) !== String(id); });
+    smCalcSave(smCalcSiteId, "advance hataya", true);
+    smCalcRender();
+  });
+}
+function smCalcDeleteData() {
+  var siteId = smCalcSiteId;
+  if (!siteId) return;
+  smCalcConfirm('"' + smCalcSiteLabel(siteId) + '" ka pura calculator data (measurement + advance) saaf ho jayega. Pakka?', function () {
+    var snapshot = smCalcForSave(smCalcDataFor(siteId));
+    if (smCalcSaveTimers[siteId]) { clearTimeout(smCalcSaveTimers[siteId]); delete smCalcSaveTimers[siteId]; }
+    delete smCalcDirty[siteId]; // pending debounced save delete ke baad khali data wapas na likhe
+    delete smCalcData[siteId];
+    if (typeof db !== "undefined" && db && typeof smDeleteWithUndo === "function") {
+      smDeleteWithUndo({
+        path: "companies/" + company + "/calculator/" + siteId, snapshot: snapshot,
+        entity: "calculator", entityId: siteId, label: "Calculator data",
+        summary: "calculator data saaf @ " + smCalcSiteLabel(siteId),
+        afterRestore: function () { smCalcData[siteId] = smCalcNormalize(snapshot); smCalcRender(); }
+      });
+    } else if (typeof db !== "undefined" && db) {
+      db.ref("companies/" + company + "/calculator/" + siteId).remove();
+    }
+    smCalcRender();
+  });
+}
+
+/* ---------- Actions: estimate ---------- */
+function smCalcEstInput(field, el) {
+  var data = smCalcCurrent();
+  data[field] = el.value;
+  smCalcSave(smCalcSiteId, "", false);
+  smCalcRefreshPreview(); // inputs preview ke bahar hain — focus safe hai
+}
+function smCalcToggleAdv(el) { smCalcShowAdv = !!el.checked; smCalcRefreshPreview(); }
+function smCalcScaleInput(el) {
+  smCalcScale = parseInt(el.value, 10) || 90;
+  var lab = document.getElementById("calc-scale-lab");
+  if (lab) lab.textContent = smCalcScale + "%";
+  var inner = document.getElementById("calc-est-inner");
+  if (inner) inner.style.zoom = smCalcScale + "%";
+}
+function smCalcWhatsApp() {
+  var data = smCalcCurrent(), t = smCalcTotals(data);
+  var site = (typeof sites !== "undefined" && sites && sites[smCalcSiteId]) || {};
+  var advText = data.advancePayments.map(function (p) { return "• " + p.date + " - ₹" + Math.round(smCalcNum(p.amount)).toLocaleString("en-IN") + " (" + p.note + ")"; }).join("\n") || "None";
+  var msg = "*SHUKLA MARBLE CONTRACTOR*\n*Labour & Fitting Estimate*\n\n" +
+    "*Site:* " + (data.siteLabel || site.house || "") + "\n" +
+    "*Client:* " + (data.clientName || site.client || "") + "\n" +
+    "*Date:* " + (data.estimateDate || smCalcToday()) + "\n\n-------------------------------\n" +
+    "*Total Area:* " + t.sqft.toFixed(2) + " Sq Ft\n" +
+    "*Total Running Ft:* " + t.rft.toFixed(2) + " Ft\n" +
+    "*Grand Total Estimate:* ₹" + Math.round(t.cost).toLocaleString("en-IN") + "\n\n" +
+    "*Advance Received History:*\n" + advText + "\n" +
+    "*Total Advance:* ₹" + Math.round(t.totalAdvance).toLocaleString("en-IN") + "\n" +
+    "*Balance Due:* ₹" + Math.round(t.balanceDue).toLocaleString("en-IN") + "\n-------------------------------\n" +
+    "Detailed estimate Shukla Marble app se bana hai.";
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+}
+function smCalcPrint() {
+  smCalcSub = "estimate";
+  smCalcRender();
+  document.body.classList.add("smCalcPrinting");
+  var done = function () { document.body.classList.remove("smCalcPrinting"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(function () { window.print(); setTimeout(done, 800); }, 60);
+}
+
+/* ---------- Import / Export ---------- */
+function smCalcStartImport(parsed, sourceLabel) {
+  var list = smCalcNormalizeImport(parsed);
+  if (!list) { smCalcToast("⚠️ Ye purane calculator ki backup file nahi lagti"); return; }
+  smCalcImport = {
+    list: list,
+    targets: list.map(function (imp) { return smCalcAutoMatch(imp); }),
+    modes: list.map(function (imp) {
+      var target = smCalcAutoMatch(imp);
+      return target && smCalcHasData(smCalcData[target]) ? "merge" : "replace";
+    })
+  };
+  smCalcRender();
+  smCalcToast("📥 " + list.length + " site mili (" + sourceLabel + ") — mapping check karo");
+  var root = document.getElementById("calc-root");
+  if (root) root.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function smCalcImportFile(el) {
+  var file = el.files && el.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    try { smCalcStartImport(JSON.parse(ev.target.result), file.name); }
+    catch (e) { smCalcToast("⚠️ File padh nahi payi — sahi JSON backup chuno"); }
+    el.value = "";
+  };
+  reader.onerror = function () { smCalcToast("⚠️ File padhne me error aayi"); el.value = ""; };
+  reader.readAsText(file, "UTF-8");
+}
+function smCalcImportLocal() {
+  try {
+    var raw = localStorage.getItem("calc_sites");
+    if (!raw) { smCalcToast("Is phone par purana calc data nahi mila"); return; }
+    smCalcStartImport(JSON.parse(raw), "is phone ka purana data");
+  } catch (e) { smCalcToast("⚠️ Purana data padh nahi paya"); }
+}
+function smCalcImportTarget(i, el) { if (smCalcImport) { smCalcImport.targets[i] = el.value; smCalcRender(); } }
+function smCalcImportMode(i, el) { if (smCalcImport) smCalcImport.modes[i] = el.value; }
+function smCalcImportCancel() { smCalcImport = null; smCalcRender(); }
+function smCalcImportApply() {
+  if (!smCalcImport || smCalcGuard("importApply")) return;
+  var plan = [];
+  smCalcImport.list.forEach(function (imp, i) {
+    var target = smCalcImport.targets[i];
+    if (target) plan.push({ imp: imp, target: target, mode: smCalcImport.modes[i] || "replace" });
+  });
+  if (!plan.length) { smCalcToast("⚠️ Kam se kam ek site ko main site se jodo"); return; }
+  var overwrites = plan.filter(function (p) { return p.mode === "replace" && smCalcHasData(smCalcData[p.target]); });
+  var apply = function () {
+    plan.forEach(function (p) {
+      var imported = smCalcNormalize(p.imp.data);
+      if (!imported.clientName) imported.clientName = p.imp.client || "";
+      if (!imported.siteLabel) imported.siteLabel = "";
+      if (p.mode === "merge" && smCalcData[p.target]) {
+        var cur = smCalcData[p.target];
+        var merged = smCalcNormalize(cur);
+        Object.keys(imported.rates).forEach(function (k) { merged.rates[k] = imported.rates[k]; });
+        imported.items.forEach(function (it) { it.id = smCalcId(); merged.items.push(it); });
+        imported.advancePayments.forEach(function (a) { a.id = smCalcId(); merged.advancePayments.push(a); });
+        Object.keys(imported.sectionAlignments).forEach(function (k) { merged.sectionAlignments[k] = imported.sectionAlignments[k]; });
+        if (imported.notes && merged.notes.indexOf(imported.notes) < 0) merged.notes = (merged.notes ? merged.notes + "\n" : "") + imported.notes;
+        if (!merged.clientName) merged.clientName = imported.clientName;
+        smCalcData[p.target] = merged;
+      } else {
+        smCalcData[p.target] = imported;
+      }
+      smCalcSave(p.target, "purana calculator import (" + p.mode + "): " + p.imp.name, true);
+    });
+    smCalcSiteId = plan[0].target;
+    try { localStorage.setItem("smCalcSiteId", smCalcSiteId); } catch (e) {}
+    smCalcImport = null;
+    smCalcRender();
+    smCalcToast("✅ Import ho gaya — " + plan.length + " site ka data jud gaya");
+  };
+  if (overwrites.length) {
+    var detail = '<div style="font-size:12.5px;font-weight:700;color:#B91C1C;line-height:1.6">' +
+      overwrites.map(function (p) { return "• " + smCalcEsc(smCalcSiteLabel(p.target)) + " ka purana calc data hat jayega"; }).join("<br>") + "</div>";
+    smCalcConfirm("Replace chunne se in sites ka abhi wala calculator data hat jayega. Pakka import karein?", apply, detail);
+  } else apply();
+}
+function smCalcExport(scope) {
+  var ids = scope === "all" ? smCalcSiteIds().filter(function (id) { return smCalcHasData(smCalcData[id]) || id === smCalcSiteId; }) : [smCalcEnsureSite()];
+  ids = ids.filter(Boolean);
+  if (!ids.length) { smCalcToast("Export karne ke liye data nahi hai"); return; }
+  var arr = ids.map(function (id) {
+    var site = (typeof sites !== "undefined" && sites && sites[id]) || {};
+    var d = smCalcDataFor(id);
+    return {
+      id: id, name: site.house || smCalcSiteLabel(id), client: d.clientName || site.client || "",
+      address: site.address || "", notes: d.notes, terms: d.terms, createdDate: d.estimateDate,
+      estimateDate: d.estimateDate, rates: d.rates, items: d.items,
+      advancePayments: d.advancePayments, sectionAlignments: d.sectionAlignments, template: d.template
+    };
+  });
+  var blob = new Blob([JSON.stringify(arr, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "shukla_marble_calculator_backup_" + smCalcToday() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  smCalcToast("📤 Backup download ho gaya (" + arr.length + " site)");
+}
+
+/* ---------- Globals (inline onclick ke liye) ---------- */
+window.smCalcRender = smCalcRender;
+window.smCalcReset = smCalcReset;
+window.smCalcOnData = smCalcOnData;
+window.smCalcOnSites = smCalcOnSites;
+window.smCalcSave = smCalcSave;
+window.smCalcSetSite = smCalcSetSite;
+window.smCalcSetSub = smCalcSetSub;
+window.smCalcFormInput = smCalcFormInput;
+window.smCalcDimInput = smCalcDimInput;
+window.smCalcAddDimRow = smCalcAddDimRow;
+window.smCalcRemoveDimRow = smCalcRemoveDimRow;
+window.smCalcSearchInput = smCalcSearchInput;
+window.smCalcFilterInput = smCalcFilterInput;
+window.smCalcCatInput = smCalcCatInput;
+window.smCalcAdvInput = smCalcAdvInput;
+window.smCalcVerify = smCalcVerify;
+window.smCalcConfirmAdd = smCalcConfirmAdd;
+window.smCalcCloseModal = smCalcCloseModal;
+window.smCalcConfirmYes = smCalcConfirmYes;
+window.smCalcPromptYes = smCalcPromptYes;
+window.smCalcEditItem = smCalcEditItem;
+window.smCalcEditRecalc = smCalcEditRecalc;
+window.smCalcSaveEdit = smCalcSaveEdit;
+window.smCalcMoveItem = smCalcMoveItem;
+window.smCalcDeleteItem = smCalcDeleteItem;
+window.smCalcRenameSection = smCalcRenameSection;
+window.smCalcRenameSub = smCalcRenameSub;
+window.smCalcAlign = smCalcAlign;
+window.smCalcCopySection = smCalcCopySection;
+window.smCalcCopySub = smCalcCopySub;
+window.smCalcDeleteSection = smCalcDeleteSection;
+window.smCalcDeleteSub = smCalcDeleteSub;
+window.smCalcQuickAdd = smCalcQuickAdd;
+window.smCalcMoveSub = smCalcMoveSub;
+window.smCalcRateInput = smCalcRateInput;
+window.smCalcAddCategory = smCalcAddCategory;
+window.smCalcDeleteCategory = smCalcDeleteCategory;
+window.smCalcAdvAdd = smCalcAdvAdd;
+window.smCalcAdvDelete = smCalcAdvDelete;
+window.smCalcDeleteData = smCalcDeleteData;
+window.smCalcEstInput = smCalcEstInput;
+window.smCalcToggleAdv = smCalcToggleAdv;
+window.smCalcScaleInput = smCalcScaleInput;
+window.smCalcWhatsApp = smCalcWhatsApp;
+window.smCalcPrint = smCalcPrint;
+window.smCalcImportFile = smCalcImportFile;
+window.smCalcImportLocal = smCalcImportLocal;
+window.smCalcImportTarget = smCalcImportTarget;
+window.smCalcImportMode = smCalcImportMode;
+window.smCalcImportCancel = smCalcImportCancel;
+window.smCalcImportApply = smCalcImportApply;
+window.smCalcExport = smCalcExport;
+/* Test hooks (parent ke smoke test ke liye) */
+window.__smCalcTest = {
+  parseDim: smCalcParseDim, amountInWords: smCalcAmountInWords, totals: smCalcTotals,
+  grouped: smCalcGrouped, normalize: smCalcNormalize, normalizeImport: smCalcNormalizeImport,
+  forSave: smCalcForSave, defaultData: smCalcDefaultData
+};
+smCalcInjectCss();
+})();
+/* ===== END SM CALC MERGE v1 ===== */
+
+</script>
 </body></html>
