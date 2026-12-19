@@ -1185,12 +1185,6 @@ img, canvas, svg, video { max-width: 100%; }
 
 .bk-row { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; cursor: pointer; }
 .bk-row:active { background: #F8FAFC; }
-
-/* Zoom band (Anubhav, 2026-12-19): pinch/double-tap zoom aur input-focus auto-zoom roko.
-   Scroll (pan-x/pan-y) aur tables ka horizontal scroll chalta rahega. */
-html,body{touch-action:pan-x pan-y}
-button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea{font-size:16px!important}
 </style>
 <style>.sm-edit-ov{display:none;position:fixed;inset:0;z-index:990;background:rgba(15,23,42,.55);align-items:flex-start;justify-content:center;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sm-edit-ov.show{display:flex}
@@ -1230,6 +1224,12 @@ header,[id^="t-"]{max-width:720px;margin-left:auto;margin-right:auto}
 .sm-field-wrap .input{width:100%}
 .hz-tile{min-height:84px!important;padding:12px!important}
 .hz-tile.t-wa{min-height:72px!important}
+
+/* Zoom band (Anubhav, 2026-12-19): pinch/double-tap zoom aur input-focus auto-zoom roko.
+   Scroll (pan-x/pan-y) aur tables ka horizontal scroll chalta rahega. */
+html,body{touch-action:pan-x pan-y}
+button,a,input,select,textarea,label,[onclick]{touch-action:manipulation}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),select,textarea{font-size:16px!important}
 #t-a .a4-wrapper{justify-content:center!important;overflow-x:auto;touch-action:pan-x pan-y}
 #t-a .a4-sheet{transform-origin:top center}
 .sm-delete-hidden{display:none!important}
@@ -10867,9 +10867,6 @@ function installApp() {
   smInstallEvt.userChoice.finally(() => { smInstallEvt = null; const btn = document.getElementById("installBtn"); if (btn) btn.style.display = "none"; });
 }
 window.installApp = installApp;
-
-// Zoom band: iOS Safari pinch gesture roko (viewport user-scalable=no ko kabhi ignore karta hai)
-document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
 // SW: is file ke saath sw.js nahi milta — purana service worker stale (purana) app dikha sakta hai, isliye unregister + uska cache saaf karo
 if ("serviceWorker" in navigator) {
   try {
@@ -11615,7 +11612,8 @@ function bootstrap() {
   initFirebase();
 }
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootstrap);
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener("DOMContentLoaded", bootstrap);
 } else {
   bootstrap();
 }
@@ -14011,8 +14009,19 @@ function smCalcInjectCss() {
     ".calc-kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}",
     ".calc-kpi-lab{font-size:11px;font-weight:800;color:#64748B}",
     ".calc-kpi-val{font-size:18px;font-weight:900;color:var(--ink);margin-top:2px}",
-    ".calc-subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}",
-    ".calc-subtab{white-space:nowrap;border:1.5px solid var(--line);background:#fff;color:#475569;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer}",
+    ".calc-subtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}",
+    ".calc-subtab{min-width:0;white-space:normal;overflow-wrap:break-word;text-align:center;line-height:1.3;border:1.5px solid var(--line);background:#fff;color:#475569;border-radius:14px;padding:9px 2px!important;font-size:12.5px!important;font-weight:800;cursor:pointer}",
+    ".calc-backup-toggle{padding:6px 12px!important;font-size:12px!important;border-radius:999px;line-height:1.3}",
+    ".calc-backup-menu{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}",
+    ".calc-backup-menu.open{display:flex}",
+    ".calc-backup-menu .calc-btn{padding:7px 10px!important;font-size:12px!important;border-radius:999px;line-height:1.3}",
+    ".calc-lab{overflow-wrap:break-word;line-height:1.35}",
+    ".calc-kpi{min-width:0}.calc-kpi-val{overflow-wrap:break-word}.calc-kpi-lab{overflow-wrap:break-word;line-height:1.35}",
+    ".calc-total-row>span{min-width:0;overflow-wrap:break-word}.calc-total-row>b,.calc-total-row>span:last-child{flex:0 0 auto}",
+    ".calc-sec-name,.calc-sub-name{overflow-wrap:anywhere}",
+    ".calc-est-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.calc-est-wrap table{min-width:520px}",
+    "@media(max-width:560px){.calc-table{min-width:480px;font-size:12.5px}.calc-table th,.calc-table td{padding:7px 6px;overflow-wrap:break-word}}",
+    "@media print{.calc-est-wrap{overflow:visible}.calc-est-wrap table{min-width:0}}",
     ".calc-subtab.on{background:var(--ink);color:#F0E6CC;border-color:var(--ink)}",
     ".calc-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}",
     ".calc-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}",
@@ -14075,12 +14084,14 @@ function smCalcRender() {
     '<div style="margin-top:10px"><label class="calc-lab" for="calc-site-sel">🏠 साइट चुनो (पूरा site bhi milegi)</label>' +
     '<select id="calc-site-sel" class="calc-inp" data-sm-enhanced="1" onchange="smCalcSetSite(this.value)">' +
     ids.map(function (id) { return smCalcOpt(id, smCalcSiteLabel(id), siteId); }).join("") + "</select></div>" +
-    '<div class="calc-row" style="margin-top:10px">' +
+    '<div style="margin-top:8px;text-align:right">' +
+    '<button type="button" class="calc-btn calc-backup-toggle" aria-expanded="false" onclick="var m=document.getElementById(\'calc-backup-menu\');var o=m.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',o)">💾 Backup / Import ▾</button>' +
+    '<div class="calc-backup-menu" id="calc-backup-menu">' +
     '<label class="calc-btn" style="cursor:pointer">📥 पुराना Backup Import<input id="calc-import-file" type="file" accept=".json,application/json" data-sm-enhanced="1" style="display:none" onchange="smCalcImportFile(this)"></label>' +
     (hasLocal ? '<button type="button" class="calc-btn" onclick="smCalcImportLocal()">📲 इस फोन का पुराना Calc Data</button>' : "") +
     '<button type="button" class="calc-btn" onclick="smCalcExport(\'current\')">📤 इस Site का Backup</button>' +
     '<button type="button" class="calc-btn" onclick="smCalcExport(\'all\')">📤 सभी Sites का Backup</button>' +
-    "</div></div>";
+    "</div></div></div>";
 
   if (smCalcImport) html += smCalcImportHtml();
 
@@ -14090,8 +14101,8 @@ function smCalcRender() {
     '<div class="calc-kpi"><div class="calc-kpi-lab">💵 कुल लागत</div><div class="calc-kpi-val" id="calc-kpi-cost" style="color:#15803D">' + smCalcRs(t.cost) + "</div></div>" +
     '<div class="calc-kpi"><div class="calc-kpi-lab">📌 बैलेंस बाकी</div><div class="calc-kpi-val" id="calc-kpi-balance" style="color:#DC2626">' + smCalcRs(t.balanceDue) + "</div></div></div>";
 
-  var subs = [["measurements", "📐 Measurements (" + data.items.length + ")"], ["rates", "💰 Rate Card (" + cats.length + ")"],
-              ["summary", "📊 Summary & Advances"], ["estimate", "📄 Estimate"]];
+  var subs = [["measurements", "📐 माप (" + data.items.length + ")"], ["rates", "💰 Rate (" + cats.length + ")"],
+              ["summary", "📊 Summary"], ["estimate", "📄 Estimate"]];
   html += '<div class="calc-subtabs calc-noprint">' + subs.map(function (s) {
     return '<button type="button" class="calc-subtab' + (smCalcSub === s[0] ? " on" : "") + '" onclick="smCalcSetSub(\'' + s[0] + '\')">' + s[1] + "</button>";
   }).join("") + "</div>";
@@ -14270,7 +14281,7 @@ function smCalcEstimatePreviewHtml(data, t, siteId) {
   if (!data.items.length) {
     html += '<div class="calc-empty">Estimate khali hai — pehle Measurements me entry jodo.</div>';
   } else {
-    html += "<table><thead><tr><th>Label</th><th>Item</th><th>Dimension</th><th>Qty</th><th>Rate</th><th>रकम</th></tr></thead><tbody>";
+    html += '<div class="calc-est-wrap"><table><thead><tr><th>Label</th><th>Item</th><th>Dimension</th><th>Qty</th><th>Rate</th><th>रकम</th></tr></thead><tbody>';
     groups.forEach(function (sec) {
       var align = data.sectionAlignments[sec.name] || "left";
       html += '<tr class="calc-est-sec"><td colspan="6" style="text-align:' + align + '">' + smCalcEsc(sec.name) + "</td></tr>";
@@ -14288,7 +14299,7 @@ function smCalcEstimatePreviewHtml(data, t, siteId) {
           " SqFt<br>" + smCalcFmt(sub.rft) + " RFT</td><td></td><td>" + smCalcRs(sub.cost) + "</td></tr>";
       });
     });
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
   }
   html += '<div style="margin-top:12px">' +
     '<div class="calc-total-row"><span>कुल एरिया / रनिंग</span><b>' + smCalcFmt(t.sqft) + " Sq Ft · " + smCalcFmt(t.rft) + " RFT</b></div>" +
