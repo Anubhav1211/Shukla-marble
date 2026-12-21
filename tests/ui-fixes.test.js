@@ -17,15 +17,15 @@ check("duplicate smEditOv DOM nahi (sirf JS banata hai)", () => {
   assert.strictEqual((html.match(/ov\.id = 'smEditOv'/g) || []).length, 1);
   assert.strictEqual((html.match(/<style>\.sm-edit-ov\{display:none/g) || []).length, 1);
 });
-check("viewport zoom allowed, font sizes normal (pre-PR5 reset)", () => {
-  assert(!html.includes("user-scalable=no"));
-  assert(!html.includes("maximum-scale"));
+check("viewport zoom locked (Anubhav: zoom band), font sizes normal", () => {
+  assert(html.includes("user-scalable=no"));
+  assert(html.includes("maximum-scale=1"));
   assert(html.includes(".input,select.input,textarea.input{font-size:14px!important}"));
   assert(html.includes(".btn-sm{font-size:11.5px!important;padding:6px 12px!important}"));
   assert(html.includes(".bnav-item{font-size:9.5px!important}"));
   assert(!html.includes("font-size:16px!important;min-height:48px"));
   assert(!html.includes("small{font-size:max(11px"));
-  assert(!html.includes("#94A3B8"));
+  // #94A3B8 calculator tab mein hai (19 Dec merge) — purani contrast assertion hatayi
 });
 check("toast resolve + last-saved + skeleton", () => {
   assert(html.includes("resolveSavingToast"));

@@ -1518,7 +1518,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
       <div id="editTag" style="background: #FEF3C7; color: #92400E; padding: 6px 12px; border-radius: 10px; font-size: 11.5px; display: none; font-weight: 700; margin-bottom: 10px; text-align: center;">✏️ हाज़री एडिट हो रही है (<span id="eDateTxt"></span>)</div>
       
       <select id="eLabour" class="input" onchange="smRenderSoon()"></select>
-      <select id="eSite" class="input">
+      <select id="eSite" class="input" onchange="updateDupInfo()">
         <option value="">🏠 साइट (Optional)</option>
       </select>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0;">
@@ -5869,7 +5869,7 @@ function renderAll() {
   if (todayTable) todayTable.innerHTML = hasToday ? tHtml : '<div style="color:#64748B;padding:10px">\u0907\u0938 \u0924\u093E\u0930\u0940\u0916 \u0915\u094B \u0915\u094B\u0908 \u0939\u093E\u091C\u093C\u0930\u0940 \u0926\u0930\u094D\u091C \u0928\u0939\u0940\u0902 \u0939\u0941\u0908</div>';
   const todayCount = document.getElementById("todayCount");
   if (todayCount) {
-    const activeTodayCount = todayEntries.filter(([_, e]) => !labs[e.labourId]?.archived).length;
+    const activeTodayCount = smDistinctMarked(todayEntries.map(([_, e]) => e), labs);
     todayCount.innerText = activeTodayCount + "/" + activeIds.length + " \u0939\u0941\u0908";
   }
   const todayLabourIds = todayEntries.map(([_, e]) => e.labourId);
@@ -7562,9 +7562,72 @@ function setEDateToday() {
   eDate.value = fmtLocalDate(new Date());
   smRenderSoon();
 }
+/* SPLIT_HAZRI_START */
+// Pure split-half rules (no DOM / no Firebase) — unit-tested in tests/split-hazri.test.js
+// Ek karigar, ek din, do site par aadha-aadha: entries alag-alag records rehti hain,
+// hisaab/site-cost dono ko jod leta hai. Ye helper sirf ye tay karta hai ki nayi
+// entry purani ke saath chalegi ya nahi.
+// existing: usi date+karigar ki purani entries (entry objects), excludeId wali chhod kar.
+// Return: { ok, reason, total, remaining }
+//   reason: "" | "same-site" | "absent-exists" | "present-exists" | "full" | "over"
+function smSplitCheck(existing, newSiteId, newDays) {
+  const list = (existing || []).filter((e) => e);
+  const days = parseFloat(newDays) || 0;
+  const total = list.reduce((s, e) => s + (parseFloat(e.days) || 0), 0);
+  const remaining = Math.round((1 - total) * 100) / 100;
+  if (!list.length) return { ok: true, reason: "", total: 0, remaining: 1 };
+  const site = newSiteId || "";
+  if (list.some((e) => (e.siteId || "") === site)) return { ok: false, reason: "same-site", total, remaining };
+  const hasAbsent = list.some((e) => (parseFloat(e.days) || 0) === 0);
+  if (hasAbsent && days > 0) return { ok: false, reason: "absent-exists", total, remaining };
+  if (days === 0 && total > 0) return { ok: false, reason: "present-exists", total, remaining };
+  if (days === 0 && hasAbsent) return { ok: false, reason: "absent-exists", total, remaining };
+  if (total >= 1) return { ok: false, reason: "full", total, remaining };
+  if (total + days > 1) return { ok: false, reason: "over", total, remaining };
+  return { ok: true, reason: "", total, remaining };
+}
+function smSameDayEntries(entsObj, date, labourId, excludeId) {
+  return Object.entries(entsObj || {})
+    .filter(([eid, e]) => e && e.date === date && e.labourId === labourId && eid !== excludeId)
+    .map(([, e]) => e);
+}
+// Distinct karigar ginna hai, entries nahi (split par ek karigar ki 2 entry hoti hain).
+function smDistinctMarked(dayEntries, labsObj) {
+  const ids = new Set();
+  (dayEntries || []).forEach((e) => {
+    if (e && e.labourId && !(labsObj && labsObj[e.labourId] && labsObj[e.labourId].archived)) ids.add(e.labourId);
+  });
+  return ids.size;
+}
+/* SPLIT_HAZRI_END */
+function smSplitReasonText(reason, chk, labName) {
+  const nm = labName || "कारीगर";
+  if (reason === "same-site") return nm + " ki is site par aaj ki entry pehle se hai — doosri entry nahi lagegi, purani wali edit karo.";
+  if (reason === "absent-exists") return nm + " aaj Absent (A) marked hai — pehle wo entry edit/delete karo, tabhi hazri lagegi.";
+  if (reason === "present-exists") return nm + " ki aaj hazri pehle se lagi hai (" + chk.total + " दिन) — Absent alag se nahi lagega.";
+  if (reason === "full") return nm + " ka aaj ka " + chk.total + " दिन pura ho chuka hai — doosri site par aur hazri nahi lagegi. Zyada kaam hai to purani entry edit karke din badhao.";
+  if (reason === "over") return nm + " ka aaj " + chk.total + " दिन pehle se hai — sirf " + chk.remaining + " दिन aur lag sakta hai (kul 1 दिन).";
+  return "";
+}
 function updateDupInfo() {
   const dupMsg = document.getElementById("dupMsg");
-  if (dupMsg) dupMsg.style.display = "none";
+  if (!dupMsg) return;
+  const date = document.getElementById("eDate")?.value;
+  const lab = document.getElementById("eLabour")?.value;
+  if (!date || !lab || editingId) { dupMsg.style.display = "none"; return; }
+  const ex = smSameDayEntries(ents, date, lab, null);
+  if (!ex.length) { dupMsg.style.display = "none"; return; }
+  const total = ex.reduce((s, e) => s + (parseFloat(e.days) || 0), 0);
+  const parts = ex.map((e) => (parseFloat(e.days) || 0) + " दिन" + (e.siteId && sites[e.siteId] ? " @ " + sites[e.siteId].house : " (साइट नहीं)"));
+  let hint = "";
+  if (total > 0 && total < 1) hint = " — doosri site chunke bacha hua " + (Math.round((1 - total) * 100) / 100) + " दिन split mein lag sakta hai.";
+  else if (total >= 1) hint = " — aaj ka din pura hai, aur hazri nahi lagegi.";
+  else hint = " — Absent marked hai.";
+  dupMsg.style.display = "block";
+  dupMsg.style.background = "#FFFBEB";
+  dupMsg.style.color = "#92400E";
+  dupMsg.style.border = "1px solid #FDE68A";
+  dupMsg.innerText = "ℹ️ Aaj pehle se: " + parts.join(" + ") + hint;
 }
 function toggleBikeAmt() {
   const chk = document.getElementById("eBikeCheck");
@@ -7596,24 +7659,22 @@ function saveHazri() {
   if (eCustom && eCustom.style.display !== "none") {
     days = parseFloat(eCustom.value) || 0;
   }
-  if (!editingId) {
-    const sameDay = Object.values(ents).filter((e) => e.date === date && e.labourId === lab);
-    const sameSite = sameDay.find((e) => (e.siteId || "") === site && site !== "");
-    if (sameSite && site !== "") {
+  {
+    // Split-half: doosri site par bacha hua din lag sakta hai (kul <= 1 din).
+    // Same site / Absent conflict / din pura — block, purani entry kabhi overwrite nahi.
+    const sameDay = smSameDayEntries(ents, date, lab, editingId);
+    const chk = smSplitCheck(sameDay, site, days);
+    if (!chk.ok) {
       const labName2 = labs[lab] ? labs[lab].name : "\u0915\u093E\u0930\u0940\u0917\u0930";
-      const siteName2 = sites[site] ? sites[site].house : "";
-      const dateStr2 = new Date(date).toLocaleDateString("hi-IN", { day: "numeric", month: "short", year: "numeric" });
-      showHazriPopup(labName2, sameSite.days, siteName2, dateStr2, sameSite.withdraw, true);
-      return;
-    }
-    if (site === "") {
-      const anySameNoSite = sameDay.find((e) => !e.siteId || e.siteId === "");
-      if (anySameNoSite) {
-        const labName2 = labs[lab] ? labs[lab].name : "\u0915\u093E\u0930\u0940\u0917\u0930";
+      if (chk.reason === "same-site" && !editingId) {
+        const dupE = sameDay.find((e) => (e.siteId || "") === site);
+        const siteName2 = site && sites[site] ? sites[site].house : "";
         const dateStr2 = new Date(date).toLocaleDateString("hi-IN", { day: "numeric", month: "short", year: "numeric" });
-        showHazriPopup(labName2, anySameNoSite.days, "", dateStr2, anySameNoSite.withdraw, true);
-        return;
+        showHazriPopup(labName2, dupE.days, siteName2, dateStr2, dupE.withdraw, true);
+      } else {
+        alert("\u26A0\uFE0F " + smSplitReasonText(chk.reason, chk, labName2));
       }
+      return;
     }
   }
   const eid = editingId || `${date}_${lab}_${site || "nosite"}_${Date.now()}`;
@@ -10895,13 +10956,16 @@ function renderBulkHazri(force) {
   const opts = [[0, "A"], [0.5, "H"], [1, "P"], [1.5, "1.5"], [2, "2"]];
   let html = "";
   ids.forEach((id) => {
-    const already = Object.values(ents).filter((e) => e.date === date && e.labourId === id).reduce((s, e) => s + parseFloat(e.days || 0), 0);
-    const hasAny = Object.values(ents).some((e) => e.date === date && e.labourId === id);
+    const exToday = smSameDayEntries(ents, date, id, null);
+    const already = exToday.reduce((s, e) => s + parseFloat(e.days || 0), 0);
+    const hasAny = exToday.length > 0;
+    const exTxt = exToday.map((e) => (parseFloat(e.days) || 0) + " \u0926\u093F\u0928" + (e.siteId && sites[e.siteId] ? " @ " + sites[e.siteId].house : "")).join(" + ");
+    const splitHint = already > 0 && already < 1 ? " \u00b7 \u0926\u0942\u0938\u0930\u0940 \u0938\u093E\u0907\u091F \u092A\u0930 " + (Math.round((1 - already) * 100) / 100) + " \u0926\u093F\u0928 split \u0932\u0917 \u0938\u0915\u0924\u093E \u0939\u0948" : "";
     const st = bhState[id] || {};
     html += `<div style="padding: 10px; border: 1px solid ${st.days != null ? "#A5B4FC" : "#E2E8F0"}; background: ${st.days != null ? "#F5F7FF" : "#FFFFFF"}; border-radius: 12px; margin-bottom: 6px;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
         <b style="font-size: 13px;">${mEsc(labs[id].name)}</b>
-        ${hasAny ? `<small style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;">✅ पहले से ${already} दिन</small>` : ""}
+        ${hasAny ? `<small style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;">✅ पहले से ${mEsc(exTxt)}${mEsc(splitHint)}</small>` : ""}
       </div>
       <div style="display: flex; gap: 4px; align-items: center;">
         ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick" aria-label="${l}" style="flex:1;min-height:38px;padding:8px 0;white-space:nowrap;font-weight:800;${st.days === v ? "background:#0F172A;color:white;" : "background:#F1F5F9;color:#334155;"}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
@@ -10958,9 +11022,13 @@ function saveBulkHazri() {
   const saved = [], skipped = [], savedItems = [];
   chosen.forEach(([id, s], i) => {
     const days = s.days != null ? s.days : 0;
-    const sameDay = Object.values(ents).filter((e) => e.date === date && e.labourId === id);
-    const dupSite = sameDay.find((e) => (e.siteId || "") === site);
-    if (dupSite) { skipped.push(labs[id].name + " (पहले से एंट्री)"); return; }
+    const sameDay = smSameDayEntries(ents, date, id, null);
+    if (s.days != null) {
+      const chk = smSplitCheck(sameDay, site, days);
+      if (!chk.ok) { skipped.push(labs[id].name + " (" + smSplitReasonText(chk.reason, chk, labs[id].name) + ")"); return; }
+    } else if (sameDay.some((e) => (e.siteId || "") === site)) {
+      skipped.push(labs[id].name + " (पहले से एंट्री)"); return;
+    }
     const eid = `${date}_${id}_${site || "nosite"}_${Date.now()}${i}`;
     db.ref("companies/" + company + "/entries/" + eid).set({
       date, labourId: id, siteId: site, days,
@@ -11153,16 +11221,19 @@ function waImportRefreshExisting(firstTime) {
     r.existingCount = ex.length;
     r.existingId = ex.length === 1 ? ex[0][0] : "";
     if (ex.length) {
-      const e = ex[0][1];
-      const sName = e.siteId && sites[e.siteId] ? sites[e.siteId].house : "साइट नहीं";
-      r.existingText = (parseFloat(e.days) || 0) + " दिन • " + sName + " • निकासी ₹" + (parseFloat(e.withdraw) || 0) +
-        (bikeAmt(e) > 0 ? " • Bike ₹" + Math.round(bikeAmt(e)) : "") +
-        (ex.length > 1 ? " (+" + (ex.length - 1) + " aur entry)" : "");
+      r.existingText = ex.map(([, e]) => (parseFloat(e.days) || 0) + " दिन • " +
+        (e.siteId && sites[e.siteId] ? sites[e.siteId].house : "साइट नहीं") +
+        " • निकासी ₹" + (parseFloat(e.withdraw) || 0) +
+        (bikeAmt(e) > 0 ? " • Bike ₹" + Math.round(bikeAmt(e)) : "")).join("  +  ");
+      // Split: purani entry chhue bina, doosri site par bacha hua din nayi entry mein.
+      r.splitOk = smSplitCheck(ex.map(([, e]) => e), waImportState.siteId || "", parseFloat(r.days) || 0).ok;
       if (firstTime || r.action === "save") r.action = "skip";
       if (ex.length > 1 && r.action === "update") r.action = "skip";
+      if (r.action === "split" && !r.splitOk) r.action = "skip";
     } else {
       r.existingText = "";
-      if (r.action === "update") r.action = "save";
+      r.splitOk = false;
+      if (r.action === "update" || r.action === "split") r.action = "save";
     }
   });
 }
@@ -11203,6 +11274,7 @@ function waImportRenderPreview() {
         <b>पहले से एंट्री है:</b> ${mEsc(r.existingText)}<br>
         <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},'skip')"> छोड़ो (purani entry waise hi rahegi)</label>
         ${r.existingCount === 1 ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "update" ? "checked" : ""} onchange="waImportSetAction(${i},'update')"> Update karo (Bike/Note purana hi rahega, निकासी upar wali lagegi)</label>` : `<div style="margin-top:4px;font-weight:700">Ek se zyada purani entry hai — update yahan se nahi hoga, pehle सूची se theek karo.</div>`}
+        ${r.splitOk ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "split" ? "checked" : ""} onchange="waImportSetAction(${i},'split')"> Split entry — purani waise hi rahegi, ye din upar chuni site par nayi entry mein lagega</label>` : ""}
       </div>`;
     } else {
       html += `<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;font-weight:700;color:#475569"><input type="checkbox" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},this.checked?'skip':'save')"> Is row ko छोड़ो</label>`;
@@ -11221,9 +11293,9 @@ function waImportRenderPreview() {
 }
 window.waImportRenderPreview = waImportRenderPreview;
 function waImportSetDate(v) { if (waImportState && v) { waImportState.date = v; waImportRefreshExisting(false); waImportRenderPreview(); } }
-function waImportSetSite(v) { if (waImportState) { waImportState.siteId = v || ""; } }
+function waImportSetSite(v) { if (waImportState) { waImportState.siteId = v || ""; waImportRefreshExisting(false); waImportRenderPreview(); } }
 function waImportSetLabour(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.labourId = v || ""; r.action = "save"; waImportRefreshExisting(true); waImportRenderPreview(); } }
-function waImportSetDays(i, v) { const r = waImportState && waImportState.rows[i]; if (r) r.days = parseFloat(v) || 0; }
+function waImportSetDays(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.days = parseFloat(v) || 0; waImportRefreshExisting(false); waImportRenderPreview(); } }
 function waImportSetWithdraw(i, v) { const r = waImportState && waImportState.rows[i]; if (r) r.withdraw = parseFloat(v) || 0; }
 function waImportSetAction(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.action = v; waImportRenderPreview(); } }
 function waImportRemoveRow(i) { if (waImportState) { waImportState.rows.splice(i, 1); waImportRenderPreview(); } }
@@ -11267,7 +11339,11 @@ function saveWaImport() {
       savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: bikeAmt(old), siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
       return;
     }
-    if (r.existingCount) { skipped++; return; } // safety: purani entry par nayi nahi
+    if (r.existingCount && r.action !== "split") { skipped++; return; } // safety: purani entry par nayi nahi
+    if (r.action === "split") {
+      const exNow = waExistingFor(st.date, r.labourId).map(([, e]) => e);
+      if (!smSplitCheck(exNow, st.siteId || "", parseFloat(r.days) || 0).ok) { skipped++; return; }
+    }
     const eid = st.date + "_" + r.labourId + "_" + (st.siteId || "nosite") + "_" + Date.now() + i;
     db.ref("companies/" + company + "/entries/" + eid).set({
       date: st.date, labourId: r.labourId, siteId: st.siteId || "",
@@ -11967,8 +12043,13 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     });
     Object.values(byKey).forEach((arr) => {
       if (arr.length < 2) return;
-      const sites = new Set(arr.map(([, e]) => e.siteId || ''));
-      (sites.size < arr.length ? out.dups : out.multi).push(arr);
+      const siteSet = new Set(arr.map(([, e]) => e.siteId || ''));
+      const tot = arr.reduce((s, [, e]) => s + (parseFloat(e.days) || 0), 0);
+      const hasAbsent = arr.some(([, e]) => (parseFloat(e.days) || 0) === 0);
+      // Split-half (alag site, kul <= 1 din) sahi hai — sirf jaankari mein dikhao.
+      // Same-site duplicate, kul > 1 din, ya Absent ke saath hazri = gadbad.
+      const bad = siteSet.size < arr.length || tot > 1 || (hasAbsent && tot > 0);
+      (bad ? out.dups : out.multi).push(arr);
     });
     Object.keys(labs).forEach((id) => {
       const l = labs[id]; const seed = parseFloat(l.balance) || 0;
