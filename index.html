@@ -15153,6 +15153,52 @@ body.smx .bnav-item:active{transform:scale(.93)}
 /* Popups glass */
 body.smx .popup-overlay>div,body.smx .sm-edit-box,body.smx .kp-box{background:rgba(255,253,249,.94)!important;border:1px solid var(--smx-line)!important;border-radius:28px!important;box-shadow:0 30px 60px rgba(100,80,50,.3)!important}
 @media(max-width:380px){.smx-big{font-size:25px}.smx-greet h1{font-size:21px}.smx-logo{width:62px;height:62px;flex-basis:62px}.smx-thumb{width:84px;height:84px;flex-basis:84px}}
+
+/* v5 defect fixes + full-tab spatial family */
+.smx-head-r{gap:8px}.smx-head-btns{display:flex;gap:8px;align-items:center}
+.smx-row{padding:9px 2px;gap:11px}.smx-av{width:44px;height:44px;flex-basis:44px;font-size:14px}.smx-p{width:38px;height:38px;flex-basis:38px;font-size:15px}
+body.smx .bnav-item{flex:1 1 0;min-width:0;min-height:58px;padding:6px 1px!important}
+body.smx .bnav-item .tl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9.5px;letter-spacing:-.2px;line-height:1.15}
+body.smx .bnav-item .ti svg{width:22px;height:22px}
+.smx-hero.smx-loading .smx-big,.smx-hero.smx-loading .smx-sub,.smx-hero.smx-loading #smxWorkName,.smx-hero.smx-loading #smxWorkMeta{color:transparent!important;background:linear-gradient(90deg,#e9dfca 25%,#f7efdd 50%,#e9dfca 75%);background-size:200% 100%;animation:smxShim 1.2s infinite;border-radius:8px;min-height:1em}
+.smx-hero.smx-loading .smx-ring{opacity:.25}
+@keyframes smxShim{to{background-position:-200% 0}}
+body.smx #t-r .card,body.smx #t-x .card,body.smx #t-m .card,body.smx #t-e .card,body.smx #t-l .card,body.smx #t-c .card{border-radius:28px!important}
+body.smx #t-r h3,body.smx #t-x h3,body.smx #t-m h3,body.smx #t-e h3,body.smx #t-l h3{letter-spacing:-.3px;color:var(--smx-ink)}
+body.smx .hs-nav,body.smx .hs-filter-btn,body.smx .hs-cal-btn{background:rgba(255,255,255,.88)!important;border:1px solid rgba(185,138,62,.32)!important;border-radius:16px!important;color:var(--smx-ink)!important;box-shadow:0 6px 16px rgba(120,95,60,.12);font-weight:800}
+body.smx table{border-collapse:separate;border-spacing:0}
+body.smx th{background:rgba(243,234,217,.9)!important;color:#3d382f!important}
+body.smx td,body.smx th{border-color:rgba(185,138,62,.18)!important}
+body.smx select.input,body.smx input.input{box-shadow:inset 0 1px 0 #fff}
+body.smx .btn-sm{border-radius:12px!important}
+body.smx #hsAll>div,body.smx #faLedgerBooks>div{border-radius:22px!important}
+body.smx #t-a{max-width:720px;margin:0 auto;width:100%}
+body.smx #t-a>header{background:var(--smx-glass)!important;border:1px solid var(--smx-line)!important;border-radius:28px;margin:12px 16px 0;box-shadow:var(--smx-shadow);color:var(--smx-ink)!important;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+body.smx #t-a>header h1{color:var(--smx-ink)!important}
+body.smx #t-a .main-layout{max-width:720px;margin:0 auto;padding:0 16px}
+body.smx #agNLeftPanel{background:var(--smx-glass)!important;border:1px solid var(--smx-line)!important;border-radius:28px!important;box-shadow:var(--smx-shadow);margin-top:13px;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+body.smx #t-a .a4-wrapper{justify-content:center!important;margin:0 auto}
+body.smx #t-a .a4-sheet{margin:0 auto;transform-origin:top center!important}
+body.smx .popup-overlay{align-items:center;justify-content:center}
+body.smx .popup-overlay>div{max-width:min(94vw,560px);max-height:88dvh;overflow:auto;margin:auto}
+@media(max-width:380px){body.smx .bnav-item .tl{font-size:8.8px}.smx-greet h1{white-space:normal}}
+
+/* alignment + animation polish */
+.smx-greet h1{font-size:22px;white-space:normal;line-height:1.15}
+.smx-logo{width:64px;height:64px;flex-basis:64px}.smx-logo b{font-size:26px}
+.smx-thumb{width:88px;height:88px;flex-basis:88px}.smx-arrow{width:42px;height:42px;flex-basis:42px}
+.smx-stats{gap:10px}.smx-stat{padding:14px 12px}.smx-big{font-size:28px}
+.smx-hero .smx-stat:first-child{padding-right:58px}
+body.smx .card{margin-left:16px;margin-right:16px}
+body.smx .sm-page-in,body.smx #t-e,body.smx #t-r,body.smx #t-l,body.smx #t-x,body.smx #t-m,body.smx #t-c{animation:smxUp .38s cubic-bezier(.2,.9,.25,1) both}
+body.smx .popup-overlay>div,body.smx .kp-box,body.smx .sm-edit-box{animation:smxPop .28s cubic-bezier(.2,.9,.25,1) both}
+@keyframes smxPop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+body.smx button{transition:transform .15s,box-shadow .15s,background .2s}
+body.smx button:active{transform:scale(.97)}
+body.smx .bnav-item{transition:all .25s cubic-bezier(.2,.9,.25,1)}
+body.smx input,body.smx select,body.smx textarea{transition:border-color .2s,box-shadow .2s}
+body.smx input:focus,body.smx select:focus,body.smx textarea:focus{box-shadow:0 0 0 3px rgba(185,138,62,.22)!important;outline:none}
+@media(prefers-reduced-motion:reduce){body.smx *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{body.smx{background:#fff}body.smx::before,.smx-hero{display:none!important}}
 </style>
 <script>
@@ -15181,7 +15227,7 @@ function build(){
   var now=new Date(),dateStr=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+" • "+now.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
   header.innerHTML='<div class="smx-head"><div class="smx-logo"><b>S</b><small>SHUKLA</small></div>'+
    '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><p>Aaj ka kaam, sab hisaab ke saath.</p><div class="smx-date">• '+esc(dateStr)+'</div></div>'+
-   '<div class="smx-head-r"><span id="smxSyncSlot"></span><span id="smxSetSlot"></span><span id="smxAuthSlot"></span></div></div>';
+   '<div class="smx-head-r"><span id="smxSyncSlot"></span><span class="smx-head-btns"><span id="smxSetSlot"></span><span id="smxAuthSlot"></span></span></div></div>';
   if(sync)document.getElementById("smxSyncSlot").appendChild(sync);
   if(setBtn){setBtn.className="smx-round";setBtn.innerHTML="⚙️";setBtn.title="सेटिंग और बैकअप";document.getElementById("smxSetSlot").appendChild(setBtn)}
   if(auth){auth.dataset.smxAuth="1";document.getElementById("smxAuthSlot").appendChild(auth)}
@@ -15193,7 +15239,7 @@ function build(){
  });
  var dash=document.getElementById("t-d");
  if(dash&&!document.getElementById("smxHero")){
-  var hero=document.createElement("div");hero.className="smx-hero";hero.id="smxHero";
+  var hero=document.createElement("div");hero.className="smx-hero smx-loading";hero.id="smxHero";setTimeout(function(){hero.classList.remove("smx-loading")},7000);
   hero.innerHTML=
   '<div class="smx-stats">'+
    '<div class="smx-stat" onclick="showTab(\'e\')"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><div class="smx-sub" id="smxHazriSub" style="color:#16a34a">• …</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
@@ -15210,10 +15256,14 @@ function build(){
  }
  refresh();
 }
+var _smxLastTab="";
 function refresh(){
  try{
+  var act=document.querySelector(".bnav-item.active");
+  if(act&&act.id!==_smxLastTab){_smxLastTab=act.id;try{act.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}}
   var L=(typeof labs!=="undefined")?labs:{},E=(typeof ents!=="undefined")?ents:{},S=(typeof sites!=="undefined")?sites:{};
   var active=Object.keys(L).filter(function(id){return !L[id].archived});
+  if(active.length||Object.keys(S).length){var _h=document.getElementById("smxHero");if(_h)_h.classList.remove("smx-loading")}
   var t=today(),present={},absent={};
   Object.values(E).forEach(function(e){if(!e||e.date!==t)return;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d;else absent[e.labourId]=e});
   var pIds=Object.keys(present).filter(function(id){return L[id]&&!L[id].archived});
@@ -15232,22 +15282,37 @@ function refresh(){
    document.getElementById("smxHazriList").innerHTML=rows||'<div class="smx-empty">Aaj ki hazri abhi nahi lagi — Hazri tab se lagao</div>';
   }
   var siteIds=Object.keys(S).filter(function(id){return S[id]&&!S[id].deleted});
-  var ongoing=siteIds.filter(function(id){return /chal|ongoing|चालू/i.test(String(S[id].status||"चल रहा"))||!S[id].status});
-  var activeToday={};Object.values(E).forEach(function(e){if(e&&e.date===t&&e.siteId)activeToday[e.siteId]=1});
+  var ongoing=siteIds.filter(function(id){return String(S[id].status||"").indexOf("पूरा")<0});
+  var todayBySite={};
+  Object.values(E).forEach(function(e){if(!e||e.date!==t||!e.siteId||!(parseFloat(e.days)||0))return;var o=todayBySite[e.siteId]||(todayBySite[e.siteId]={workers:{},days:0});o.workers[e.labourId]=1;o.days+=parseFloat(e.days)||0});
+  var ranked=ongoing.slice().sort(function(a,b){var A=todayBySite[a],B=todayBySite[b];var aw=A?Object.keys(A.workers).length:0,bw=B?Object.keys(B.workers).length:0;if(bw!==aw)return bw-aw;return ((B?B.days:0)-(A?A.days:0))});
+  if(!ranked.some(function(id){return todayBySite[id]})&&typeof siteIdsByActivity==="function"){try{var byAct=siteIdsByActivity().filter(function(id){return ongoing.indexOf(id)>=0});if(byAct.length)ranked=byAct}catch(e){}}
   var ss=document.getElementById("smxSites");
-  if(ss){ss.textContent=siteIds.length;document.getElementById("smxSitesSub").textContent=Object.keys(activeToday).length+" active aaj ↗"}
+  if(ss){ss.textContent=siteIds.length;document.getElementById("smxSitesSub").textContent=Object.keys(todayBySite).length+" active aaj ↗"}
   var mon=new Date().toISOString().slice(0,7),prof=null;
   try{if(typeof calcMonthlyTotalProfit==="function")prof=calcMonthlyTotalProfit(mon)}catch(e){}
   if(prof==null){var kt=document.getElementById("kTot");prof=kt?parseFloat(kt.textContent.replace(/[^0-9.-]/g,""))||0:0}
   var pe=document.getElementById("smxProfit");if(pe)pe.textContent=inr(prof);
   var mp=document.getElementById("msPaid"),he=document.getElementById("smxHisaab");if(he&&mp)he.textContent=mp.textContent;
   var kd=document.getElementById("kDena"),pn=document.getElementById("smxPending");if(pn&&kd)pn.textContent=kd.textContent;
-  var w=ongoing[0],wn=document.getElementById("smxWorkName");
-  if(wn&&w){wn.textContent=(S[w].house||"Site")+(S[w].client?" • "+S[w].client:"");
-   document.getElementById("smxWorkSub").textContent=S[w].address||"Chal raha kaam";
-   var onSite=Object.values(E).filter(function(e){return e&&e.date===t&&e.siteId===w}).length;
-   document.getElementById("smxWorkMeta").textContent=onSite+" karigar aaj site par • "+ongoing.length+" sites chal rahi hain";
-   document.getElementById("smxWorkBar").style.width=Math.min(92,30+onSite*9)+"%";}
+  var w=ranked[0],wn=document.getElementById("smxWorkName");
+  if(wn){
+   if(w&&S[w]){
+    var tw=todayBySite[w],wCount=tw?Object.keys(tw.workers).length:0,wDays=tw?tw.days:0;
+    wn.textContent=(S[w].house||"Site")+(S[w].client?" • "+S[w].client:"");
+    document.getElementById("smxWorkSub").textContent=S[w].address||(wCount?"Aaj sabse zyada kaam yahin chal raha hai":"Chal raha kaam");
+    var pct=null,meta=wCount+" karigar aaj site par • "+ongoing.length+" sites chal rahi hain";
+    try{var fe=parseFloat(S[w].finalEstimate)||0;if(fe>0&&typeof calcSite==="function"){var sc=calcSite(w);pct=Math.max(0,Math.min(100,Math.round(sc.received/fe*100)));meta+=" • "+pct+"% payment mil gaya"}}catch(e){}
+    if(pct==null){pct=active.length?Math.round(wCount/active.length*100):0;if(wCount)meta+=" • team ka "+pct+"% yahin hai"}
+    document.getElementById("smxWorkMeta").textContent=meta;
+    document.getElementById("smxWorkBar").style.width=Math.max(wCount?12:4,pct)+"%";
+   }else{
+    wn.textContent="Koi chalti site nahi";
+    document.getElementById("smxWorkSub").textContent="Sites mein nayi site jodo";
+    document.getElementById("smxWorkMeta").textContent=siteIds.length+" sites kul";
+    document.getElementById("smxWorkBar").style.width="4%";
+   }
+  }
   var auth=document.getElementById("authUserBtn");
   if(auth&&auth.textContent&&auth.textContent.length>2)auth.textContent=/[A-Za-z]/.test(auth.textContent.trim()[0]||"")?auth.textContent.trim()[0].toUpperCase():"A";
  }catch(e){}
