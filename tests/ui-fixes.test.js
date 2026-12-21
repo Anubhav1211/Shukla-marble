@@ -96,7 +96,7 @@ check("bulk hazri sticky footer summary+save, modal overflow sticky nahi todta",
 check("logout par ek confirm (smLogout ke andar), menu me dohra nahi", () => {
   assert(html.includes('else if (act === "logout") { smLogout(); }'));
   assert(!html.includes('confirm("Logout karein? Dobara login karna padega.")'));
-  assert(/async function smLogout\(\) \{[\s\S]{0,600}confirm\("लॉगआउट करें\?/.test(html));
+  assert(/async function smLogout\(\) \{[\s\S]{0,600}smConfirmModal\("लॉगआउट करें\?/.test(html));
 });
 check("hisaab lena/dena + zero collapse, kharch opening-closing line", () => {
   assert(html.includes("__hsShowZero"));
@@ -220,4 +220,14 @@ check("khata menu screen ke andar: left clamp 360/390/500px par", () => {
   assert(/\.sm-user-menu\{[^}]*z-index:1600/.test(html), "menu nav/content ke upar");
   assert(/\.sm-user-menu\{[^}]*max-height:calc\(100dvh/.test(html), "menu height screen-fit");
 });
+check("native confirm gaya: archive/logout/delete in-page popup se", () => {
+  assert(!/(?<![\w.])confirm\(/.test(html), "native confirm() bacha hai");
+  assert(html.includes("window.smConfirmModal = function"), "smConfirmModal helper");
+  assert(/async function toggleArchive\(id, arch\) \{[\s\S]*?await window\.smConfirmModal\("Archive/.test(html), "worker archive in-page confirm");
+  assert(html.includes('await window.smConfirmModal("लॉगआउट करें?'), "logout in-page confirm");
+  assert((html.match(/await window\.smConfirmModal\(/g) || []).length >= 40, "saare confirm sites badle");
+  assert(html.includes('id="smConfirmOk"') && html.includes('id="smConfirmCancel"') && html.includes('id="smConfirmX"'), "OK/cancel/close button");
+  assert(html.includes('ov.className = "sm-prompt-ov"'), "screen-fit popup pattern reuse");
+});
+
 console.log("\n" + n + " tests passed");

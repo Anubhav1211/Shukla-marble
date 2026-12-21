@@ -4239,14 +4239,14 @@ function smOpenMonthLock() {
   ov.style.display = "flex";
 }
 window.smOpenMonthLock = smOpenMonthLock;
-function smLockMonth() {
+async function smLockMonth() {
   const mon = document.getElementById("smLockMonth")?.value || "";
   if (!smValidMonth(mon)) { alert("महीना चुनो"); return; }
   if (smIsMonthLocked(monthLocks, mon)) { alert(smMonthLabel(mon) + " पहले से बंद है।"); return; }
   const curMon = fmtLocalDate(new Date()).slice(0, 7);
   if (mon > curMon) { alert("आने वाला महीना बंद नहीं कर सकते — पहले महीना ख़त्म होने दो।"); return; }
-  if (mon === curMon && !confirm("⚠️ यह चल रहा महीना है। बंद करने पर आज से इस महीने की कोई एंट्री जोड़ी/बदली/हटाई नहीं जाएगी, रोज़ की हाज़री भी रुकेगी।\n\nपक्का बंद करें?")) return;
-  if (mon !== curMon && !confirm(smMonthLabel(mon) + " का हिसाब बंद करें? इस महीने की एंट्री जोड़ना/बदलना/हटाना रुक जाएगा (महीना कभी भी खोला जा सकता है)।")) return;
+  if (mon === curMon && !await window.smConfirmModal("⚠️ यह चल रहा महीना है। बंद करने पर आज से इस महीने की कोई एंट्री जोड़ी/बदली/हटाई नहीं जाएगी, रोज़ की हाज़री भी रुकेगी।\n\nपक्का बंद करें?")) return;
+  if (mon !== curMon && !await window.smConfirmModal(smMonthLabel(mon) + " का हिसाब बंद करें? इस महीने की एंट्री जोड़ना/बदलना/हटाना रुक जाएगा (महीना कभी भी खोला जा सकता है)।")) return;
   db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: true, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
   smAudit("lock", "monthLock", mon, smMonthLabel(mon) + " band (lock) kiya");
   monthLocks[mon] = { locked: true, ts: Date.now() };
@@ -4254,8 +4254,8 @@ function smLockMonth() {
   smOpenMonthLock();
 }
 window.smLockMonth = smLockMonth;
-function smUnlockMonth(mon) {
-  if (!confirm("🔓 " + smMonthLabel(mon) + " खोलें? इसके बाद इस महीने की एंट्री फिर जोड़ी/बदली/हटाई जा सकेगी।")) return;
+async function smUnlockMonth(mon) {
+  if (!await window.smConfirmModal("🔓 " + smMonthLabel(mon) + " खोलें? इसके बाद इस महीने की एंट्री फिर जोड़ी/बदली/हटाई जा सकेगी।")) return;
   db.ref("companies/" + company + "/monthLocks/" + mon).set({ locked: false, ts: Date.now(), by: (typeof smAuthUser !== "undefined" && smAuthUser && smAuthUser.email) || "" });
   smAudit("unlock", "monthLock", mon, smMonthLabel(mon) + " unlock kiya");
   monthLocks[mon] = { locked: false, ts: Date.now() };
@@ -4537,10 +4537,10 @@ function whAdd() {
     if (noteEl) noteEl.value = "";
   });
 }
-function whDelete(id) {
+async function whDelete(id) {
   const w = withdrawals[id]; if (!w) return;
   if (smLockGuard(w.date)) return;
-  if (!confirm((labs[w.labourId]?.name || "कारीगर") + " ka extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN") + " (" + w.date + ") hata dein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal((labs[w.labourId]?.name || "कारीगर") + " ka extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN") + " (" + w.date + ") hata dein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/withdrawals/" + id, snapshot: w, entity: "withdrawal", entityId: id,
     label: (labs[w.labourId]?.name || "") + " extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN"),
     summary: (labs[w.labourId]?.name || "") + " extra payment ₹" + w.amount + " (" + w.date + ")",
@@ -4610,7 +4610,7 @@ function bcToggleLab(id) {
   renderBcLabPicker();
   bcUpdatePreview();
 }
-function bcAddEntry() {
+async function bcAddEntry() {
   const ids = window.bcSelectedLabIds || [];
   const msg = document.getElementById("bcMsg");
   if (msg) msg.innerText = "";
@@ -4629,7 +4629,7 @@ function bcAddEntry() {
   const share = n > 1 ? Math.round((bill / n) * 100) / 100 : bill;
   const namesList = ids.map((id) => labs[id]?.name || "?");
   const groupId = n > 1 ? bcNewId() : null;
-  if ((bcEditRemoveIds || []).length && !confirm("Edit karne par " + bcEditRemoveIds.length + " purana bijli bill hat ke naya bill banega. Aage badhen?")) return;
+  if ((bcEditRemoveIds || []).length && !await window.smConfirmModal("Edit karne par " + bcEditRemoveIds.length + " purana bijli bill hat ke naya bill banega. Aage badhen?")) return;
     (bcEditRemoveIds || []).forEach((rid) => db.ref("companies/" + company + "/bijliBills/" + rid).remove());
   ids.forEach((labId) => {
     const bid = bcNewId();
@@ -4724,13 +4724,13 @@ function bcRenderList() {
   if (shareBtn) shareBtn.style.display = rows.length ? "block" : "none";
   if (totalEl) totalEl.innerText = `\u0915\u0941\u0932 \u20B9${total.toLocaleString("en-IN")}`;
 }
-function bcDeleteEntry(bid) {
+async function bcDeleteEntry(bid) {
   const b = bijliBills[bid];
   if (b && smLockGuard(b.month)) return;
   if (b && b.groupId) {
-    if (!confirm("\u092F\u0939 \u0915\u093F\u0938\u0940 \u0938\u093E\u0902\u091D\u0947 \u0915\u093F\u090F \u0917\u090F \u092E\u0940\u091F\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u0948 \u2013 \u0938\u093F\u0930\u094D\u092B \u0907\u0938\u0940 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u091F\u0947\u0917\u093E, \u092C\u093E\u0915\u0940 \u0932\u094B\u0917\u094B\u0902 \u0915\u093E \u0935\u0948\u0938\u093E \u0939\u0940 \u0930\u0939\u0947\u0917\u093E. \u0920\u0940\u0915 \u0939\u0948?")) return;
+    if (!await window.smConfirmModal("\u092F\u0939 \u0915\u093F\u0938\u0940 \u0938\u093E\u0902\u091D\u0947 \u0915\u093F\u090F \u0917\u090F \u092E\u0940\u091F\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u0948 \u2013 \u0938\u093F\u0930\u094D\u092B \u0907\u0938\u0940 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u093E \u0939\u093F\u0938\u094D\u0938\u093E \u0939\u091F\u0947\u0917\u093E, \u092C\u093E\u0915\u0940 \u0932\u094B\u0917\u094B\u0902 \u0915\u093E \u0935\u0948\u0938\u093E \u0939\u0940 \u0930\u0939\u0947\u0917\u093E. \u0920\u0940\u0915 \u0939\u0948?")) return;
   } else {
-    if (!confirm("\u092F\u0939 \u092C\u093F\u0932 \u0939\u091F\u093E\u0926\u0947\u0902?")) return;
+    if (!await window.smConfirmModal("\u092F\u0939 \u092C\u093F\u0932 \u0939\u091F\u093E\u0926\u0947\u0902?")) return;
   }
   if (bcEditId === bid) bcCancelEdit();
   smDeleteWithUndo({ path: "companies/" + company + "/bijliBills/" + bid, snapshot: b, entity: "bijli", entityId: bid,
@@ -5309,10 +5309,10 @@ function closeSiteDetail() {
   if (overlay) overlay.style.display = "none";
   _currentSiteId = null;
 }
-function deletePay(pid) {
+async function deletePay(pid) {
   const pay = sitePays[pid]; if (!pay) return;
   if (smLockGuard(pay.date)) return;
-  if (!confirm((sites[pay.siteId]?.house || "साइट") + " payment ₹" + Number(pay.amount || 0).toLocaleString("en-IN") + " (" + (pay.date || "") + ") delete karein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal((sites[pay.siteId]?.house || "साइट") + " payment ₹" + Number(pay.amount || 0).toLocaleString("en-IN") + " (" + (pay.date || "") + ") delete karein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/sitePayments/" + pid, snapshot: pay, entity: "sitePayment", entityId: pid,
     label: (sites[pay.siteId]?.house || "") + " payment ₹" + Number(pay.amount || 0).toLocaleString("en-IN"),
     summary: (sites[pay.siteId]?.house || "") + " payment ₹" + pay.amount + " (" + (pay.date || "") + ")" });
@@ -5585,9 +5585,9 @@ function filterRLab() {
     opt.style.display = name.includes(q) ? "" : "none";
   });
 }
-function toggleArchive(id, arch) {
+async function toggleArchive(id, arch) {
   if (arch) {
-    if (!confirm("Archive \u0915\u0930\u0928\u093E \u0939\u0948? \u0939\u093E\u091C\u093C\u0930\u0940 \u0932\u093F\u0938\u094D\u091F \u0938\u0947 \u0939\u091F \u091C\u093E\u092F\u0947\u0917\u093E \u092A\u0930 \u0939\u093F\u0938\u093E\u092C \u0930\u0939\u0947\u0917\u093E")) return;
+    if (!await window.smConfirmModal("Archive \u0915\u0930\u0928\u093E \u0939\u0948? \u0939\u093E\u091C\u093C\u0930\u0940 \u0932\u093F\u0938\u094D\u091F \u0938\u0947 \u0939\u091F \u091C\u093E\u092F\u0947\u0917\u093E \u092A\u0930 \u0939\u093F\u0938\u093E\u092C \u0930\u0939\u0947\u0917\u093E")) return;
   }
   db.ref("companies/" + company + "/labours/" + id + "/archived").set(arch ? true : false);
 }
@@ -6504,7 +6504,7 @@ function showBreakdownOpeningLeft() {
   });
   showBreakdown("\u{1F4C6} \u092A\u093F\u091B\u0932\u0947 \u092E\u0939\u0940\u0928\u0947 \u0915\u093E \u092C\u0915\u093E\u092F\u093E \u2014 \u0905\u092C \u0915\u093F\u0924\u0928\u093E \u092C\u091A\u093E", "\u0939\u0930 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u093E \u0905\u092A\u0928\u093E \u092C\u0915\u093E\u092F\u093E, \u0905\u0932\u0917 \u0938\u0947", rows);
 }
-function saveEditField() {
+async function saveEditField() {
   if (!efLabourId || !efField) return;
   const inputEl = document.getElementById("efInput");
   const val = parseFloat(inputEl?.value) || 0;
@@ -6556,7 +6556,7 @@ function saveEditField() {
     if (smLockGuard(mon)) return;
     const raw = (inputEl?.value || "").trim();
     const ref = db.ref(base + "labourMonthly/" + efLabourId + "/" + mon + "/openBal");
-    if (raw === "") { if (!confirm("Opening balance hatana hai?")) return; ref.remove(); closeEditFieldModal(); return; }
+    if (raw === "") { if (!await window.smConfirmModal("Opening balance hatana hai?")) return; ref.remove(); closeEditFieldModal(); return; }
     const cur = calcLabour(efLabourId, mon).bal;
     if (Math.abs(val - cur) < 0.5) { closeEditFieldModal(); return; }
     ref.set(val).then(() => { smAudit("update", "worker", efLabourId, (labs[efLabourId]?.name || "") + " opening balance ₹" + val + " (" + mon + ")"); closeEditFieldModal(); });
@@ -6589,14 +6589,14 @@ function labourRecordCount(id) {
   if (labourMonthly[id] && Object.keys(labourMonthly[id]).length) n++;
   return n;
 }
-function deleteLab(id) {
+async function deleteLab(id) {
   const n = labourRecordCount(id);
   if (n > 0) {
     alert("\u26A0\uFE0F \u0907\u0938 \u0915\u093E\u0930\u0940\u0917\u0930 \u0915\u0947 " + n + " \u0930\u093F\u0915\u0949\u0930\u094D\u0921 (\u0939\u093E\u091C\u093C\u0930\u0940 / \u092A\u0948\u0938\u0947 / \u0915\u093F\u0930\u093E\u092F\u093E) \u092E\u094C\u091C\u0942\u0926 \u0939\u0948\u0902. हटाओ \u0915\u0930\u0928\u0947 \u0938\u0947 \u0909\u0928\u0915\u093E \u092A\u0948\u0938\u0947 \u0915\u093E \u0939\u093F\u0938\u093E\u092C \u0917\u093E\u092F\u092C \u0939\u094B \u091C\u093E\u090F\u0917\u093E. Archive \u0915\u0930\u094B.");
     return;
   }
   const lab = labs[id];
-  if (confirm((lab?.name || "कारीगर") + " ko delete karein? Undo ka option milega.")) {
+  if (await window.smConfirmModal((lab?.name || "कारीगर") + " ko delete karein? Undo ka option milega.")) {
     smDeleteWithUndo({ path: "companies/" + company + "/labours/" + id, snapshot: lab, entity: "worker", entityId: id,
       label: (lab?.name || "") + " karigar", summary: (lab?.name || "") + " karigar delete" });
   }
@@ -6826,10 +6826,10 @@ function pdfRequireOnline() {
   if (!online || !pdfRoot()) { alert("📴 PDF upload/migration ke liye internet chahiye.\nBadi PDF offline queue me nahi rakhi ja sakti (phone memory bhar jayegi) — internet chalu karke dobara try karo."); return false; }
   return true;
 }
-function pdfCheckSizeOrAlert(bytes) {
+async function pdfCheckSizeOrAlert(bytes) {
   const v = pdfValidateSize(bytes);
   if (!v.ok) { alert("⚠️ " + v.msg); return false; }
-  if (v.warn && !confirm("⚠️ " + v.msg)) return false;
+  if (v.warn && !await window.smConfirmModal("⚠️ " + v.msg)) return false;
   return true;
 }
 function ensureSitePdfMeta(siteId) {
@@ -6875,7 +6875,7 @@ async function migrateAllLegacyPdfs() {
   const stats = pdfLegacyStats(sites);
   if (!stats.count) { alert("✅ Koi purani embedded PDF nahi hai — sab pehle se alag jagah par hain."); return; }
   if (!pdfRequireOnline()) return;
-  if (!confirm("Purani " + stats.count + " PDF (" + pdfFmtSize(stats.bytes) + ", " + stats.siteCount + " site) ko sites data se alag jagah le jayein?\n\nIsse website tez khulegi. Har PDF pehle nayi jagah copy + verify hogi, tabhi purani copy hategi. Beech me ruk jaye to purana data surakshit rahega, dobara chala sakte ho.")) return;
+  if (!await window.smConfirmModal("Purani " + stats.count + " PDF (" + pdfFmtSize(stats.bytes) + ", " + stats.siteCount + " site) ko sites data se alag jagah le jayein?\n\nIsse website tez khulegi. Har PDF pehle nayi jagah copy + verify hogi, tabhi purani copy hategi. Beech me ruk jaye to purana data surakshit rahega, dobara chala sakte ho.")) return;
   const btn = document.getElementById("pdfMigrateBtn");
   try {
     const root = pdfRoot();
@@ -6975,7 +6975,7 @@ function refreshSiteDetail(siteId) {
 async function deleteFinalEstimate(siteId) {
   const s = sites[siteId];
   if (!s) return;
-  if (!confirm("Last Bill delete karein? Uska PDF bhi delete ho jayega. Site ka baaki hisab nahi hatega.")) return;
+  if (!await window.smConfirmModal("Last Bill delete karein? Uska PDF bhi delete ho jayega. Site ka baaki hisab nahi hatega.")) return;
   if (!pdfRequireOnline()) return;
   try {
     const upd = {};
@@ -7000,13 +7000,13 @@ function viewLastBillPdf(siteId) {
   if (s && s.finalEstimatePdfId) { fetchAndOpenPdf(siteId, s.finalEstimatePdfId); return; }
   alert("Is site ka Last Bill PDF upload nahi hai.");
 }
-function uploadLastBillPdf(input, siteId) {
+async function uploadLastBillPdf(input, siteId) {
   const file = input && input.files && input.files[0];
   if (input) input.value = "";
   if (!file) return;
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); return; }
   if (!pdfRequireOnline()) return;
-  if (!pdfCheckSizeOrAlert(file.size)) return;
+  if (!(await pdfCheckSizeOrAlert(file.size))) return;
   const reader = new FileReader();
   reader.onload = async function () {
     try {
@@ -7128,7 +7128,7 @@ async function buildBillPdfFromOrderedPhotos() {
       });
       const dataUrl = pdf.output("dataurlstring");
       if (!pdfRequireOnline()) { renderBillPhotosOrder(); return; }
-      if (!pdfCheckSizeOrAlert(pdfDataUrlBytes(dataUrl))) { renderBillPhotosOrder(); return; }
+      if (!(await pdfCheckSizeOrAlert(pdfDataUrlBytes(dataUrl)))) { renderBillPhotosOrder(); return; }
       const pdfId = "bp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       await saveNewSitePdf(siteId, pdfId, photoPdfName, photoPdfDate, "bill", dataUrl);
       billPhotosOrder = []; billPhotosSiteId = null;
@@ -7167,7 +7167,7 @@ async function addSiteBillPdf(input, siteId) {
   if (!file) return;
   if (file.type && file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) { alert("Sirf PDF file chuno."); return; }
   if (!pdfRequireOnline()) return;
-  if (!pdfCheckSizeOrAlert(file.size)) return;
+  if (!(await pdfCheckSizeOrAlert(file.size))) return;
   const today = new Date().toISOString().slice(0, 10);
   let d = await window.smPromptModal("बिल PDF की तारीख़", "तारीख़ *", today, "date");
   if (d === null) return;
@@ -7191,7 +7191,7 @@ function viewSiteBillPdf(siteId, pdfId) {
 }
 async function deleteSiteBillPdf(siteId, pdfId) {
   const p = getSiteBillPdfs(sites[siteId], siteId).find(function (x) { return x.id === pdfId; });
-  if (!confirm("ये बिल PDF हटाएँ?" + (p ? "\n" + p.name + (p.date ? " • " + (window.smFmtDate ? smFmtDate(p.date) : p.date) : "") : "") + "\nUndo नहीं मिलेगा।")) return;
+  if (!await window.smConfirmModal("ये बिल PDF हटाएँ?" + (p ? "\n" + p.name + (p.date ? " • " + (window.smFmtDate ? smFmtDate(p.date) : p.date) : "") : "") + "\nUndo नहीं मिलेगा।")) return;
   if (!pdfRequireOnline()) return;
   try {
     if (p && p.legacy) await migrateSiteLegacyPdfs(siteId, true);
@@ -7224,7 +7224,7 @@ async function renameSiteBillPdf(siteId, pdfId) {
 async function deleteLastBillPdf(siteId) {
   const s = sites[siteId];
   if (!s || (!s.finalEstimatePdf && !s.finalEstimatePdfId)) return;
-  if (!confirm("आखिरी बिल का PDF हटाएँ? (" + (s.finalEstimatePdfName || "Bill.pdf") + ")\nरकम और तारीख़ रहेंगे।")) return;
+  if (!await window.smConfirmModal("आखिरी बिल का PDF हटाएँ? (" + (s.finalEstimatePdfName || "Bill.pdf") + ")\nरकम और तारीख़ रहेंगे।")) return;
   if (!pdfRequireOnline()) return;
   try {
     const upd = {};
@@ -7241,11 +7241,11 @@ async function deleteLastBillPdf(siteId) {
     refreshSiteDetail(siteId);
   } catch (e) { alert("❌ हटाओ nahi ho paya: " + ((e && e.message) || e)); }
 }
-function toggleSiteStatus(id, close) {
+async function toggleSiteStatus(id, close) {
   const s = sites[id];
   if (!s) return;
   const newStatus = close ? "\u092A\u0942\u0930\u093E" : "\u091A\u0932 \u0930\u0939\u093E";
-  if (close && !confirm("\u092F\u0947 \u0938\u093E\u0907\u091F \u0906\u0930\u094D\u0915\u093E\u0907\u0935 (Archived) \u0915\u0930\u0928\u0940 \u0939\u0948?")) return;
+  if (close && !await window.smConfirmModal("\u092F\u0947 \u0938\u093E\u0907\u091F \u0906\u0930\u094D\u0915\u093E\u0907\u0935 (Archived) \u0915\u0930\u0928\u0940 \u0939\u0948?")) return;
   db.ref("companies/" + company + "/sites/" + id + "/status").set(newStatus);
 }
 function siteRecordCount(id) {
@@ -7256,14 +7256,14 @@ function siteRecordCount(id) {
   try { Object.values(matEntriesAll()).forEach((x) => { if (x && x.siteId === id) n++; }); } catch (e) {}
   return n;
 }
-function deleteSite(id) {
+async function deleteSite(id) {
   const n = siteRecordCount(id);
   if (n > 0) {
     alert("\u26A0\uFE0F \u0907\u0938 \u0938\u093E\u0907\u091F \u092A\u0930 " + n + " \u090F\u0902\u091F\u094D\u0930\u0940 (\u092E\u091C\u093C\u0926\u0942\u0930\u0940 / \u092A\u0948\u0938\u093E / \u0916\u0930\u094D\u091A / \u092E\u091F\u0947\u0930\u093F\u092F\u0932) \u0939\u0948\u0902. हटाओ \u0915\u0930\u0928\u0947 \u0938\u0947 \u0932\u093E\u092D-\u0939\u093E\u0928\u093F \u0915\u093E \u0939\u093F\u0938\u093E\u092C \u092C\u093F\u0917\u0921\u093C\u0947\u0917\u093E. Archive \u0915\u0930\u094B.");
     return;
   }
   const siteRec = sites[id];
-  if (confirm((siteRec?.house || "साइट") + " delete karein? Site record ka Undo milega (bill PDF files wapas nahi aayengi).")) {
+  if (await window.smConfirmModal((siteRec?.house || "साइट") + " delete karein? Site record ka Undo milega (bill PDF files wapas nahi aayengi).")) {
     smDeleteWithUndo({ path: "companies/" + company + "/sites/" + id, snapshot: siteRec, entity: "site", entityId: id,
       label: (siteRec?.house || "") + " site", summary: (siteRec?.house || "") + " site delete" });
     try { const r = pdfRoot(); if (r) { const u = {}; u["siteBillPdfs/" + id] = null; u["siteBillPdfMeta/" + id] = null; r.update(u); } } catch (e) {}
@@ -7433,10 +7433,10 @@ function cancelSiteCostEdit(){
   if (msg) msg.innerText = "";
 }
 
-function deleteSiteCost(cid) {
+async function deleteSiteCost(cid) {
   const c = siteCosts[cid]; if (!c) return;
   if (smLockGuard(smCostMonth(c))) return;
-  if (!confirm((sites[c.siteId]?.house || "साइट") + " lagat ₹" + Number(c.amount || 0).toLocaleString("en-IN") + " (" + smCostMonth(c) + ") delete karein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal((sites[c.siteId]?.house || "साइट") + " lagat ₹" + Number(c.amount || 0).toLocaleString("en-IN") + " (" + smCostMonth(c) + ") delete karein? Undo ka option milega.")) return;
   if(editingCostId===cid) cancelSiteCostEdit();
   smDeleteWithUndo({ path: "companies/" + company + "/siteCosts/" + cid, snapshot: c, entity: "siteCost", entityId: cid,
     label: (sites[c.siteId]?.house || "") + " lagat ₹" + Number(c.amount || 0).toLocaleString("en-IN"),
@@ -7760,11 +7760,11 @@ function cancelEdit() {
   if (typeof toggleBikeAmt === "function") toggleBikeAmt();
   updateDupInfo();
 }
-function deleteEntry(eid) {
+async function deleteEntry(eid) {
   const e = ents[eid]; if (!e) return;
   if (smLockGuard(e.date)) return;
   const nm = labs[e.labourId]?.name || "कारीगर";
-  if (!confirm(nm + " ki hazri (" + e.date + ", " + e.days + " din" + (parseFloat(e.withdraw) ? ", nikasi ₹" + e.withdraw : "") + ") delete karein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal(nm + " ki hazri (" + e.date + ", " + e.days + " din" + (parseFloat(e.withdraw) ? ", nikasi ₹" + e.withdraw : "") + ") delete karein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/entries/" + eid, snapshot: e, entity: "attendance", entityId: eid,
     label: nm + " hazri " + e.date,
     summary: nm + " hazri " + e.days + " din (" + e.date + ")" + (parseFloat(e.withdraw) ? " nikasi ₹" + e.withdraw : ""),
@@ -8413,8 +8413,8 @@ function removeItemIt(si, side, ii) {
   renderEditorItalian();
   renderItalian();
 }
-function removeSecIt(si) {
-  if (confirm("Delete?")) {
+async function removeSecIt(si) {
+  if (await window.smConfirmModal("Delete?")) {
     agOpen.it = {};
     italianData.splice(si, 1);
     renderEditorItalian();
@@ -8427,8 +8427,8 @@ function addSecItalian() {
   renderEditorItalian();
   renderItalian();
 }
-function resetItalian() {
-  if (confirm("Reset?")) {
+async function resetItalian() {
+  if (await window.smConfirmModal("Reset?")) {
     italianData = JSON.parse(JSON.stringify(italianDefault));
     agOpen.it = {};
     renderEditorItalian();
@@ -8553,8 +8553,8 @@ function removeItemTile(si, ii) {
   renderEditorTile();
   renderTile();
 }
-function removeSecTile(si) {
-  if (confirm("Delete?")) {
+async function removeSecTile(si) {
+  if (await window.smConfirmModal("Delete?")) {
     agOpen.tile = {};
     tileData.splice(si, 1);
     renderEditorTile();
@@ -8567,8 +8567,8 @@ function addSecTile() {
   renderEditorTile();
   renderTile();
 }
-function resetTile() {
-  if (confirm("Reset?")) {
+async function resetTile() {
+  if (await window.smConfirmModal("Reset?")) {
     tileData = JSON.parse(JSON.stringify(tileDefault));
     agOpen.tile = {};
     renderEditorTile();
@@ -8725,9 +8725,9 @@ function shareSavedAg(aid) {
     setTimeout(() => shareImg("tileCard"), 500);
   }
 }
-function deleteSavedAg(aid) {
+async function deleteSavedAg(aid) {
   const ag = agreements[aid]; if (!ag) return;
-  if (!confirm((ag.site || ag.client || "Agreement") + " delete karein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal((ag.site || ag.client || "Agreement") + " delete karein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/agreements/" + aid, snapshot: ag, entity: "agreement", entityId: aid,
     label: (ag.site || ag.client || "") + " agreement", summary: (ag.site || ag.client || "") + " agreement delete" });
 }
@@ -8911,10 +8911,10 @@ function cancelExpenseEdit() {
 }
 window.editExpense = editExpense;
 window.cancelExpenseEdit = cancelExpenseEdit;
-function deleteExpense(id) {
+async function deleteExpense(id) {
   const e = expenses[id]; if (!e) return;
   if (smLockGuard(e.date)) return;
-  if (!confirm("Kharcha ₹" + Number(e.amt || 0).toLocaleString("en-IN") + " (" + e.date + (e.note ? ", " + e.note : "") + ") delete karein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal("Kharcha ₹" + Number(e.amt || 0).toLocaleString("en-IN") + " (" + e.date + (e.note ? ", " + e.note : "") + ") delete karein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/expenses/" + id, snapshot: e, entity: "expense", entityId: id,
     label: "kharcha ₹" + Number(e.amt || 0).toLocaleString("en-IN"), summary: "kharcha ₹" + e.amt + " (" + e.date + ")" });
 }
@@ -9820,17 +9820,17 @@ async function editMatSection(id, evt) {
   const idx = Object.keys(matSections).indexOf(id);
   const color = MAT_NS_COLORS[idx >= 0 ? idx % MAT_NS_COLORS.length : 0];
   const useColor = sec.color || color;
-  const changeColor = confirm("\u0915\u094D\u092F\u093E \u0907\u0938 \u0938\u0947\u0915\u094D\u0936\u0928 \u0915\u093E \u0930\u0902\u0917 \u092D\u0940 \u092C\u0926\u0932\u0928\u093E \u0939\u0948? (OK = \u0928\u092F\u093E \u0930\u0902\u0917, Cancel = \u0935\u0939\u0940 \u0930\u0902\u0917 \u0930\u0916\u0947\u0902)");
+  const changeColor = await window.smConfirmModal("\u0915\u094D\u092F\u093E \u0907\u0938 \u0938\u0947\u0915\u094D\u0936\u0928 \u0915\u093E \u0930\u0902\u0917 \u092D\u0940 \u092C\u0926\u0932\u0928\u093E \u0939\u0948? (OK = \u0928\u092F\u093E \u0930\u0902\u0917, Cancel = \u0935\u0939\u0940 \u0930\u0902\u0917 \u0930\u0916\u0947\u0902)");
   const newColor = changeColor ? MAT_NS_COLORS[(MAT_NS_COLORS.indexOf(useColor) + 1 + MAT_NS_COLORS.length) % MAT_NS_COLORS.length] : useColor;
   db.ref("companies/" + company + "/materialSections/" + id).update({ name: trimmed, color: newColor });
 }
 window.editMatSection = editMatSection;
-function deleteMatSection(id, evt) {
+async function deleteMatSection(id, evt) {
   if (evt) evt.stopPropagation();
   const ids = Object.keys(matSections);
   if (ids.length <= 1) { alert("\u0915\u092E \u0938\u0947 \u0915\u092E \u090F\u0915 \u0938\u0947\u0915\u094D\u0936\u0928 \u0939\u094B\u0928\u093E \u091C\u0930\u0942\u0930\u0940 \u0939\u0948\u0964"); return; }
   const sec = matSections[id];
-  if (!confirm("\u0938\u0947\u0915\u094D\u0936\u0928 \"" + (sec ? sec.name : id) + "\" \u0939\u091F\u093E\u090F\u0902? (\u092A\u0941\u0930\u093E\u0928\u093E \u0921\u0947\u091F\u093E \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0930\u0939\u0947\u0917\u093E, \u0938\u093F\u0930\u094D\u092B \u091F\u0948\u092C \u0939\u091F \u091C\u093E\u090F\u0917\u093E)")) return;
+  if (!await window.smConfirmModal("\u0938\u0947\u0915\u094D\u0936\u0928 \"" + (sec ? sec.name : id) + "\" \u0939\u091F\u093E\u090F\u0902? (\u092A\u0941\u0930\u093E\u0928\u093E \u0921\u0947\u091F\u093E \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 \u0930\u0939\u0947\u0917\u093E, \u0938\u093F\u0930\u094D\u092B \u091F\u0948\u092C \u0939\u091F \u091C\u093E\u090F\u0917\u093E)")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/materialSections/" + id, snapshot: sec, entity: "materialSection", entityId: id,
     label: (sec ? sec.name : "") + " section", summary: (sec ? sec.name : id) + " material section delete" }).then(() => {
     if (matNS === id) {
@@ -9922,10 +9922,10 @@ function cancelMatItemEdit() {
   document.getElementById("miSaveBtn").innerText = "+ आइटम सेव करें";
   document.getElementById("miCancelBtn").style.display = "none";
 }
-function deleteMatItem(id) {
+async function deleteMatItem(id) {
   const it = matItems[id];
   if (!it) return;
-  if (confirm("आइटम \"" + it.name + "\" डिलीट करें? (पुरानी एंट्री सुरक्षित रहेंगी) Undo ka option milega.")) {
+  if (await window.smConfirmModal("आइटम \"" + it.name + "\" डिलीट करें? (पुरानी एंट्री सुरक्षित रहेंगी) Undo ka option milega.")) {
     smDeleteWithUndo({ path: matItemsPath() + "/" + id, snapshot: it, entity: "materialItem", entityId: id,
       label: it.name + " item", summary: it.name + " material item delete" });
   }
@@ -10035,11 +10035,11 @@ function cancelMatEntryEdit(keepSelections) {
   document.getElementById("meEditTag").style.display = "none";
   updateMatTotal();
 }
-function deleteMatEntry(id) {
+async function deleteMatEntry(id) {
   const e = matEntries[id];
   if (!e) return;
   if (smLockGuard(e.date)) return;
-  if (confirm("एंट्री डिलीट करें? " + (e.itemName || "") + " " + mNum(e.qty) + " " + (e.unit || "") + " = " + mRs(e.total) + " (" + e.date + ") Undo ka option milega.")) {
+  if (await window.smConfirmModal("एंट्री डिलीट करें? " + (e.itemName || "") + " " + mNum(e.qty) + " " + (e.unit || "") + " = " + mRs(e.total) + " (" + e.date + ") Undo ka option milega.")) {
     smDeleteWithUndo({ path: matEntriesPath() + "/" + id, snapshot: e, entity: "material", entityId: id,
       label: (e.itemName || "") + " " + mRs(e.total), summary: (e.itemName || "") + " ₹" + e.total + " (" + e.date + ")" });
   }
@@ -10098,11 +10098,11 @@ function matPaymentCancelEdit() {
   if (cancelBtn) cancelBtn.style.display = "none";
   renderMaterial();
 }
-function matPaymentDelete(id) {
+async function matPaymentDelete(id) {
   const p = matPayments[id];
   if (!p) return;
   if (smLockGuard(p.date)) return;
-  if (!confirm("\u092F\u0939 \u092A\u0947\u092E\u0947\u0902\u091F \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902? " + mRs(p.amount) + " (" + p.date + ") Undo ka option milega.")) return;
+  if (!await window.smConfirmModal("\u092F\u0939 \u092A\u0947\u092E\u0947\u0902\u091F \u0921\u093F\u0932\u0940\u091F \u0915\u0930\u0947\u0902? " + mRs(p.amount) + " (" + p.date + ") Undo ka option milega.")) return;
   if (editingMatPaymentId === id) matPaymentCancelEdit();
   smDeleteWithUndo({ path: matPaymentsPath() + "/" + id, snapshot: p, entity: "materialPayment", entityId: id,
     label: "material payment " + mRs(p.amount), summary: "material payment ₹" + p.amount + " (" + p.date + ")" });
@@ -11618,8 +11618,8 @@ window.smPasswordReset = smPasswordReset;
 async function smLogout() {
   const pending = (typeof smOutbox !== "undefined" && smOutbox) ? smOutbox.length : 0;
   if (pending > 0) {
-    if (!confirm("⚠️ " + pending + " entry abhi sync nahi hui hai. Logout karne par wo is phone par surakshit rahegi aur agle login par sync hogi, lekin tab tak doosre device par nahi dikhegi.\n\nPhir bhi logout karein?")) return;
-  } else if (!confirm("लॉगआउट करें? दोबारा हिसाब देखने के लिए लॉगिन करना होगा।")) return;
+    if (!await window.smConfirmModal("⚠️ " + pending + " entry abhi sync nahi hui hai. Logout karne par wo is phone par surakshit rahegi aur agle login par sync hogi, lekin tab tak doosre device par nahi dikhegi.\n\nPhir bhi logout karein?")) return;
+  } else if (!await window.smConfirmModal("लॉगआउट करें? दोबारा हिसाब देखने के लिए लॉगिन करना होगा।")) return;
   try { if (smAuth) await smAuth.signOut(); } catch (e) { alert("लॉगआउट नहीं हो पाया — इंटरनेट जाँचो।"); }
 }
 window.smLogout = smLogout;
@@ -12361,13 +12361,13 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     book.name = nm;
     db.ref('companies/' + company + '/finalAmount/ledgers/' + id).update({ name: nm }).then(() => { faRenderBooks(); if (cur && cur.cfg && cur.cfg.kind === 'finalamt' && faActiveId === id) faDraw(); });
   };
-  window.faDeleteBook = function (id) {
+  window.faDeleteBook = async function (id) {
     const all = faLedgers();
     const ids = Object.keys(all);
     if (ids.length <= 1) { alert('Kam se kam ek hisab hona chahiye. Iska naam badal sakte ho, delete nahi.'); return; }
     const book = all[id];
     if (!book) return;
-    if (!confirm('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi. Undo ka option milega.')) return;
+    if (!await window.smConfirmModal('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi. Undo ka option milega.')) return;
     const snapBook = smCloneJson(book);
     delete all[id];
     if (faActiveId === id) faActiveId = Object.keys(all)[0];
@@ -12531,7 +12531,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     if (Math.abs(v) > 1e9) { if (msg) msg.textContent = 'रकम बहुत बड़ी है'; return; }
     db.ref('companies/' + company + '/finalAmount').update({ ['ledgers/' + faActiveId + '/opening']: v, ['ledgers/' + faActiveId + '/updated']: Date.now() }).then(() => { faEdit = false; faDraw(); });
   };
-  window.faAddLedger = function(type) {
+  window.faAddLedger = async function(type) {
     const dateEl = document.getElementById('faLedDate');
     const amtEl = document.getElementById('faLedAmt');
     const noteEl = document.getElementById('faLedNote');
@@ -12542,7 +12542,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     if (smLockGuard(date)) return;
     if (faEditLedgerId) { const oldE = faGetLedgerArr().find(x => String(x._id) === String(faEditLedgerId)); if (oldE && smLockGuard(oldE.date)) return; }
     if (!amt || amt<=0 || !isFinite(amt)) { alert('सही रकम डालो'); return; }
-    if (!note) { if (!confirm('Note khali hai, bina note ke save karna hai?')) return; }
+    if (!note) { if (!await window.smConfirmModal('Note khali hai, bina note ke save karna hai?')) return; }
     // EDIT MODE: naya entry mat banao, purani entry ko hi update karo (same id, same ts)
     if (faEditLedgerId) {
       const editId = String(faEditLedgerId);
@@ -12564,10 +12564,10 @@ document.addEventListener("DOMContentLoaded", bootstrap);
       faDraw();
     });
   };
-  window.faDelLedger = function(id) {
+  window.faDelLedger = async function(id) {
     const entry = faGetLedgerArr().find(x => String(x._id) === String(id));
     if (entry && smLockGuard(entry.date)) return;
-    if (!confirm('Ye entry delete karni hai?' + (entry ? ' ' + entry.type + ' ₹' + Number(entry.amount || 0).toLocaleString('en-IN') + ' (' + entry.date + (entry.note ? ', ' + entry.note : '') + ')' : '') + ' Undo ka option milega.')) return;
+    if (!await window.smConfirmModal('Ye entry delete karni hai?' + (entry ? ' ' + entry.type + ' ₹' + Number(entry.amount || 0).toLocaleString('en-IN') + ' (' + entry.date + (entry.note ? ', ' + entry.note : '') + ')' : '') + ' Undo ka option milega.')) return;
     if (String(faEditLedgerId) === String(id)) faEditLedgerId = null;
     const snap = entry ? Object.assign({}, entry) : null; if (snap) delete snap._id;
     smDeleteWithUndo({ path: 'companies/' + company + '/finalAmount/ledgers/' + faActiveId + '/ledger/' + id, snapshot: snap, entity: "ledger", entityId: String(id),
@@ -12699,9 +12699,9 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   }
   
 
-  window.clearOfflineCacheAndFix = function() {
+  window.clearOfflineCacheAndFix = async function() {
     console.log("Clear cache clicked");
-    if (!confirm("⚠️ Phone ka purana cache clear karna hai?\n\nFirebase ka asli data SAFE rahega, sirf local cache clear hoga jo calculation ko bada kar raha hai.\n\nContinue?")) return;
+    if (!await window.smConfirmModal("⚠️ Phone ka purana cache clear karna hai?\n\nFirebase ka asli data SAFE rahega, sirf local cache clear hoga jo calculation ko bada kar raha hai.\n\nContinue?")) return;
     try {
       // Remove ALL sm cache versions
       const toRemove = [];
@@ -12828,7 +12828,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     bkFree(el);
   };
   window.bkDeleteId = async function (id) {
-    if (!confirm('इस backup को हमेशा के लिए हटाना है?\nतारीख़ पहले details में पक्की कर लो।')) return;
+    if (!await window.smConfirmModal('इस backup को हमेशा के लिए हटाना है?\nतारीख़ पहले details में पक्की कर लो।')) return;
     try { await bkDelete(id); await window.openBackupCenter(); } catch (e) { alert('❌ ' + ((e && e.message) || e)); }
   };
   window.bkRestoreFromId = async function (id) {
@@ -12857,7 +12857,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   }
   window.bkConfirmRestore = async function (el) {
     if (!bkPending) return;
-    if (!confirm('⚠️ Backup me maujood data abhi ke data se badal jayega. Jo data backup me NAHI hai, wo bana rahega. Pukka aage badhen?')) return;
+    if (!await window.smConfirmModal('⚠️ Backup me maujood data abhi ke data se badal jayega. Jo data backup me NAHI hai, wo bana rahega. Pukka aage badhen?')) return;
     bkBusyBtn(el, '⏳ Safety backup + restore हो रहा है… (app बंद मत करो)');
     try { await bkRestore(bkPending.data); alert('✅ पुराना डेटा वापस आ गया। ऐप दोबारा खुलेगा।'); location.reload(); }
     catch (e) { bkFree(el); alert('❌ पुराना डेटा वापस नहीं आ पाया: ' + ((e && e.message) || e) + '\nआपका अभी का डेटा सुरक्षित है।'); }
@@ -13350,7 +13350,7 @@ function renderAllSitesPayList(){
       try { if (typeof window.smToast === "function") window.smToast("Koi fake 13-digit entry nahi mili, sab clean hai!"); else alert("Koi fake 13-digit entry nahi mili, sab clean hai!"); } catch (e) { alert("Koi fake 13-digit entry nahi mili, sab clean hai!"); }
       return;
     }
-    if (!confirm("Mil gayi:\n• Fake Sites: " + fakeSiteIds.length + "\n• Fake Payments: " + fakePayIds.length + "\n\nSafety backup ban gaya hai. Inhe delete kar du?")) return;
+    if (!await window.smConfirmModal("Mil gayi:\n• Fake Sites: " + fakeSiteIds.length + "\n• Fake Payments: " + fakePayIds.length + "\n\nSafety backup ban gaya hai. Inhe delete kar du?")) return;
     try{
       fakeSiteIds.forEach(function(id){
         db.ref("companies/"+company+"/sites/"+id).remove();
@@ -13456,6 +13456,29 @@ function exportAllSitesPayList(){
       ov.querySelector("#smPromptX").addEventListener("click", function () { done(null); });
       ov.addEventListener("click", function (e) { if (e.target === ov) done(null); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") done(inp.value); if (e.key === "Escape") done(null); });
+    });
+  };
+
+  /* Confirm modal (native confirm ki jagah — automation/browser me native
+     confirm auto-cancel ho jata tha, Archive jaise button kaam nahi karte the) */
+  window.smConfirmModal = function (message) {
+    return new Promise(function (resolve) {
+      var ov = document.createElement("div");
+      ov.className = "sm-prompt-ov";
+      ov.innerHTML = '<div class="sm-prompt-box" role="alertdialog" aria-modal="true" style="position:relative"><button type="button" id="smConfirmX" aria-label="बंद करें" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#F1F5F9;color:#475569;font-weight:900;cursor:pointer">✕</button>' +
+        '<p id="smConfirmMsg" style="margin:4px 36px 14px 0;font-size:15px;line-height:1.5;white-space:pre-line"></p>' +
+        '<div style="display:flex;gap:8px"><button type="button" class="btn" id="smConfirmCancel" style="background:#F1F5F9;color:#475569;flex:1">रद्द करो</button>' +
+        '<button type="button" class="btn btn-save" id="smConfirmOk" style="flex:1">ठीक है</button></div></div>';
+      ov.querySelector("#smConfirmMsg").textContent = message || "";
+      document.body.appendChild(ov);
+      function done(v) { document.removeEventListener("keydown", onKey); ov.remove(); resolve(v); }
+      function onKey(e) { if (e.key === "Escape") done(false); if (e.key === "Enter") done(true); }
+      document.addEventListener("keydown", onKey);
+      ov.querySelector("#smConfirmOk").addEventListener("click", function () { done(true); });
+      ov.querySelector("#smConfirmCancel").addEventListener("click", function () { done(false); });
+      ov.querySelector("#smConfirmX").addEventListener("click", function () { done(false); });
+      ov.addEventListener("click", function (e) { if (e.target === ov) done(false); });
+      setTimeout(function () { var b = ov.querySelector("#smConfirmOk"); b && b.focus(); }, 60);
     });
   };
 
