@@ -1530,6 +1530,28 @@ body{padding-bottom:104px !important}
 .calc-subtab.active{background:#23211d !important;color:#fff !important}
 .popup-box,.calc-modal{max-height:calc(100dvh - 28px) !important;overflow:auto !important}
 @media print{body::before{display:none !important}}
+
+/* ===== v4 COLOURS (2026-12-21) reference exact: cream marble, white glass,
+   charcoal #1c1a17 text/active, soft gold #b98a3e, green only LIVE/P ===== */
+:root{--sp-ink:#1c1a17;--sp-sub:#4a453d;--sp-gold:#b98a3e;--sp-green:#16a34a}
+body{color:#1c1a17 !important}
+.card,.site-card,.hs-card,.tg-card,.calc-card,.archived-card,.hist-card,.ds-card,
+.kp-box,.popup-box,.site-detail-box,.sm-prompt-box,.sm-edit-box,.calc-modal,
+body>header,nav,footer,.bottom-nav{
+  background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(255,252,246,.78)) !important;
+  border:1px solid rgba(185,138,62,.28) !important;color:#1c1a17 !important}
+h1,h2,h3,h4,h5,b,strong,.stat-num,.kpi-num,[class*="amount"],[class*="total"]{color:#1c1a17 !important}
+p,small,label,.sub,.muted,.label,[class*="sub"],[class*="muted"]{color:#4a453d !important}
+input,select,textarea{background:rgba(255,255,255,.95) !important;color:#1c1a17 !important;border:1px solid rgba(185,138,62,.4) !important}
+input::placeholder,textarea::placeholder{color:#6b655b !important;opacity:1}
+button,.btn,.btn-sm{color:#1c1a17}
+.btn-gold,[class*="gold"]{background:linear-gradient(150deg,#e8c98a,#c9a35c) !important;color:#1c1a17 !important}
+nav button.active,.bottom-nav button.active,[class*="dock"] .active{background:#26241f !important;color:#fff !important}
+nav button.active *,[class*="dock"] .active *{color:#fff !important}
+#syncBadge{background:#dcfce7 !important;color:#14532d !important;border:1px solid #86efac !important}
+a{color:#8a6420 !important}
+table,td,th{color:#1c1a17 !important}
+th{background:rgba(243,234,217,.9) !important}
 </style>
 </head>
 <body class="">
