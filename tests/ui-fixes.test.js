@@ -166,8 +166,9 @@ check("material delete neutral grey हटाओ (pink X nahi, demote ⋯ ke pee
   assert(html.includes('background: #F1F5F9; color: #475569; padding: 6px 10px;" onclick="deleteMatEntry'));
 });
 check("koi blur/masking nahi: text hamesha saaf", () => {
-  assert(!/blur/i.test(html), "blur declaration/comment bacha hai");
-  assert(!html.includes("backdrop-filter"));
+  // Spatial glass (21 Dec): sirf backdrop-filter blur allowed hai (glass ke peeche),
+  // text/amount par filter:blur ya masking kabhi nahi.
+  assert(!/(^|[^-])filter\s*:\s*blur/i.test(html), "text blur declaration bacha hai");
   assert(!html.includes("sm-privacy-on"));
   assert(!html.includes("toggleProfitEye"));
   assert(!html.includes("profitUnlocked"));

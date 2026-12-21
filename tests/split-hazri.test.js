@@ -126,7 +126,7 @@ check("wiring: single/bulk/WA/count", () => {
   assert(html.includes("smSplitCheck(sameDay, site, days)"), "bulk save split check");
   assert(html.includes('r.action === "split"'), "WA split action");
   assert(html.includes("smDistinctMarked(todayEntries"), "distinct today count");
-  assert(!html.includes("blur"), "no blur reintroduced");
+  assert(!/(^|[^-])filter\s*:\s*blur/i.test(html), "no text blur reintroduced (backdrop glass ok)");
 });
 
 console.log("\n" + passed + " split-hazri tests passed");

@@ -1276,93 +1276,216 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
 #hzHisabOv>div>div:nth-child(2){flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
 <style id="spatial-ui-css">
-/* ===== SPATIAL UI (2026-12-21, Anubhav approved) — visual layer only =====
-   Frosted glass floating panels over marble background, visionOS feel.
-   No logic/data changes. Text/amounts stay sharp (backdrop blur only).
-   Rollback: remove this single style block. */
+/* ===== SPATIAL UI v2 (2026-12-21) — reference-image match, visual layer only =====
+   Light marble + white frosted glass floating panels (visionOS style).
+   No logic/data changes. Text/amounts sharp (backdrop blur only), font size
+   unchanged, zoom stays off. Rollback: remove this single style block. */
+:root{--sp-ink:#23211d;--sp-gold:#b98a3e;--sp-glass:rgba(255,255,255,.46);
+  --sp-glass-strong:rgba(255,255,255,.62);--sp-edge:rgba(255,255,255,.9);
+  --sp-shadow:0 24px 50px rgba(120,96,58,.16),0 6px 18px rgba(120,96,58,.10),
+  inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
+html{background:#f7f2e9}
 body{
+  color:var(--sp-ink);
   background:
-    radial-gradient(120% 60% at 15% -5%, rgba(212,169,78,.28), transparent 55%),
-    radial-gradient(100% 55% at 90% 8%, rgba(173,131,46,.20), transparent 55%),
-    radial-gradient(90% 60% at 50% 110%, rgba(21,23,28,.16), transparent 60%),
-    linear-gradient(160deg,#F7F2E7 0%,#EFE7D6 38%,#E7DCC4 68%,#F4EEE0 100%) !important;
+    radial-gradient(90% 42% at 88% -4%,rgba(255,236,200,.85),transparent 60%),
+    radial-gradient(80% 40% at -10% 22%,rgba(255,255,255,.9),transparent 55%),
+    radial-gradient(85% 45% at 110% 62%,rgba(238,220,190,.55),transparent 60%),
+    radial-gradient(70% 38% at 8% 96%,rgba(255,244,222,.7),transparent 60%),
+    linear-gradient(155deg,#fdfbf7 0%,#f8f2e7 34%,#f3ead9 58%,#faf5ec 82%,#f6efe2 100%) !important;
   background-attachment:fixed !important;
 }
-/* marble veins */
+/* marble veins: soft gold/grey diagonal strata, like the reference photo */
 body::before{
-  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;
   background:
-    repeating-linear-gradient(115deg, transparent 0 90px, rgba(173,131,46,.06) 90px 92px, transparent 92px 190px),
-    repeating-linear-gradient(28deg, transparent 0 140px, rgba(21,23,28,.045) 140px 141px, transparent 141px 260px);
+    linear-gradient(118deg,transparent 42%,rgba(185,138,62,.20) 43.2%,rgba(255,255,255,.5) 44%,transparent 46%),
+    linear-gradient(118deg,transparent 63%,rgba(150,128,96,.16) 64%,transparent 65.5%),
+    linear-gradient(32deg,transparent 24%,rgba(185,138,62,.14) 25%,transparent 26.5%),
+    linear-gradient(32deg,transparent 74%,rgba(140,120,92,.13) 75.2%,transparent 77%),
+    linear-gradient(96deg,transparent 82%,rgba(185,138,62,.15) 83%,transparent 84.5%),
+    repeating-linear-gradient(118deg,transparent 0 150px,rgba(185,138,62,.05) 150px 152px,transparent 152px 330px),
+    repeating-linear-gradient(24deg,transparent 0 210px,rgba(120,104,80,.045) 210px 211px,transparent 211px 420px);
 }
-header{
-  background:linear-gradient(145deg, rgba(33,36,44,.82), rgba(21,23,28,.78)) !important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
-  border-bottom:1px solid rgba(212,169,78,.55) !important;
-  box-shadow:0 12px 32px rgba(21,23,28,.28);
-  position:sticky;top:0;z-index:90;
+/* ---- header: light floating glass pill (was dark bar) ---- */
+body>header{
+  margin:calc(10px + env(safe-area-inset-top,0px)) 12px 6px !important;
+  padding:13px 16px !important;color:var(--sp-ink) !important;
+  background:linear-gradient(150deg,rgba(255,255,255,.68),rgba(255,252,246,.42)) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+  border:1px solid var(--sp-edge) !important;border-radius:28px !important;
+  box-shadow:var(--sp-shadow) !important;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:90;
 }
-.card,.site-card,.hs-card,.tg-card,.kp-box,.popup-box,.site-detail-box,.sm-edit-body{
-  background:rgba(255,255,255,.66) !important;
-  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
-  border:1px solid rgba(255,255,255,.75) !important;
-  border-radius:24px !important;
-  box-shadow:0 18px 40px rgba(21,23,28,.14), 0 3px 10px rgba(21,23,28,.08), inset 0 1px 0 rgba(255,255,255,.9) !important;
+body>header .btn-sm,body>header #authUserBtn{
+  background:rgba(255,255,255,.55) !important;color:var(--sp-ink) !important;
+  border:1px solid rgba(255,255,255,.9) !important;border-radius:999px !important;
+  box-shadow:0 6px 16px rgba(120,96,58,.12),inset 0 1px 0 #fff !important;
 }
+body>header #syncBadge{
+  background:rgba(220,252,231,.65) !important;color:#15803d !important;
+  border:1px solid rgba(134,239,172,.8) !important;border-radius:999px !important;
+  box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(22,163,74,.12) !important;
+}
+/* ---- main glass panels ---- */
+.card,.site-card,.hs-card,.tg-card,.calc-card,#agNLeftPanel,#previewPaneContainer,
+.archived-card,.hist-card,.ds-card,.rc-wrap,.payment-timeline-card,
+.kp-box,.popup-box,.site-detail-box,.sm-prompt-box,.sm-edit-box,.calc-modal,
+#breakdownModal>div,#allSitesPayModal>div,#hzHisabOv>div{
+  background:linear-gradient(155deg,rgba(255,255,255,.60),rgba(255,253,248,.38)) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--sp-edge) !important;border-radius:28px !important;
+  box-shadow:var(--sp-shadow) !important;
+}
+.card{margin:14px 12px !important}
+.kp-box{border-radius:32px 32px 0 0 !important}
+@media(min-width:700px){.kp-box{border-radius:32px !important}}
+.sm-edit-head{background:rgba(255,255,255,.55) !important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-radius:28px 28px 0 0 !important}
+.sm-edit-body{background:transparent !important}
+.bh-sticky-footer{background:rgba(255,255,255,.66) !important;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--sp-edge) !important;border-radius:22px !important;box-shadow:var(--sp-shadow) !important}
+.site-detail-box>div:first-child{background:rgba(255,255,255,.6) !important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:28px 28px 0 0 !important}
+/* site card internals */
+.sm-site-head{background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,248,235,.30)) !important;border-bottom:1px solid rgba(255,255,255,.7) !important}
+.sm-site-labour,.sm-site-metric,.kp-stat,.rc-stat,.rc-box,.rc-meta,.hz-tile,.cal-day,
+.hs-sum,.calc-kpi,.calc-total-row,.payment-timeline-meta{
+  background:rgba(255,255,255,.48) !important;
+  border:1px solid rgba(255,255,255,.85) !important;border-radius:18px !important;
+  box-shadow:0 8px 20px rgba(120,96,58,.08),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.kp-hero{background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(246,234,210,.45)) !important;color:var(--sp-ink) !important;border-bottom:1px solid rgba(255,255,255,.8)}
+.kp-hero .kp-sub,.kp-hero .kp-badge{color:#6b6252 !important}
+.kp-close{background:rgba(255,255,255,.6) !important;color:var(--sp-ink) !important;box-shadow:inset 0 1px 0 #fff}
+.rc-header{background:linear-gradient(150deg,rgba(255,255,255,.6),rgba(246,234,210,.45)) !important;color:var(--sp-ink) !important;border-bottom:1px solid rgba(255,255,255,.8) !important}
+/* dashboard KPI tiles (inline-styled) -> light glass stat cards like reference */
+#dashTopCard>div>div[onclick],#hsAll .hs-card,#calendarSummary>div{
+  background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(255,251,243,.42)) !important;
+  border:1px solid rgba(255,255,255,.9) !important;border-radius:22px !important;
+  box-shadow:0 14px 30px rgba(120,96,58,.12),inset 0 1px 0 #fff !important;color:var(--sp-ink) !important;
+}
+#kTot{color:var(--sp-ink) !important}
+#kTotLabel,#kTotHint{color:#8a7a5c !important}
+/* generic inline pastel panels inside cards -> translucent tint of themselves */
+.card div[style*="background: #EEF2FF"],.card div[style*="background:#EEF2FF"]{background:rgba(224,231,255,.5) !important;border-radius:18px}
+.card div[style*="background: #DCFCE7"],.card div[style*="background:#DCFCE7"]{background:rgba(187,247,208,.45) !important;border-radius:18px}
+.card div[style*="background: #FEF3C7"],.card div[style*="background:#FEF3C7"]{background:rgba(254,243,199,.55) !important;border-radius:18px}
+.card div[style*="background: #F1F5F9"],.card div[style*="background:#F1F5F9"],
+.card div[style*="background: #F8FAFC"],.card div[style*="background:#F8FAFC"]{background:rgba(255,255,255,.5) !important;border-radius:16px}
+.card div[style*="background: white"],.card div[style*="background:white"]{background:rgba(255,255,255,.55) !important}
+/* ---- floating pill bottom nav, dark active pill (reference) ---- */
 .bottom-nav{
-  background:rgba(255,255,255,.55) !important;
-  -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
-  border:1px solid rgba(255,255,255,.8) !important;
-  border-radius:32px !important;
-  box-shadow:0 22px 48px rgba(21,23,28,.24), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  left:12px !important;right:12px !important;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+  padding:8px !important;gap:4px !important;border-radius:34px !important;
+  background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(255,252,246,.45)) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
+  border:1px solid var(--sp-edge) !important;
+  box-shadow:0 28px 56px rgba(100,80,48,.24),0 8px 22px rgba(100,80,48,.14),inset 0 1px 0 #fff !important;
 }
-.bnav-item.active,.bnav-item.bnav-more-active{
-  background:rgba(255,255,255,.75) !important;
-  box-shadow:0 6px 16px rgba(21,23,28,.14), inset 0 1px 0 #fff !important;
+.bottom-nav .bnav-item{border-radius:26px !important;color:#4c463c !important;background:transparent !important;box-shadow:none !important}
+.bottom-nav .bnav-item .ti{background:transparent !important;color:inherit !important;transform:none !important}
+.bottom-nav .bnav-item.active,.bottom-nav .bnav-item.bnav-more-active{
+  background:linear-gradient(155deg,#3a3a3e,#232326) !important;color:#fff !important;
+  box-shadow:0 12px 26px rgba(35,35,38,.35),inset 0 1px 0 rgba(255,255,255,.25) !important;
 }
-.tab,.ds-chip,.hs-chip,.missing-chip{
-  background:rgba(255,255,255,.55) !important;
-  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
-  border:1px solid rgba(255,255,255,.8) !important;
-  box-shadow:0 6px 16px rgba(21,23,28,.08), inset 0 1px 0 rgba(255,255,255,.9);
+.bottom-nav .bnav-item.active .ti,.bottom-nav .bnav-item.bnav-more-active .ti{color:#fff !important}
+/* ---- chips / tabs / toggles ---- */
+.tab:not(.bnav-item),.ds-chip,.hs-chip,.missing-chip,.calendar-labour-chip,.calc-subtab,.ag-subtab,.hs-fbtn,.hs-filter-btn{
+  background:rgba(255,255,255,.5) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.88) !important;border-radius:18px !important;
+  box-shadow:0 8px 20px rgba(120,96,58,.09),inset 0 1px 0 #fff !important;color:#4c463c !important;
 }
-.tab.active{
-  background:linear-gradient(145deg, rgba(33,36,44,.92), rgba(21,23,28,.88)) !important;
-  color:#fff !important;border-color:rgba(212,169,78,.6) !important;
-  box-shadow:0 10px 24px rgba(21,23,28,.35) !important;
+.tab.active:not(.bnav-item),.ds-chip.on,.calendar-labour-chip.active,.calc-subtab.active,.ag-subtab.active{
+  background:linear-gradient(155deg,#3a3a3e,#232326) !important;color:#fff !important;
+  border-color:rgba(255,255,255,.5) !important;box-shadow:0 12px 26px rgba(35,35,38,.3) !important;
 }
-.input,select.input,textarea.input{
-  background:rgba(255,255,255,.72) !important;
-  border:1px solid rgba(255,255,255,.85) !important;
-  border-radius:16px !important;
-  box-shadow:inset 0 2px 6px rgba(21,23,28,.06), 0 4px 12px rgba(21,23,28,.05);
+.tg-btn{border-radius:20px !important;border:1px solid rgba(255,255,255,.85) !important;
+  box-shadow:0 12px 26px rgba(120,96,58,.14),inset 0 1px 0 rgba(255,255,255,.7) !important}
+.hz-tiles{margin:0 12px}
+.hz-tile{border-radius:24px !important}
+/* attendance P/A/H tiles: green P badge feel */
+.pt{background:rgba(255,255,255,.55) !important;border:1px solid rgba(255,255,255,.9) !important;border-radius:20px !important;box-shadow:0 8px 20px rgba(120,96,58,.09),inset 0 1px 0 #fff}
+.pt.sel{background:linear-gradient(155deg,#22c55e,#16a34a) !important;color:#fff !important;border-color:rgba(255,255,255,.6) !important;box-shadow:0 12px 26px rgba(22,163,74,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+.cal-day.present{background:rgba(187,247,208,.55) !important;border-color:rgba(34,197,94,.55) !important}
+.cal-day.absent{background:rgba(254,202,202,.5) !important;border-color:rgba(239,68,68,.45) !important}
+.cal-day.half{background:rgba(254,240,138,.5) !important;border-color:rgba(245,158,11,.5) !important}
+.cal-day.head{background:linear-gradient(155deg,#3a3a3e,#232326) !important;border-radius:14px !important}
+/* ---- inputs & buttons ---- */
+.input,select.input,textarea.input,.calc-inp,input[type="month"],input[type="date"]{
+  background:rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.92) !important;border-radius:18px !important;
+  box-shadow:inset 0 2px 6px rgba(120,96,58,.07),0 6px 16px rgba(120,96,58,.06),inset 0 1px 0 #fff !important;
+  color:var(--sp-ink) !important;
 }
-.btn{
-  border-radius:16px !important;
-  box-shadow:0 12px 26px rgba(21,23,28,.22), inset 0 1px 0 rgba(255,255,255,.35) !important;
+.btn,.btn-save,.btn-navy,.calc-btn-dark{
+  background:linear-gradient(155deg,#3a3a3e,#232326) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.35) !important;border-radius:20px !important;
+  box-shadow:0 16px 32px rgba(35,35,38,.28),inset 0 1px 0 rgba(255,255,255,.3) !important;
 }
-.btn:active,.tab:active,.card:active{transform:translateY(1px)}
-.popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal{
-  background:rgba(21,23,28,.38) !important;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+.btn-gold,.calc-btn-gold{
+  background:linear-gradient(150deg,#e8c87e,#c49a4a) !important;color:#33270c !important;
+  border:1px solid rgba(255,255,255,.6) !important;border-radius:20px !important;
+  box-shadow:0 16px 32px rgba(185,138,62,.32),inset 0 1px 0 rgba(255,255,255,.65) !important;
+}
+.btn-sm{border-radius:14px !important;box-shadow:0 6px 16px rgba(120,96,58,.10),inset 0 1px 0 rgba(255,255,255,.8)}
+.btn:active,.tab:active,.tg-btn:active,.hz-tile:active{transform:translateY(1px) scale(.995)}
+/* tables: light glass head, soft rows */
+th{background:rgba(243,234,217,.85) !important;color:var(--sp-ink) !important}
+td{border-bottom:1px solid rgba(185,138,62,.14) !important}
+/* overlays: soft warm dim + blur, glass sheet on top */
+.popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal,.sm-prompt-ov,.calc-modal-ov{
+  background:rgba(84,70,50,.32) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
 }
 .sm-user-menu{
-  background:rgba(255,255,255,.78) !important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
-  border:1px solid rgba(255,255,255,.85) !important;border-radius:20px !important;
-  box-shadow:0 24px 50px rgba(21,23,28,.26) !important;
+  background:rgba(255,255,255,.72) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
+  border:1px solid var(--sp-edge) !important;border-radius:26px !important;box-shadow:var(--sp-shadow) !important;
 }
-.hz-tile,.cal-day,.rc-stat,.sm-site-metric{
-  background:rgba(255,255,255,.55);
-  border:1px solid rgba(255,255,255,.75);
-  box-shadow:0 6px 16px rgba(21,23,28,.07), inset 0 1px 0 rgba(255,255,255,.9);
+.sm-user-menu button{background:rgba(255,255,255,.55) !important;border-radius:16px !important}
+.sm-skeleton-box{background:rgba(255,255,255,.55) !important;border:1px solid var(--sp-edge);border-radius:24px !important;box-shadow:var(--sp-shadow)}
+
+/* ---- defect fixes (live verify 2026-12-21) ---- */
+/* active site filter chip: dark pill, white text + count badge (was white-on-white) */
+.ds-chip.on,.ds-chip.on b{color:#fff !important}
+.ds-chip.on b{background:rgba(255,255,255,.22) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.ds-chip:not(.on) b{background:rgba(255,255,255,.65) !important;color:#4c463c !important}
+/* login screen: light marble + glass card, not dark */
+#authOverlay{background:linear-gradient(155deg,#fdfbf7,#f6efe2 55%,#f3ead9) !important}
+#authOverlay>div{background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(255,253,248,.45)) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+  border:1px solid var(--sp-edge) !important;border-radius:32px !important;box-shadow:var(--sp-shadow) !important}
+/* agreement: marble shows through, toolbar light glass + NOT sticky (was overlapping form under app header) */
+#t-a{background:transparent !important}
+#t-a>header{position:static !important;max-width:none !important;margin:12px 12px 0 !important;border-radius:26px !important;
+  background:linear-gradient(150deg,rgba(255,255,255,.68),rgba(255,252,246,.45)) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid var(--sp-edge) !important;box-shadow:var(--sp-shadow) !important;color:var(--sp-ink) !important}
+#t-a>header h1{color:var(--sp-ink) !important}
+#t-a>header p{color:#7a6f5c !important}
+#t-a>header .bg-stone-800,#t-a>header button{background:rgba(255,255,255,.55) !important;color:var(--sp-ink) !important;
+  border:1px solid rgba(255,255,255,.9) !important;border-radius:16px !important;box-shadow:inset 0 1px 0 #fff !important}
+#t-a>header select{background:transparent !important;color:var(--sp-ink) !important}
+#t-a .main-layout{padding-top:12px}
+#agNLeftPanel,#previewPaneContainer{border-radius:28px !important}
+#previewPaneContainer{background:linear-gradient(155deg,rgba(255,255,255,.5),rgba(255,253,248,.32)) !important}
+/* A4 preview: sheet itself stays plain paper (no glass/blur inside), scale from top-left
+   so it is never blank/clipped on the left in a narrow pane */
+#t-a .a4-wrapper{justify-content:flex-start !important;overflow:hidden !important;width:100%}
+#t-a .a4-sheet{transform-origin:top left !important;background:#fff !important;
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;flex-shrink:0}
+#t-a .a4-sheet *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+#t-a .agreement-section-card{background-color:rgba(250,246,240,.78) !important;border-radius:8px !important;box-shadow:none !important}
+@media(min-width:760px){
+  body>header{margin-left:auto !important;margin-right:auto !important}
+  .bottom-nav{left:50% !important;right:auto !important;transform:translateX(-50%);width:min(720px,calc(100% - 24px))}
 }
 /* agreement A4 + print stay plain white */
+#t-a .a4-sheet{background:#fff !important;box-shadow:0 18px 44px rgba(120,96,58,.18)}
 @media print{
-  body{background:#fff !important}
-  body::before{display:none}
-  .card,.popup-box{box-shadow:none !important;background:#fff !important}
-  header,.bottom-nav{display:none !important}
+  body{background:#fff !important}body::before{display:none}
+  .card,.popup-box,.site-card{box-shadow:none !important;background:#fff !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body>header,.bottom-nav{display:none !important}
 }
 </style>
 </head>
