@@ -1571,11 +1571,11 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
       </div>
     </div>
     <div class="hz-tiles" id="hzToggles">
-      <button type="button" class="hz-tile t-bulk" onclick="openHzPanel('bulk')"><span class="ic">👥</span><span><b>सबकी हाज़री</b><small>एक साथ, सबकी</small></span></button>
-      <button type="button" class="hz-tile t-single" onclick="openHzPanel('single')"><span class="ic">👤</span><span><b>एक दिहाड़ी</b><small>एक कारीगर, एक बार</small></span></button>
+      <button type="button" class="hz-tile t-bulk" onclick="openHzPanel('bulk')"><span class="ic">👥</span><span><b>सबकी हाज़री</b></span></button>
+      <button type="button" class="hz-tile t-single" onclick="openHzPanel('single')"><span class="ic">👤</span><span><b>एक दिहाड़ी</b></span></button>
       <button type="button" class="hz-tile t-list" onclick="openHzPanel('list')"><span class="ic">📋</span><span><b>हाज़री सूची</b><small id="hzTileCount">आज की हाज़री</small></span></button>
-      <button type="button" class="hz-tile t-cal" onclick="openHzPanel('cal')"><span class="ic">🗓️</span><span><b>कैलेंडर</b><small>महीने का हिसाब</small></span></button>
-      <button type="button" class="hz-tile t-wa" onclick="toggleWaImport()"><span class="ic">💬</span><span><b>WhatsApp message से हाज़री</b><small>साइट वाला message paste करो — preview देखकर सेव करो</small></span></button>
+      <button type="button" class="hz-tile t-cal" onclick="openHzPanel('cal')"><span class="ic">🗓️</span><span><b>कैलेंडर</b></span></button>
+      <button type="button" class="hz-tile t-wa" onclick="toggleWaImport()"><span class="ic">💬</span><span><b>WhatsApp message से हाज़री</b></span></button>
     </div>
 
     <!-- EXTRA PAYMENT (same labourer, same day, more than one payment) -->
@@ -7935,7 +7935,7 @@ function hsRenderAll() {
   html += '<div class="hs-list">' + (shown.map((r) => {
     const due = r.c.net >= 0;
     const pct = Math.max(4, Math.round(Math.abs(r.c.net) / maxAbs * 100));
-    return `<div class="hs-card" onclick="hsPick('${r.id}')"><div class="hs-av">${mEsc(initials(r.l.name))}</div><div class="hs-mid"><b>${mEsc(r.l.name || "")}</b><small>${Math.round(r.c.days * 10) / 10} \u0926\u093F\u0928 \u2022 \u092A\u093F\u091B\u0932\u093E ${r.c.bal < 0 ? "\u0932\u0947\u0928\u093E" : "\u0926\u0947\u0928\u093E"} ${hsMoney(r.c.bal)} + \u0915\u092E\u093E\u0908 ${hsMoney(r.c.earn + (r.c.bike || 0))} \u2212 \u0928\u093F\u0915\u093E\u0938\u0940 ${hsMoney(r.c.with)}${(r.c.rent + r.c.bijli + r.c.bijliCalc) > 0 ? " \u2212 \u0915\u093F\u0930\u093E\u092F\u093E/\u092C\u093F\u091C\u0932\u0940 " + hsMoney(r.c.rent + r.c.bijli + r.c.bijliCalc) : ""}</small><div class="hs-bar" role="progressbar" aria-label="बकाया अनुपात" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" title="सबसे बड़े बकाया के मुक़ाबले ${pct}%"><i style="width:${pct}%;background:${due ? "#22C55E" : "#EF4444"}"></i></div><small style="font-size:11px;color:#64748B">बकाया अनुपात ${pct}%</small></div><div class="hs-amt ${due ? "dena" : "lena"}"><button type="button" class="hs-cal-btn" onclick="event.stopPropagation();openHsCal('${r.id}')" aria-label="\u0915\u0948\u0932\u0947\u0902\u0921\u0930">\u{1F5D3}\uFE0F</button><small>${due ? "\u0926\u0947\u0928\u093E" : "\u0932\u0947\u0928\u093E"}</small><b>${hsMoney(r.c.net)}</b></div></div>`;
+    return `<div class="hs-card" onclick="hsPick('${r.id}')"><div class="hs-av">${mEsc(initials(r.l.name))}</div><div class="hs-mid"><b>${mEsc(r.l.name || "")}</b><small>${Math.round(r.c.days * 10) / 10} \u0926\u093F\u0928 \u2022 \u092A\u093F\u091B\u0932\u093E ${r.c.bal < 0 ? "\u0932\u0947\u0928\u093E" : "\u0926\u0947\u0928\u093E"} ${hsMoney(r.c.bal)} + \u0915\u092E\u093E\u0908 ${hsMoney(r.c.earn + (r.c.bike || 0))} \u2212 \u0928\u093F\u0915\u093E\u0938\u0940 ${hsMoney(r.c.with)}${(r.c.rent + r.c.bijli + r.c.bijliCalc) > 0 ? " \u2212 \u0915\u093F\u0930\u093E\u092F\u093E/\u092C\u093F\u091C\u0932\u0940 " + hsMoney(r.c.rent + r.c.bijli + r.c.bijliCalc) : ""}</small><div class="hs-bar" role="progressbar" aria-label="बकाया अनुपात" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" title="सबसे बड़े बकाया के मुक़ाबले ${pct}%"><i style="width:${pct}%;background:${due ? "#22C55E" : "#EF4444"}"></i></div></div><div class="hs-amt ${due ? "dena" : "lena"}"><button type="button" class="hs-cal-btn" onclick="event.stopPropagation();openHsCal('${r.id}')" aria-label="\u0915\u0948\u0932\u0947\u0902\u0921\u0930">\u{1F5D3}\uFE0F</button><small>${due ? "\u0926\u0947\u0928\u093E" : "\u0932\u0947\u0928\u093E"}</small><b>${hsMoney(r.c.net)}</b></div></div>`;
   }).join("") || '<div class="hs-empty">\u0915\u094B\u0908 \u0915\u093E\u0930\u0940\u0917\u0930 \u0928\u0939\u0940\u0902</div>') + "</div>";
   if (zeroRows.length && !q && hsFilter === "all") html += '<div style="margin:10px 14px 0;text-align:center"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="window.__hsShowZero=!window.__hsShowZero;hsRenderAll()">' + (window.__hsShowZero ? "शून्य हिसाब वाले छुपाओ" : "शून्य हिसाब वाले " + zeroRows.length + " कारीगर दिखाओ") + '</button></div>';
   html += '<div style="margin: 12px 14px 0;"><button type="button" class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:white;" onclick="hsShareAll()">\u{1F4E4} \u0938\u092C\u0915\u093E \u0939\u093F\u0938\u093E\u092C \u0936\u0947\u092F\u0930 \u0915\u0930\u094B</button></div>';
@@ -15296,7 +15296,7 @@ function build(){
   var sync=document.getElementById("syncBadge"),setBtn=header.querySelector("button[onclick*='openBackupCenter']"),auth=document.getElementById("authUserBtn"),inst=document.getElementById("installBtn");
   var now=new Date(),dateStr=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+" • "+now.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
   header.innerHTML='<div class="smx-head"><div class="smx-logo"><b>S</b><small>SHUKLA</small></div>'+
-   '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><p>Aaj ka kaam, sab hisaab ke saath.</p><div class="smx-date" id="smxClock">• '+esc(dateStr)+'</div></div>'+
+   '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><div class="smx-date" id="smxClock">• '+esc(dateStr)+'</div></div>'+
    '<div class="smx-head-r"><span id="smxSyncSlot"></span><span class="smx-head-btns"><span id="smxSetSlot"></span><span id="smxAuthSlot"></span></span></div></div>';
   if(sync)document.getElementById("smxSyncSlot").appendChild(sync);
   if(setBtn){setBtn.className="smx-round";setBtn.innerHTML="⚙️";setBtn.title="सेटिंग और बैकअप";document.getElementById("smxSetSlot").appendChild(setBtn)}
@@ -15312,15 +15312,15 @@ function build(){
   var hero=document.createElement("div");hero.className="smx-hero smx-loading";hero.id="smxHero";setTimeout(function(){hero.classList.remove("smx-loading")},7000);
   hero.innerHTML=
   '<div class="smx-stats">'+
-   '<div class="smx-stat" onclick="smxPopHazri()"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><div class="smx-sub" id="smxHazriSub" style="color:#16a34a">• …</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
-   '<div class="smx-stat" onclick="smxPopSites()"><div class="smx-ic b">📍</div><div class="smx-lab">Sites</div><div class="smx-big" id="smxSites">–</div><div class="smx-sub" id="smxSitesSub" style="color:#2563eb">… ↗</div></div>'+
-   '<div class="smx-stat" onclick="showBreakdownProfit()"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div><div class="smx-sub" style="color:#16a34a">▲ is mahine ka munafa</div></div>'+
+   '<div class="smx-stat" onclick="smxPopHazri()"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
+   '<div class="smx-stat" onclick="smxPopSites()"><div class="smx-ic b">📍</div><div class="smx-lab">Sites</div><div class="smx-big" id="smxSites">–</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownProfit()"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div></div>'+
   '</div>'+
-  '<div class="smx-panel"><div class="smx-panel-h"><div><h2>Aaj ki Hazri</h2><div class="smx-psub" id="smxHazriDate"></div></div><button class="smx-pillbtn" onclick="smxPopHazri()">Sab Dekho &nbsp;›</button></div><div id="smxHazriList"></div></div>'+
+  '<div class="smx-panel"><div class="smx-panel-h"><div><h2>Aaj ki Hazri</h2></div><button class="smx-pillbtn" onclick="smxPopHazri()">Sab Dekho &nbsp;›</button></div><div id="smxHazriList"></div></div>'+
   '<div class="smx-panel smx-work" id="smxWork" onclick="smxPopWork()"><div class="smx-thumb"></div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#3d382f">Chal Raha Kaam</div><div id="smxWorkName" style="font-size:18px;font-weight:800;letter-spacing:-.3px;margin-top:2px">—</div><div id="smxWorkSub" style="font-size:12.5px;color:#5c554b;font-weight:600"></div><div class="smx-bar"><i id="smxWorkBar" style="width:0%"></i></div><div id="smxWorkMeta" style="font-size:12px;color:#5c554b;font-weight:600"></div></div><div class="smx-arrow">→</div></div>'+
   '<div class="smx-duo">'+
-   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Aaj ka Hisaab</div><div class="smx-big" id="smxHisaab">₹0</div><div class="smx-sub" style="color:#5c554b">is mahine diya gaya</div></div>'+
-   '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div><div class="smx-sub" style="color:#5c554b">karigaron ko dena hai</div></div>'+
+   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Aaj ka Hisaab</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div></div>'+
   '</div>';
   dash.insertBefore(hero,dash.firstChild);
  }
@@ -15342,9 +15342,7 @@ function refresh(){
   var mIds=Object.keys(marked),aIds=mIds.filter(function(id){return !present[id]});window._smxWorkId=null;
   var hz=document.getElementById("smxHazri");
   if(hz){hz.textContent=mIds.length+"/"+active.length;
-   document.getElementById("smxHazriSub").textContent=mIds.length>=active.length&&active.length?"• Sabki hazri lag gayi ("+pIds.length+" present"+(aIds.length?", "+aIds.length+" absent":"")+")":"• "+(active.length-mIds.length)+" bache hain • "+pIds.length+" present"+(aIds.length?" • "+aIds.length+" absent":"");
    var ring=document.getElementById("smxRing");if(ring)ring.style.strokeDashoffset=String(131.9*(1-(active.length?mIds.length/active.length:0)));
-   document.getElementById("smxHazriDate").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" • Site-wise attendance";
    var rows=pIds.slice(0,6).map(function(id,i){
     var nm=L[id].name||"",ini=nm.trim().split(/\s+/).slice(0,2).map(function(x){return x[0]}).join("").toUpperCase();
     var e=Object.values(E).find(function(x){return x&&x.date===t&&x.labourId===id&&(parseFloat(x.days)||0)>0});
@@ -15361,7 +15359,7 @@ function refresh(){
   var ranked=ongoing.slice().sort(function(a,b){var A=todayBySite[a],B=todayBySite[b];var aw=A?Object.keys(A.workers).length:0,bw=B?Object.keys(B.workers).length:0;if(bw!==aw)return bw-aw;return ((B?B.days:0)-(A?A.days:0))});
   if(!ranked.some(function(id){return todayBySite[id]})&&typeof siteIdsByActivity==="function"){try{var byAct=siteIdsByActivity().filter(function(id){return ongoing.indexOf(id)>=0});if(byAct.length)ranked=byAct}catch(e){}}
   var ss=document.getElementById("smxSites");
-  if(ss){ss.textContent=siteIds.length;document.getElementById("smxSitesSub").textContent=Object.keys(todayBySite).length+" active aaj ↗"}
+  if(ss){ss.textContent=siteIds.length;}
   var mon=new Date().toISOString().slice(0,7),prof=null;
   try{if(typeof calcMonthlyTotalProfit==="function")prof=calcMonthlyTotalProfit(mon)}catch(e){}
   if(prof==null){var kt=document.getElementById("kTot");prof=kt?parseFloat(kt.textContent.replace(/[^0-9.-]/g,""))||0:0}
@@ -15373,16 +15371,16 @@ function refresh(){
    if(w&&S[w]){
     var tw=todayBySite[w],wCount=tw?Object.keys(tw.workers).length:0,wDays=tw?tw.days:0;
     wn.textContent=(S[w].house||"Site")+(S[w].client?" • "+S[w].client:"");
-    document.getElementById("smxWorkSub").textContent=S[w].address||(wCount?"Aaj sabse zyada kaam yahin chal raha hai":"Chal raha kaam");
+    document.getElementById("smxWorkSub").textContent=S[w].address||"";
     var pct=null,meta=wCount+" karigar aaj site par • "+ongoing.length+" sites chal rahi hain";
     try{var fe=parseFloat(S[w].finalEstimate)||0;if(fe>0&&typeof calcSite==="function"){var sc=calcSite(w);pct=Math.max(0,Math.min(100,Math.round(sc.received/fe*100)));meta+=" • "+pct+"% payment mil gaya"}}catch(e){}
     if(pct==null){pct=active.length?Math.round(wCount/active.length*100):0;if(wCount)meta+=" • team ka "+pct+"% yahin hai"}
-    document.getElementById("smxWorkMeta").textContent=meta;
+    document.getElementById("smxWorkMeta").textContent="";
     document.getElementById("smxWorkBar").style.width=Math.max(wCount?12:4,pct)+"%";
    }else{
     wn.textContent="Koi chalti site nahi";
-    document.getElementById("smxWorkSub").textContent="Sites mein nayi site jodo";
-    document.getElementById("smxWorkMeta").textContent=siteIds.length+" sites kul";
+    document.getElementById("smxWorkSub").textContent="";
+    document.getElementById("smxWorkMeta").textContent="";
     document.getElementById("smxWorkBar").style.width="4%";
    }
   }
