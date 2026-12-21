@@ -15058,4 +15058,204 @@ smCalcInjectCss();
 /* ===== END SM CALC MERGE v1 ===== */
 
 </script>
+<!-- ===== SPATIAL REBUILD v5 (Anubhav 21 Dec: functions image jaise dikhein) ===== -->
+<style id="smx-css">
+:root{--smx-ink:#211d18;--smx-sub:#5c554b;--smx-gold:#b98a3e;--smx-green:#22c55e;--smx-glass:rgba(255,253,249,.78);--smx-line:rgba(255,255,255,.85);--smx-shadow:0 18px 40px rgba(120,95,60,.16),0 3px 10px rgba(120,95,60,.10),inset 0 1px 0 rgba(255,255,255,.95)}
+html{background:#f3ead9}
+body.smx{background:
+ radial-gradient(120% 60% at 85% -5%,rgba(212,169,78,.28),transparent 55%),
+ radial-gradient(90% 55% at -10% 30%,rgba(190,170,140,.25),transparent 60%),
+ linear-gradient(160deg,#faf4e8 0%,#f4ecdc 38%,#efe3cf 62%,#f8f1e3 100%) fixed;
+ color:var(--smx-ink);padding-bottom:118px}
+body.smx::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+ background:
+  linear-gradient(115deg,transparent 46%,rgba(176,150,110,.20) 47%,transparent 48.5%),
+  linear-gradient(72deg,transparent 68%,rgba(176,150,110,.16) 69%,transparent 70.5%),
+  linear-gradient(140deg,transparent 78%,rgba(150,125,90,.14) 79%,transparent 80.5%),
+  linear-gradient(30deg,transparent 22%,rgba(190,165,125,.12) 23%,transparent 24.5%)}
+/* Header greeting (reference) */
+body.smx>header{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--smx-ink);padding:calc(14px + env(safe-area-inset-top,0px)) 18px 4px;max-width:720px;margin:0 auto;width:100%}
+.smx-head{display:flex;align-items:flex-start;gap:14px;width:100%}
+.smx-logo{width:74px;height:74px;flex:0 0 74px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#f1e7d3 65%,#e2d2b2);border:1px solid rgba(255,255,255,.9);box-shadow:var(--smx-shadow);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.smx-logo b{font-family:Cinzel,serif;font-size:30px;line-height:.9;color:#2a251e}
+.smx-logo small{font-size:6.5px;letter-spacing:2.2px;font-weight:800;color:#8a6d35;margin-top:2px}
+.smx-greet{flex:1;min-width:0;padding-top:8px}
+.smx-greet h1{margin:0;font-size:25px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.smx-greet p{margin:3px 0 0;font-size:13.5px;color:#3d382f;font-weight:600}
+.smx-greet .smx-date{margin-top:4px;font-size:12.5px;color:var(--smx-sub);font-weight:600}
+.smx-head-r{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+body.smx #syncBadge{background:rgba(240,253,244,.85)!important;border:1px solid rgba(34,197,94,.35)!important;color:#15803d!important;padding:8px 14px!important;border-radius:999px!important;font-size:12px!important;box-shadow:var(--smx-shadow);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.smx-round{width:46px;height:46px;border-radius:50%!important;background:var(--smx-glass)!important;border:1px solid var(--smx-line)!important;color:var(--smx-ink)!important;box-shadow:var(--smx-shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:18px!important;padding:0!important;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+.smx-round:active{transform:scale(.92)}
+body.smx #authUserBtn{max-width:46px!important;width:46px;height:46px;border-radius:50%!important;background:linear-gradient(145deg,#3a352c,#211d18)!important;color:#f4e9d2!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:var(--smx-shadow);font-size:15px!important;font-weight:800;padding:0!important}
+body.smx #installBtn{border-radius:999px!important}
+/* Glass cards everywhere */
+body.smx .card{background:var(--smx-glass)!important;border:1px solid var(--smx-line)!important;border-radius:28px!important;box-shadow:var(--smx-shadow)!important;backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);margin:14px 16px;padding:18px;max-width:688px}
+@media(min-width:760px){body.smx .card{margin-left:auto;margin-right:auto}}
+body.smx .input{background:rgba(255,255,255,.9)!important;border:1.5px solid rgba(185,138,62,.28)!important;border-radius:16px!important;color:var(--smx-ink)!important}
+body.smx .btn{border-radius:16px!important;transition:transform .15s,box-shadow .15s}
+body.smx .btn:active,body.smx .btn-sm:active{transform:scale(.97)}
+body.smx .tg-btn{border-radius:16px!important;box-shadow:0 8px 20px rgba(120,95,60,.14)}
+body.smx .ds-chip{border-radius:999px!important;background:rgba(255,255,255,.75)!important;border:1px solid rgba(185,138,62,.25)!important;color:var(--smx-ink)!important;padding:9px 14px!important;font-weight:800}
+body.smx .ds-chip.on{background:#2a251e!important;color:#fff!important;border-color:#2a251e!important}
+body.smx .ds-chip.on b{color:#fff!important}
+body.smx .kp-mini-card{background:rgba(255,255,255,.82)!important;border:1px solid var(--smx-line)!important;border-radius:24px!important;box-shadow:0 12px 28px rgba(120,95,60,.13)!important}
+/* Hero */
+.smx-hero{margin:12px 16px 0;max-width:688px}
+@media(min-width:760px){.smx-hero{margin-left:auto;margin-right:auto}}
+.smx-stats{display:grid;grid-template-columns:1.08fr .92fr 1.18fr;gap:11px}
+.smx-stat{background:var(--smx-glass);border:1px solid var(--smx-line);border-radius:26px;box-shadow:var(--smx-shadow);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);padding:15px 14px;cursor:pointer;transition:transform .16s;position:relative;overflow:hidden;animation:smxUp .55s cubic-bezier(.2,.9,.25,1) both}
+.smx-stat:nth-child(2){animation-delay:.07s}.smx-stat:nth-child(3){animation-delay:.14s}
+.smx-stat:active{transform:scale(.965)}
+.smx-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 14px rgba(120,95,60,.14)}
+.smx-ic.g{background:linear-gradient(145deg,#dcfce7,#bbf7d0);color:#16a34a}
+.smx-ic.b{background:linear-gradient(145deg,#dbeafe,#bfdbfe);color:#2563eb}
+.smx-ic.y{background:linear-gradient(145deg,#fef3c7,#fde68a);color:#b45309}
+.smx-lab{font-size:13px;font-weight:700;color:#3d382f}
+.smx-big{font-size:31px;font-weight:800;letter-spacing:-.8px;line-height:1.12;margin-top:2px;white-space:nowrap}
+.smx-sub{font-size:11.5px;font-weight:700;margin-top:5px}
+.smx-ring{position:absolute;right:12px;bottom:12px;width:52px;height:52px;transform:rotate(-90deg)}
+.smx-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.smx-ring .bg{stroke:#e7e2d4}.smx-ring .fg{stroke:var(--smx-green);transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.25,1)}
+@keyframes smxUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.smx-panel{background:var(--smx-glass);border:1px solid var(--smx-line);border-radius:28px;box-shadow:var(--smx-shadow);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);padding:18px;margin-top:13px;animation:smxUp .55s .18s cubic-bezier(.2,.9,.25,1) both}
+.smx-panel-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.smx-panel h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.smx-panel .smx-psub{font-size:12.5px;color:var(--smx-sub);font-weight:600;margin-top:2px}
+.smx-pillbtn{background:rgba(255,255,255,.85);border:1px solid rgba(185,138,62,.3);border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;color:var(--smx-ink);cursor:pointer;box-shadow:0 6px 16px rgba(120,95,60,.12);transition:transform .15s;white-space:nowrap}
+.smx-pillbtn:active{transform:scale(.94)}
+.smx-row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid rgba(185,138,62,.16);cursor:pointer;transition:transform .15s}
+.smx-row:last-child{border-bottom:none;padding-bottom:2px}
+.smx-row:active{transform:scale(.985)}
+.smx-av{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#2a251e;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px rgba(120,95,60,.16)}
+.smx-row .nm{font-size:16.5px;font-weight:800;letter-spacing:-.2px}
+.smx-row .mt{font-size:12.5px;color:var(--smx-sub);font-weight:600;margin-top:1px}
+.smx-p{margin-left:auto;width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:linear-gradient(145deg,#4ade80,#22c55e);color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(34,197,94,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+.smx-p.a{background:linear-gradient(145deg,#f87171,#dc2626);box-shadow:0 8px 18px rgba(220,38,38,.35)}
+.smx-p.h{background:linear-gradient(145deg,#fbbf24,#f59e0b);box-shadow:0 8px 18px rgba(245,158,11,.35)}
+.smx-empty{padding:16px 4px 6px;color:var(--smx-sub);font-weight:700;font-size:13.5px;text-align:center}
+.smx-work{display:flex;gap:14px;align-items:center;cursor:pointer}
+.smx-thumb{width:104px;height:104px;flex:0 0 104px;border-radius:20px;background:linear-gradient(140deg,#f7efe0,#e8dcc2 45%,#d9c8a4);position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(120,95,60,.2)}
+.smx-thumb::before,.smx-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(150,125,90,.45) 44%,transparent 47%),linear-gradient(65deg,transparent 62%,rgba(176,150,110,.4) 64%,transparent 67%)}
+.smx-bar{height:8px;border-radius:99px;background:#e7e0cf;overflow:hidden;margin:10px 0 7px}
+.smx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4a94e,#8a6d35);transition:width 1s cubic-bezier(.2,.9,.25,1)}
+.smx-arrow{margin-left:auto;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid rgba(185,138,62,.3);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 8px 18px rgba(120,95,60,.15)}
+.smx-duo{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.smx-duo .smx-stat{animation-delay:.25s}
+.smx-duo .smx-big{font-size:24px}
+/* Dock (reference) */
+body.smx .bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,253,249,.82)!important;border:1px solid var(--smx-line)!important;border-radius:34px!important;padding:8px!important;gap:2px;box-shadow:0 22px 44px rgba(100,80,50,.24),inset 0 1px 0 #fff!important;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);overflow-x:auto;scrollbar-width:none}
+body.smx .bnav-item{flex:1 0 54px;min-height:62px;border-radius:26px!important;color:#4a443a!important;font-size:10.5px!important;transition:all .22s cubic-bezier(.2,.9,.25,1)}
+body.smx .bnav-item .ti{width:auto;height:auto;background:none!important;color:inherit!important;font-size:0}
+body.smx .bnav-item .ti svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.smx .bnav-item.active{background:linear-gradient(150deg,#3a352c,#211d18)!important;color:#fff!important;box-shadow:0 12px 24px rgba(33,29,24,.35)!important;transform:translateY(-2px)}
+body.smx .bnav-item:active{transform:scale(.93)}
+/* Popups glass */
+body.smx .popup-overlay>div,body.smx .sm-edit-box,body.smx .kp-box{background:rgba(255,253,249,.94)!important;border:1px solid var(--smx-line)!important;border-radius:28px!important;box-shadow:0 30px 60px rgba(100,80,50,.3)!important}
+@media(max-width:380px){.smx-big{font-size:25px}.smx-greet h1{font-size:21px}.smx-logo{width:62px;height:62px;flex-basis:62px}.smx-thumb{width:84px;height:84px;flex-basis:84px}}
+@media print{body.smx{background:#fff}body.smx::before,.smx-hero{display:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function inr(n){return "₹"+Math.round(n||0).toLocaleString("en-IN")}
+var ICONS={
+ d:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+ e:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg>',
+ r:'<svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1" fill="currentColor"/></svg>',
+ l:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 15.2c2.3.2 4 1.9 4.5 4.8"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 6.5c-.8-1.2-2.4-2-4.5-2-2.8 0-4.5 1.5-4.5 3.5 0 4.8 9.5 2.4 9.5 7 0 2-2 3.5-5 3.5-2.3 0-4-.9-4.8-2.3"/></svg>',
+ m:'<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+ a:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>',
+ c:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>'};
+var LABELS={d:"Dashboard",e:"Hazri",r:"Hisaab",l:"Workers",x:"Kharch",m:"Material",a:"Agreement",c:"Calculator"};
+var AV=[["#f3dfba","#e8c98f"],["#c9d6e8","#9db4d4"],["#cde8c9","#9fd39a"],["#e3d4f5","#c3a6e8"],["#f8d7c9","#f0b294"],["#c9ecec","#93d4d4"]];
+function build(){
+ document.body.classList.add("smx");
+ var header=document.querySelector("body>header");
+ if(header&&!header.dataset.smx){
+  header.dataset.smx="1";
+  var sync=document.getElementById("syncBadge"),setBtn=header.querySelector("button[onclick*='openBackupCenter']"),auth=document.getElementById("authUserBtn"),inst=document.getElementById("installBtn");
+  var now=new Date(),dateStr=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+" • "+now.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+  header.innerHTML='<div class="smx-head"><div class="smx-logo"><b>S</b><small>SHUKLA</small></div>'+
+   '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><p>Aaj ka kaam, sab hisaab ke saath.</p><div class="smx-date">• '+esc(dateStr)+'</div></div>'+
+   '<div class="smx-head-r"><span id="smxSyncSlot"></span><span id="smxSetSlot"></span><span id="smxAuthSlot"></span></div></div>';
+  if(sync)document.getElementById("smxSyncSlot").appendChild(sync);
+  if(setBtn){setBtn.className="smx-round";setBtn.innerHTML="⚙️";setBtn.title="सेटिंग और बैकअप";document.getElementById("smxSetSlot").appendChild(setBtn)}
+  if(auth){auth.dataset.smxAuth="1";document.getElementById("smxAuthSlot").appendChild(auth)}
+  if(inst)document.getElementById("smxSetSlot").appendChild(inst);
+ }
+ document.querySelectorAll(".bnav-item").forEach(function(b){
+  var id=(b.id||"").replace("bt-","");
+  if(ICONS[id]&&!b.dataset.smx){b.dataset.smx="1";var ti=b.querySelector(".ti"),tl=b.querySelector(".tl");if(ti)ti.innerHTML=ICONS[id];if(tl)tl.textContent=LABELS[id]}
+ });
+ var dash=document.getElementById("t-d");
+ if(dash&&!document.getElementById("smxHero")){
+  var hero=document.createElement("div");hero.className="smx-hero";hero.id="smxHero";
+  hero.innerHTML=
+  '<div class="smx-stats">'+
+   '<div class="smx-stat" onclick="showTab(\'e\')"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><div class="smx-sub" id="smxHazriSub" style="color:#16a34a">• …</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
+   '<div class="smx-stat" onclick="document.getElementById(\'dsCard\').scrollIntoView({behavior:\'smooth\'})"><div class="smx-ic b">📍</div><div class="smx-lab">Sites</div><div class="smx-big" id="smxSites">–</div><div class="smx-sub" id="smxSitesSub" style="color:#2563eb">… ↗</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownProfit()"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div><div class="smx-sub" style="color:#16a34a">▲ is mahine ka munafa</div></div>'+
+  '</div>'+
+  '<div class="smx-panel"><div class="smx-panel-h"><div><h2>Aaj ki Hazri</h2><div class="smx-psub" id="smxHazriDate"></div></div><button class="smx-pillbtn" onclick="showTab(\'e\')">Sab Dekho &nbsp;›</button></div><div id="smxHazriList"></div></div>'+
+  '<div class="smx-panel smx-work" id="smxWork" onclick="document.getElementById(\'dsCard\').scrollIntoView({behavior:\'smooth\'})"><div class="smx-thumb"></div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#3d382f">Chal Raha Kaam</div><div id="smxWorkName" style="font-size:18px;font-weight:800;letter-spacing:-.3px;margin-top:2px">—</div><div id="smxWorkSub" style="font-size:12.5px;color:#5c554b;font-weight:600"></div><div class="smx-bar"><i id="smxWorkBar" style="width:0%"></i></div><div id="smxWorkMeta" style="font-size:12px;color:#5c554b;font-weight:600"></div></div><div class="smx-arrow">→</div></div>'+
+  '<div class="smx-duo">'+
+   '<div class="smx-stat" onclick="showTab(\'r\')"><div class="smx-ic g">🧾</div><div class="smx-lab">Aaj ka Hisaab</div><div class="smx-big" id="smxHisaab">₹0</div><div class="smx-sub" style="color:#5c554b">is mahine diya gaya</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div><div class="smx-sub" style="color:#5c554b">karigaron ko dena hai</div></div>'+
+  '</div>';
+  dash.insertBefore(hero,dash.firstChild);
+ }
+ refresh();
+}
+function refresh(){
+ try{
+  var L=(typeof labs!=="undefined")?labs:{},E=(typeof ents!=="undefined")?ents:{},S=(typeof sites!=="undefined")?sites:{};
+  var active=Object.keys(L).filter(function(id){return !L[id].archived});
+  var t=today(),present={},absent={};
+  Object.values(E).forEach(function(e){if(!e||e.date!==t)return;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d;else absent[e.labourId]=e});
+  var pIds=Object.keys(present).filter(function(id){return L[id]&&!L[id].archived});
+  var hz=document.getElementById("smxHazri");
+  if(hz){hz.textContent=pIds.length+"/"+active.length;
+   document.getElementById("smxHazriSub").textContent=pIds.length>=active.length&&active.length?"• Sab upasthit":"• "+(active.length-pIds.length)+" bache hain";
+   var ring=document.getElementById("smxRing");if(ring)ring.style.strokeDashoffset=String(131.9*(1-(active.length?pIds.length/active.length:0)));
+   document.getElementById("smxHazriDate").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" • Site-wise attendance";
+   var rows=pIds.slice(0,6).map(function(id,i){
+    var nm=L[id].name||"",ini=nm.trim().split(/\s+/).slice(0,2).map(function(x){return x[0]}).join("").toUpperCase();
+    var e=Object.values(E).find(function(x){return x&&x.date===t&&x.labourId===id&&(parseFloat(x.days)||0)>0});
+    var site=e&&e.siteId&&S[e.siteId]?(S[e.siteId].house||""):"";
+    var badge=present[id]>=1?"P":"½",cls=present[id]>=1?"":" h";
+    return '<div class="smx-row" onclick="showTab(\'e\')"><div class="smx-av" style="background:linear-gradient(145deg,'+AV[i%6][0]+','+AV[i%6][1]+')">'+esc(ini)+'</div><div style="flex:1;min-width:0"><div class="nm">'+esc(nm)+'</div><div class="mt">'+esc(site||"Site nahi chuni")+'</div></div><div class="smx-p'+cls+'">'+badge+'</div></div>';
+   }).join("");
+   document.getElementById("smxHazriList").innerHTML=rows||'<div class="smx-empty">Aaj ki hazri abhi nahi lagi — Hazri tab se lagao</div>';
+  }
+  var siteIds=Object.keys(S).filter(function(id){return S[id]&&!S[id].deleted});
+  var ongoing=siteIds.filter(function(id){return /chal|ongoing|चालू/i.test(String(S[id].status||"चल रहा"))||!S[id].status});
+  var activeToday={};Object.values(E).forEach(function(e){if(e&&e.date===t&&e.siteId)activeToday[e.siteId]=1});
+  var ss=document.getElementById("smxSites");
+  if(ss){ss.textContent=siteIds.length;document.getElementById("smxSitesSub").textContent=Object.keys(activeToday).length+" active aaj ↗"}
+  var mon=new Date().toISOString().slice(0,7),prof=null;
+  try{if(typeof calcMonthlyTotalProfit==="function")prof=calcMonthlyTotalProfit(mon)}catch(e){}
+  if(prof==null){var kt=document.getElementById("kTot");prof=kt?parseFloat(kt.textContent.replace(/[^0-9.-]/g,""))||0:0}
+  var pe=document.getElementById("smxProfit");if(pe)pe.textContent=inr(prof);
+  var mp=document.getElementById("msPaid"),he=document.getElementById("smxHisaab");if(he&&mp)he.textContent=mp.textContent;
+  var kd=document.getElementById("kDena"),pn=document.getElementById("smxPending");if(pn&&kd)pn.textContent=kd.textContent;
+  var w=ongoing[0],wn=document.getElementById("smxWorkName");
+  if(wn&&w){wn.textContent=(S[w].house||"Site")+(S[w].client?" • "+S[w].client:"");
+   document.getElementById("smxWorkSub").textContent=S[w].address||"Chal raha kaam";
+   var onSite=Object.values(E).filter(function(e){return e&&e.date===t&&e.siteId===w}).length;
+   document.getElementById("smxWorkMeta").textContent=onSite+" karigar aaj site par • "+ongoing.length+" sites chal rahi hain";
+   document.getElementById("smxWorkBar").style.width=Math.min(92,30+onSite*9)+"%";}
+  var auth=document.getElementById("authUserBtn");
+  if(auth&&auth.textContent&&auth.textContent.length>2)auth.textContent=/[A-Za-z]/.test(auth.textContent.trim()[0]||"")?auth.textContent.trim()[0].toUpperCase():"A";
+ }catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);else build();
+setInterval(refresh,2500);
+new MutationObserver(function(){var h=document.querySelector("body>header");if(h&&!h.dataset.smx)build()}).observe(document.body,{childList:true});
+})();
+</script>
+<!-- ===== END SPATIAL REBUILD v5 ===== -->
 </body></html>
