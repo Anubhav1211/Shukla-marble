@@ -13624,6 +13624,8 @@ function exportAllSitesPayList(){
       if (ph && !inp.getAttribute("aria-label")) inp.setAttribute("aria-label", ph.replace(/\s*\*\s*$/, ""));
       if (requiredIds[inp.id] || /\*\s*$/.test(ph)) { inp.required = true; inp.setAttribute("aria-required", "true"); }
       if (!ph || inp.closest("label")) return;
+      if (inp.parentNode && inp.parentNode.querySelector(":scope > label")) return; /* pehle se label hai — duplicate mat banao (Kharch/Settings) */
+      if (["faLedAmt","faLedNote","faLedDate","bkSearch","faInput"].indexOf(inp.id) >= 0) return;
       if (inp.closest("#bhList,#bmRows,#waImportBox,.hs-card,.kp-overlay")) return; /* dynamic rows: label-wrap layout todta hai */
       var labelText = ph.replace(/^🔍\s*/, "");
       if (!/\*\s*$/.test(labelText) && requiredIds[inp.id]) labelText += " *";
@@ -15230,6 +15232,44 @@ body.smx label{line-height:1.35}
  body.smx .popup-overlay>div{width:96vw!important;padding:16px!important}
 }
 @media print{body.smx{background:#fff}body.smx::before,.smx-hero{display:none!important}}
+
+/* v7 last problems: agreement width, hazri table, placeholder, kharch/settings labels, kp month, tall popups */
+body.smx input,body.smx select,body.smx textarea{box-sizing:border-box!important;text-indent:0!important}
+body.smx .input,body.smx input.input,body.smx select.input,body.smx textarea.input{padding-left:14px!important;padding-right:14px!important}
+body.smx input::placeholder,body.smx textarea::placeholder{color:#6b6255!important;opacity:1!important}
+body.smx #t-a{max-width:1180px!important;width:100%}
+body.smx #t-a .main-layout{max-width:1180px!important;width:100%;padding-left:14px!important;padding-right:14px!important;box-sizing:border-box}
+body.smx #agNLeftPanel{width:100%;box-sizing:border-box;padding:18px!important}
+body.smx #agNLeftPanel input,body.smx #agNLeftPanel select,body.smx #agNLeftPanel textarea{width:100%!important;min-width:0!important;min-height:48px;padding:11px 13px!important;font-size:16px!important}
+body.smx #agNLeftPanel .grid{width:100%}
+body.smx #sectionsEditorList input{min-height:44px}
+@media(max-width:640px){body.smx #agNLeftPanel{padding:14px!important}body.smx #agNLeftPanel .grid{grid-template-columns:1fr!important}body.smx #sectionsEditorList .grid{grid-template-columns:1fr 1fr!important;padding-left:0!important}body.smx #t-a header button,body.smx #t-a header select{max-width:100%!important}}
+@media(min-width:1024px){body.smx #t-a .main-layout{display:grid!important;grid-template-columns:minmax(430px,5fr) 7fr!important;gap:20px!important}body.smx #agNLeftPanel{grid-column:auto!important}}
+body.smx #hzListCard{overflow:hidden}
+body.smx #todayTable{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.smx #todayTable table{display:table!important;width:100%!important;min-width:100%;table-layout:fixed;border-collapse:collapse}
+body.smx #todayTable th,body.smx #todayTable td{white-space:normal!important;word-break:break-word;overflow-wrap:anywhere;padding:9px 7px!important;vertical-align:middle}
+body.smx #todayTable th:nth-child(1),body.smx #todayTable td:nth-child(1){width:34%;text-align:left}
+body.smx #todayTable th:nth-child(2),body.smx #todayTable td:nth-child(2){width:24%}
+body.smx #todayTable th:nth-child(3),body.smx #todayTable td:nth-child(3){width:24%}
+body.smx #todayTable th:nth-child(4),body.smx #todayTable td:nth-child(4){width:18%}
+body.smx #todayTable td[colspan]{width:auto}
+body.smx .sm-edit-body label{line-height:1.45}
+body.smx #faLedDate,body.smx #faLedAmt,body.smx #faLedNote,body.smx #faInput,body.smx #bkSearch{width:100%!important;margin:4px 0 0!important}
+body.smx .bk-row{line-height:1.65!important;overflow-wrap:anywhere;word-break:break-word}
+body.smx .sm-edit-body .btn{white-space:normal!important;line-height:1.4;word-spacing:.02em}
+body.smx .sm-edit-body [style*="color:#64748B"],body.smx .sm-edit-body [style*="color: #64748B"]{color:#475569!important}
+body.smx .kp-month{flex-wrap:wrap;align-items:center}
+body.smx .kp-month label{flex:1 1 130px;font-size:13px!important;color:#334155!important;line-height:1.4}
+body.smx .kp-month input{flex:1 1 170px;max-width:220px;min-height:48px;font-size:16px!important;padding:10px 12px!important;box-sizing:border-box}
+body.smx .popup-overlay,body.smx .sm-edit-ov,body.smx .kp-overlay,body.smx .site-detail-modal{box-sizing:border-box!important}
+body.smx .popup-overlay>div,body.smx .sm-edit-box,body.smx .kp-box,body.smx .site-detail-box,body.smx .popup-box{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important}
+body.smx .sm-edit-box{display:flex!important;flex-direction:column;overflow:hidden!important}
+body.smx .sm-edit-head{flex:0 0 auto;position:sticky;top:0;z-index:6}
+body.smx .sm-edit-body{flex:1 1 auto;min-height:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+body.smx .kp-box{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+body.smx .popup-overlay>div{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+@media(max-width:430px){body.smx .popup-overlay>div,body.smx .sm-edit-box{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important}}
 </style>
 <script>
 (function(){
