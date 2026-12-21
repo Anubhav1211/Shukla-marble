@@ -15199,6 +15199,36 @@ body.smx .bnav-item{transition:all .25s cubic-bezier(.2,.9,.25,1)}
 body.smx input,body.smx select,body.smx textarea{transition:border-color .2s,box-shadow .2s}
 body.smx input:focus,body.smx select:focus,body.smx textarea:focus{box-shadow:0 0 0 3px rgba(185,138,62,.22)!important;outline:none}
 @media(prefers-reduced-motion:reduce){body.smx *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v6 remaining visual fixes: overflow, overlap, contrast, alignment */
+*{box-sizing:border-box}
+body.smx{overflow-x:hidden}
+body.smx::before{opacity:.28}
+.smx-greet p{color:#2f2a22!important;font-weight:700}
+.smx-greet .smx-date{color:#453e33!important;font-weight:700}
+body.smx .card,body.smx .smx-panel,body.smx .smx-stat{background:rgba(255,253,249,.94)!important}
+body.smx .bottom-nav{background:rgba(255,253,249,.97)!important;border-radius:30px!important;overflow-x:auto!important;overflow-y:hidden;padding:7px!important}
+body.smx .bnav-item{flex:1 0 58px!important;min-width:58px!important;border-radius:23px!important;padding:6px 2px!important}
+body.smx .bnav-item .tl{font-size:10px!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:0!important}
+body.smx .popup-overlay>div,body.smx .sm-edit-box,body.smx .kp-box,body.smx .site-detail-modal>div{background:rgba(255,253,249,.99)!important;max-width:min(96vw,600px)!important;overflow-x:hidden!important}
+body.smx .popup-overlay table,body.smx .card table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.smx table th,body.smx table td{white-space:nowrap}
+body.smx input[type=month],body.smx input[type=date]{max-width:100%;min-width:0;width:100%}
+body.smx .popup-overlay input,body.smx .popup-overlay select,body.smx .popup-overlay textarea{max-width:100%;min-width:0}
+body.smx button:disabled{opacity:.75!important;color:#4a443a!important}
+#profitTotalBtn,#profitMonthBtn{white-space:nowrap!important;word-break:keep-all;min-width:52px}
+.sm-site-status{white-space:nowrap!important;flex:0 0 auto;padding:5px 9px!important;border-radius:999px!important}
+.sm-site-head{min-width:0}.sm-site-title{min-width:0;flex:1}
+body.smx #faLedgerBooks [style*="justify-content:space-between"],body.smx #t-x [style*="justify-content:space-between"]{gap:10px;flex-wrap:wrap}
+body.smx #t-x table td:first-child{white-space:normal;min-width:92px}
+body.smx .hz-tile,body.smx .input{min-height:48px}
+body.smx label{line-height:1.35}
+@media(max-width:430px){
+ body.smx .card{margin-left:12px;margin-right:12px;padding:15px}
+ .smx-hero{margin-left:12px;margin-right:12px}
+ body.smx .bottom-nav{left:8px;right:8px}
+ body.smx .popup-overlay>div{width:96vw!important;padding:16px!important}
+}
 @media print{body.smx{background:#fff}body.smx::before,.smx-hero{display:none!important}}
 </style>
 <script>
@@ -15216,7 +15246,7 @@ var ICONS={
  m:'<svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
  a:'<svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>',
  c:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>'};
-var LABELS={d:"Dashboard",e:"Hazri",r:"Hisaab",l:"Workers",x:"Kharch",m:"Material",a:"Agreement",c:"Calculator"};
+var LABELS={d:"Dash",e:"Hazri",r:"Hisaab",l:"Workers",x:"Kharch",m:"Material",a:"Agreement",c:"Calc"};
 var AV=[["#f3dfba","#e8c98f"],["#c9d6e8","#9db4d4"],["#cde8c9","#9fd39a"],["#e3d4f5","#c3a6e8"],["#f8d7c9","#f0b294"],["#c9ecec","#93d4d4"]];
 function build(){
  document.body.classList.add("smx");
@@ -15226,7 +15256,7 @@ function build(){
   var sync=document.getElementById("syncBadge"),setBtn=header.querySelector("button[onclick*='openBackupCenter']"),auth=document.getElementById("authUserBtn"),inst=document.getElementById("installBtn");
   var now=new Date(),dateStr=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+" • "+now.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
   header.innerHTML='<div class="smx-head"><div class="smx-logo"><b>S</b><small>SHUKLA</small></div>'+
-   '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><p>Aaj ka kaam, sab hisaab ke saath.</p><div class="smx-date">• '+esc(dateStr)+'</div></div>'+
+   '<div class="smx-greet"><h1>Namaste, Anubhav 👋</h1><p>Aaj ka kaam, sab hisaab ke saath.</p><div class="smx-date" id="smxClock">• '+esc(dateStr)+'</div></div>'+
    '<div class="smx-head-r"><span id="smxSyncSlot"></span><span class="smx-head-btns"><span id="smxSetSlot"></span><span id="smxAuthSlot"></span></span></div></div>';
   if(sync)document.getElementById("smxSyncSlot").appendChild(sync);
   if(setBtn){setBtn.className="smx-round";setBtn.innerHTML="⚙️";setBtn.title="सेटिंग और बैकअप";document.getElementById("smxSetSlot").appendChild(setBtn)}
@@ -15255,6 +15285,7 @@ function build(){
   dash.insertBefore(hero,dash.firstChild);
  }
  refresh();
+ setInterval(function(){var el=document.getElementById("smxClock");if(el){var n=new Date();el.textContent="• "+n.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+" • "+n.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}},30000);
 }
 var _smxLastTab="";
 function refresh(){
