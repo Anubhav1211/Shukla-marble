@@ -1275,6 +1275,96 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
 #hzHisabOv>div>div:first-child,#hzHisabOv>div>div:last-child{flex:0 0 auto}
 #hzHisabOv>div>div:nth-child(2){flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
+<style id="spatial-ui-css">
+/* ===== SPATIAL UI (2026-12-21, Anubhav approved) — visual layer only =====
+   Frosted glass floating panels over marble background, visionOS feel.
+   No logic/data changes. Text/amounts stay sharp (backdrop blur only).
+   Rollback: remove this single style block. */
+body{
+  background:
+    radial-gradient(120% 60% at 15% -5%, rgba(212,169,78,.28), transparent 55%),
+    radial-gradient(100% 55% at 90% 8%, rgba(173,131,46,.20), transparent 55%),
+    radial-gradient(90% 60% at 50% 110%, rgba(21,23,28,.16), transparent 60%),
+    linear-gradient(160deg,#F7F2E7 0%,#EFE7D6 38%,#E7DCC4 68%,#F4EEE0 100%) !important;
+  background-attachment:fixed !important;
+}
+/* marble veins */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 90px, rgba(173,131,46,.06) 90px 92px, transparent 92px 190px),
+    repeating-linear-gradient(28deg, transparent 0 140px, rgba(21,23,28,.045) 140px 141px, transparent 141px 260px);
+}
+header{
+  background:linear-gradient(145deg, rgba(33,36,44,.82), rgba(21,23,28,.78)) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  border-bottom:1px solid rgba(212,169,78,.55) !important;
+  box-shadow:0 12px 32px rgba(21,23,28,.28);
+  position:sticky;top:0;z-index:90;
+}
+.card,.site-card,.hs-card,.tg-card,.kp-box,.popup-box,.site-detail-box,.sm-edit-body{
+  background:rgba(255,255,255,.66) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:24px !important;
+  box-shadow:0 18px 40px rgba(21,23,28,.14), 0 3px 10px rgba(21,23,28,.08), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.bottom-nav{
+  background:rgba(255,255,255,.55) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.8) !important;
+  border-radius:32px !important;
+  box-shadow:0 22px 48px rgba(21,23,28,.24), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.bnav-item.active,.bnav-item.bnav-more-active{
+  background:rgba(255,255,255,.75) !important;
+  box-shadow:0 6px 16px rgba(21,23,28,.14), inset 0 1px 0 #fff !important;
+}
+.tab,.ds-chip,.hs-chip,.missing-chip{
+  background:rgba(255,255,255,.55) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.8) !important;
+  box-shadow:0 6px 16px rgba(21,23,28,.08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.tab.active{
+  background:linear-gradient(145deg, rgba(33,36,44,.92), rgba(21,23,28,.88)) !important;
+  color:#fff !important;border-color:rgba(212,169,78,.6) !important;
+  box-shadow:0 10px 24px rgba(21,23,28,.35) !important;
+}
+.input,select.input,textarea.input{
+  background:rgba(255,255,255,.72) !important;
+  border:1px solid rgba(255,255,255,.85) !important;
+  border-radius:16px !important;
+  box-shadow:inset 0 2px 6px rgba(21,23,28,.06), 0 4px 12px rgba(21,23,28,.05);
+}
+.btn{
+  border-radius:16px !important;
+  box-shadow:0 12px 26px rgba(21,23,28,.22), inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+.btn:active,.tab:active,.card:active{transform:translateY(1px)}
+.popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal{
+  background:rgba(21,23,28,.38) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.sm-user-menu{
+  background:rgba(255,255,255,.78) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.85) !important;border-radius:20px !important;
+  box-shadow:0 24px 50px rgba(21,23,28,.26) !important;
+}
+.hz-tile,.cal-day,.rc-stat,.sm-site-metric{
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 6px 16px rgba(21,23,28,.07), inset 0 1px 0 rgba(255,255,255,.9);
+}
+/* agreement A4 + print stay plain white */
+@media print{
+  body{background:#fff !important}
+  body::before{display:none}
+  .card,.popup-box{box-shadow:none !important;background:#fff !important}
+  header,.bottom-nav{display:none !important}
+}
+</style>
 </head>
 <body class="">
   <!-- Header -->
