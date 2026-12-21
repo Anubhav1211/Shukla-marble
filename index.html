@@ -1276,7 +1276,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
 #hzHisabOv>div>div:nth-child(2){flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
 <style id="spatial-ui-css">
-/* ===== SPATIAL UI v2 (2026-12-21) — reference-image match, visual layer only =====
+/* ===== SPATIAL UI v3 EXACT (2026-12-21) — reference-image match, visual layer only =====
    Light marble + white frosted glass floating panels (visionOS style).
    No logic/data changes. Text/amounts sharp (backdrop blur only), font size
    unchanged, zoom stays off. Rollback: remove this single style block. */
@@ -1487,38 +1487,84 @@ td{border-bottom:1px solid rgba(185,138,62,.14) !important}
   .card,.popup-box,.site-card{box-shadow:none !important;background:#fff !important;-webkit-backdrop-filter:none;backdrop-filter:none}
   body>header,.bottom-nav{display:none !important}
 }
+
+/* ===== SPATIAL UI v3 EXACT (2026-12-21) reference placement ===== */
+html,body{background:#f6f0e4 !important}
+body::before{inset:0 !important;z-index:0 !important}
+body>*{position:relative;z-index:1}
+body>header{margin:14px 14px 4px !important;padding:14px 16px !important;border-radius:30px !important;align-items:flex-start !important;gap:12px}
+.sp-logo{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 26%,#fff,#f3ead8 62%,#e7dcc4);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 30px rgba(120,96,58,.18),inset 0 1px 0 #fff;font-family:Georgia,serif}
+.sp-logo b{font-size:30px;line-height:.85;font-weight:600;color:#2b2721}
+.sp-logo small{font-size:6.5px;letter-spacing:1.6px;color:#8a6d35;font-weight:700}
+.sp-greet{flex:1;min-width:0;padding-top:4px}
+.sp-greet h1{margin:0;font-size:24px;line-height:1.12;font-weight:800;letter-spacing:-.4px;color:#23211d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-greet p{margin:5px 0 0;font-size:13px;color:#5d574c}
+.sp-greet .sp-date{margin-top:5px;font-size:12px;color:#6d665a}
+.sp-head-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+body>header #syncBadge{font-size:11px !important;padding:8px 13px !important;letter-spacing:.6px}
+.sp-head-btns{display:flex;gap:8px}
+body>header .sp-round{width:42px;height:42px;padding:0 !important;border-radius:50% !important;font-size:17px;display:flex;align-items:center;justify-content:center}
+#authUserBtn{max-width:42px !important;width:42px;height:42px;border-radius:50% !important;padding:0 !important;overflow:hidden}
+@media(max-width:430px){.sp-greet h1{font-size:20px}.sp-logo{width:50px;height:50px;flex-basis:50px}.sp-greet p{font-size:12px}}
+/* dock exact: floating glass pill, icon over label, dark active */
+.bottom-nav{left:12px !important;right:12px !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;transform:none !important;width:auto !important;max-width:760px;margin:0 auto;padding:8px !important;border-radius:34px !important;display:flex !important;overflow-x:auto !important;scrollbar-width:none;background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(255,252,246,.5)) !important;-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.95) !important;box-shadow:0 26px 55px rgba(110,88,50,.22),inset 0 1px 0 #fff !important}
+.bottom-nav::-webkit-scrollbar{display:none}
+.bottom-nav .bnav-item{flex:1 0 64px;min-height:58px;border-radius:26px !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#3d382f !important;transition:all .28s cubic-bezier(.2,.9,.25,1.2) !important}
+.bottom-nav .bnav-item .ti{display:flex;align-items:center;justify-content:center;background:none !important}
+.bottom-nav .bnav-item .ti svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav .bnav-item .tl{font-size:11px !important;font-weight:600}
+.bottom-nav .bnav-item.active{background:linear-gradient(160deg,#3a3a3c,#1d1d1f) !important;color:#fff !important;box-shadow:0 14px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35) !important}
+.bottom-nav .bnav-item:active{transform:scale(.94)}
+.bottom-nav .bnav-item::after{display:none !important}
+body{padding-bottom:104px !important}
+/* stat cards like reference */
+#dashTopCard{margin:12px 14px !important;padding:16px !important;border-radius:30px !important}
+#dashTopCard>div:nth-child(3)>div{border-radius:24px !important;padding:14px 10px !important;text-align:left !important;align-items:flex-start !important;background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(255,253,248,.4)) !important;color:#23211d !important;border:1px solid rgba(255,255,255,.95) !important;box-shadow:0 18px 38px rgba(120,96,58,.14),inset 0 1px 0 #fff !important;min-height:118px}
+#dashTopCard>div:nth-child(3)>div b{font-size:20px !important;color:#23211d !important}
+#dashTopCard>div:nth-child(3)>div small{white-space:nowrap}
+#profitTotalBtn,#profitMonthBtn{white-space:nowrap !important;padding:5px 10px !important;border-radius:999px !important}
+.card{margin-left:14px;margin-right:14px;border-radius:30px !important}
+@keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.sm-page-in,.card{animation:spIn .5s cubic-bezier(.2,.8,.25,1) both}
+.card:active{transform:scale(.995)}
+.calc-subtab.active{background:#23211d !important;color:#fff !important}
+.popup-box,.calc-modal{max-height:calc(100dvh - 28px) !important;overflow:auto !important}
+@media print{body::before{display:none !important}}
 </style>
 </head>
 <body class="">
   <!-- Header -->
   <header>
-    <div style="font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 7px; letter-spacing: 0.3px;">
-      <span>🏛️</span>
-      <div>
-        SHUKLA <span style="color: #D4A94E;">MARBLE</span>
-      </div>
+    <div class="sp-logo"><b>S</b><small>SHUKLA</small></div>
+    <div class="sp-greet">
+      <h1>Namaste, Anubhav 👋</h1>
+      <p>Aaj ka kaam, sab hisaab ke saath.</p>
+      <div class="sp-date" id="spDate"></div>
     </div>
-    <div style="display: flex; align-items: center; gap: 6px;">
-      <button class="btn-sm" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(212,169,78,0.35); color: #F0E6CC; padding: 6px 12px; border-radius: 20px; font-weight: 700; cursor: pointer;" onclick="openBackupCenter()" aria-label="सेटिंग और बैकअप">⚙️ सेटिंग</button>
-      <button id="installBtn" class="btn-sm" style="display: none; background: linear-gradient(135deg, #D4A94E, #AD832E); color: #2A1E05; padding: 6px 10px; border-radius: 20px; font-weight: 800; cursor: pointer; align-items: center; gap: 4px;" onclick="installApp()">📲 इंस्टॉल</button>
-      <button id="authUserBtn" class="btn-sm" style="display: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(212,169,78,0.35); color: #F0E6CC; padding: 6px 10px; border-radius: 20px; font-weight: 700; cursor: pointer; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="smUserMenu(event)" title="खाता" aria-haspopup="menu"></button>
+    <div class="sp-head-r">
       <div id="syncBadge" style="background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #86EFAC; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
         <span style="font-size: 8px;">●</span> लोड हो रहा है…
       </div>
+      <div class="sp-head-btns">
+        <button class="btn-sm sp-round" onclick="openBackupCenter()" aria-label="सेटिंग और बैकअप" title="सेटिंग">⚙️</button>
+        <button id="installBtn" class="btn-sm sp-round" style="display: none;" onclick="installApp()" title="इंस्टॉल">📲</button>
+        <button id="authUserBtn" class="btn-sm" style="display: none;" onclick="smUserMenu(event)" title="खाता" aria-haspopup="menu"></button>
+      </div>
     </div>
   </header>
+  <script>document.getElementById('spDate').textContent='• '+new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})+' • '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});</script>
   <div id="smLockBar" style="display:none;background:#FEF3C7;color:#92400E;border-bottom:1.5px solid #FDE68A;padding:8px 14px;font-size:12.5px;font-weight:800;text-align:center"></div>
 
   <!-- Bottom Navigation -->
   <div class="bottom-nav" data-swipe-ready="1">
-    <button class="tab bnav-item active" id="bt-d" onclick="showTab('d')"><span class="ti">📊</span><span class="tl">डैश</span></button>
-    <button class="tab bnav-item" id="bt-e" onclick="showTab('e')"><span class="ti">📝</span><span class="tl">हाज़री</span></button>
-    <button class="tab bnav-item" id="bt-r" onclick="showTab('r')"><span class="ti">🧾</span><span class="tl">हिसाब</span></button>
-    <button class="tab bnav-item" id="bt-l" onclick="showTab('l')"><span class="ti">👷</span><span class="tl">कारीगर</span></button>
-    <button class="tab bnav-item" id="bt-x" onclick="showTab('x')"><span class="ti">💸</span><span class="tl">खर्च</span></button>
-    <button class="tab bnav-item" id="bt-m" onclick="showTab('m')"><span class="ti">🧱</span><span class="tl">मटेरियल</span></button>
-    <button class="tab bnav-item" id="bt-a" onclick="showTab('a')"><span class="ti">📄</span><span class="tl">एग्रीमेंट</span></button>
-    <button class="tab bnav-item" id="bt-c" onclick="showTab('c')"><span class="ti">🧮</span><span class="tl">कैल्क</span></button>
+    <button class="tab bnav-item active" id="bt-d" onclick="showTab('d')"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="tl">Dashboard</span></button>
+    <button class="tab bnav-item" id="bt-e" onclick="showTab('e')"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg></span><span class="tl">Hazri</span></button>
+    <button class="tab bnav-item" id="bt-r" onclick="showTab('r')"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h13v3"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="15" r="1"/></svg></span><span class="tl">Hisaab</span></button>
+    <button class="tab bnav-item" id="bt-l" onclick="showTab('l')"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.8.2 4.8 1.7 5.5 4.8"/></svg></span><span class="tl">Workers</span></button>
+    <button class="tab bnav-item" id="bt-x" onclick="showTab('x')"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5c-.8-1.6-2.7-2.5-5-2.5-3 0-5 1.7-5 4 0 5.5 10 3.4 10 8 0 2.3-2.2 4-5 4-2.5 0-4.5-1.1-5.3-3"/></svg></span><span class="tl">Kharch</span></button>
+    <button class="tab bnav-item" id="bt-m" onclick="showTab('m')"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="tl">Material</span></button>
+    <button class="tab bnav-item" id="bt-a" onclick="showTab('a')"><span class="ti"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><span class="tl">Agreement</span></button>
+    <button class="tab bnav-item" id="bt-c" onclick="showTab('c')"><span class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span><span class="tl">Calculator</span></button>
     
   </div>
 
