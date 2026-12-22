@@ -15540,8 +15540,7 @@ window.smxSiteHisaabRender=function(){
   r.workersN=Object.keys(r.workers).length;
   r.active=(r.days>0||r.aaye!==0||r.kharch!==0)?1:0;
  });
- var arr=Object.values(rows).sort(function(a,b){
-  if(b.active!==a.active)return b.active-a.active;
+ var arr=Object.values(rows).filter(function(r){return r.active}).sort(function(a,b){
   var aa=Math.abs(a.aaye)+a.labourTot,bb=Math.abs(b.aaye)+b.labourTot;
   if(bb!==aa)return bb-aa;
   return String(a.name).localeCompare(String(b.name));
@@ -15564,7 +15563,7 @@ window.smxSiteHisaabRender=function(){
     '<div class="smx-sh-cell"><small>Paise Aaye</small><b>'+inr(r.aaye)+'</b><span>'+esc(sub)+'</span></div>'+
     '<div class="smx-sh-cell"><small>Fark</small><b class="'+(r.fark<0?"smx-sh-neg":"smx-sh-pos")+'">'+farkTxt+'</b><span>Aaye − Labour'+(r.kharch>0?" − Kharch":"")+'</span></div>'+
    '</div></div>';
- }).join(""):'<div class="smx-empty">Koi site nahi</div>';
+ }).join(""):'<div class="smx-empty">Is mahine kisi site par kaam/payment nahi</div>';
 };
 
 })();
