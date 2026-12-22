@@ -15468,9 +15468,13 @@ window.smxPopHisaab=function(){
 
 <!-- ===== SCROLL + CLICK ANIMATION v8 ===== -->
 <style id="sma-css">
-/* Scroll reveal: sirf transform/opacity, GPU-friendly, koi layout shift nahi */
-.sma-reveal{opacity:0;transform:translateY(20px) scale(.985);animation:none!important;transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
-.sma-reveal.sma-in{opacity:1;transform:none}
+/* Scroll reveal FAIL-SAFE: content kabhi gayab nahi rahega.
+   CSS animation 2.5s baad khud visible kar deti hai chahe IO/JS fail ho jaye. */
+.sma-reveal{opacity:0;transform:translateY(20px) scale(.985);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);will-change:opacity,transform;animation:smaFailSafe .55s cubic-bezier(.22,1,.36,1) 2.5s forwards}
+@keyframes smaFailSafe{to{opacity:1;transform:none}}
+.sma-reveal.sma-in{opacity:1;transform:none;animation:none}
+/* Main dashboard kabhi hide nahi hoga */
+#t-d .sma-reveal{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
 .sma-reveal.sma-done{will-change:auto;transition:none}
 /* Click press: cards/chips/rows jo button nahi hain */
 body.smx .card[onclick],body.smx .calc-card[onclick],body.smx .smx-work,body.smx .ds-chip,body.smx .cal-day,body.smx .kp-mini-card[onclick]{transition:transform .16s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease}
@@ -15509,21 +15513,35 @@ if(!reduced&&"IntersectionObserver" in window){
         setTimeout(function(){el.classList.add("sma-done");el.style.transitionDelay="";},900);
       }
     });
-  },{threshold:.08,rootMargin:"0px 0px -6% 0px"});
+  },{threshold:0,rootMargin:"0px 0px 30% 0px"});
 }
 function scan(){
   if(!io)return;
   document.querySelectorAll(SEL).forEach(function(el){
     if(el.dataset.sma)return;
-    if(el.closest(".popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal,.sm-prompt-ov,#authOverlay,.bottom-nav")){el.dataset.sma="x";return;}
+    if(el.closest("#t-d,.popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal,.sm-prompt-ov,#authOverlay,.bottom-nav")){el.dataset.sma="x";el.classList.remove("sma-reveal");return;}
     var r=el.getBoundingClientRect();
     if(r.height===0&&r.width===0)return; /* hidden tab: baad mein scan hoga */
     el.dataset.sma="1";
-    if(r.top<window.innerHeight*0.94){return;} /* screen par pehle se hai: flicker nahi, purana entrance chalega */
+    if(r.top<window.innerHeight*1.25){return;} /* screen ke paas hai: hide bilkul nahi */
     el.classList.add("sma-reveal");
     io.observe(el);
+    /* JS fail-safe: 2.5s mein har haal mein visible */
+    setTimeout(function(){el.classList.add("sma-in");if(io)io.unobserve(el);},2500);
   });
 }
+function forceVisible(){
+  document.querySelectorAll(".sma-reveal:not(.sma-in)").forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top<window.innerHeight*1.25&&r.bottom>-200){el.classList.add("sma-in");if(io)io.unobserve(el);}
+  });
+}
+var fvQueued=false;
+function queueForce(){if(fvQueued)return;fvQueued=true;requestAnimationFrame(function(){fvQueued=false;forceVisible();});}
+window.addEventListener("scroll",queueForce,{passive:true});
+window.addEventListener("resize",queueForce,{passive:true});
+window.addEventListener("touchmove",queueForce,{passive:true});
+setInterval(forceVisible,1000);
 var scanQueued=false,lastScan=0;
 function queueScan(){if(scanQueued)return;scanQueued=true;var wait=Math.max(0,220-(Date.now()-lastScan));setTimeout(function(){requestAnimationFrame(function(){scanQueued=false;lastScan=Date.now();scan();});},wait);}
 if(io){
