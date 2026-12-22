@@ -15552,7 +15552,7 @@ window.smxSiteHisaabRender=function(){
  if(elA)elA.textContent=inr(tA);
  if(elF){elF.textContent=(tF<0?"−":"")+inr(Math.abs(tF));elF.className=tF<0?"smx-sh-neg":"smx-sh-pos"}
  function daysTxt(d){return (Math.round(d*100)/100).toLocaleString("en-IN")}
- list.innerHTML=arr.length?arr.map(function(r){
+ var html=arr.length?arr.map(function(r){
   var done=String(r.status).indexOf("पूरा")>=0;
   var farkTxt=(r.fark<0?"−":"")+inr(Math.abs(r.fark));
   var sub=r.workersN+" karigar"+(r.bike>0?" • Bike "+inr(r.bike):"")+(r.kharch>0?" • Site kharch "+inr(r.kharch):"");
@@ -15564,6 +15564,12 @@ window.smxSiteHisaabRender=function(){
     '<div class="smx-sh-cell"><small>Fark</small><b class="'+(r.fark<0?"smx-sh-neg":"smx-sh-pos")+'">'+farkTxt+'</b><span>Aaye − Labour'+(r.kharch>0?" − Kharch":"")+'</span></div>'+
    '</div></div>';
  }).join(""):'<div class="smx-empty">Is mahine kisi site par kaam/payment nahi</div>';
+ if(list._smxShHtml!==html){
+  var st=list.scrollTop;
+  list.innerHTML=html;
+  list._smxShHtml=html;
+  if(list.scrollTop!==st)list.scrollTop=st;
+ }
 };
 
 })();
