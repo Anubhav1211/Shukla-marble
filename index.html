@@ -15121,6 +15121,33 @@ body.smx .kp-mini-card{background:rgba(255,255,255,.82)!important;border:1px sol
 .smx-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
 .smx-ring .bg{stroke:#e7e2d4}.smx-ring .fg{stroke:var(--smx-green);transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.25,1)}
 @keyframes smxUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Site Hisaab: har site labour vs aaye paise, mahina-wise */
+.smx-sh-month{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.smx-sh-nav{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(185,138,62,.35);border-radius:50%;background:rgba(255,255,255,.9);color:var(--smx-ink);font-size:19px;font-weight:900;cursor:pointer;line-height:1}
+.smx-sh-nav:active{transform:scale(.93)}
+.smx-sh-month input{width:132px;max-width:38vw;height:38px;border:1px solid rgba(185,138,62,.35);border-radius:12px;background:rgba(255,255,255,.95);color:var(--smx-ink);font:inherit;font-size:16px;font-weight:800;padding:0 8px;box-sizing:border-box}
+.smx-sh-tot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:13px}
+.smx-sh-tot>div{background:rgba(255,255,255,.75);border:1px solid rgba(185,138,62,.22);border-radius:16px;padding:9px 10px;min-width:0}
+.smx-sh-tot small{display:block;font-size:11px;font-weight:800;color:var(--smx-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx-sh-tot b{display:block;font-size:16px;font-weight:900;color:var(--smx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.smx-sh-list{margin-top:6px;max-height:460px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.smx-sh-row{padding:12px 2px;border-bottom:1px solid rgba(185,138,62,.16);cursor:pointer}
+.smx-sh-row:last-child{border-bottom:none}
+.smx-sh-row:active{opacity:.75}
+.smx-sh-top{display:flex;align-items:center;gap:9px;min-width:0}
+.smx-sh-name{flex:1;min-width:0;font-size:15.5px;font-weight:900;color:var(--smx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx-sh-status{flex:0 0 auto;font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;background:#fef3c7;color:#92400e;white-space:nowrap}
+.smx-sh-status.done{background:#dcfce7;color:#166534}
+.smx-sh-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-top:9px}
+.smx-sh-cell{min-width:0;background:rgba(255,255,255,.65);border-radius:13px;padding:8px 9px}
+.smx-sh-cell small{display:block;font-size:10.5px;font-weight:800;color:var(--smx-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx-sh-cell b{display:block;font-size:14.5px;font-weight:900;color:var(--smx-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.smx-sh-cell span{display:block;font-size:11.5px;font-weight:700;color:var(--smx-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx-sh-pos{color:#166534!important}.smx-sh-neg{color:#b91c1c!important}
+.smx-sh-zero{opacity:.55}
+@media(max-width:430px){.smx-sh-month{gap:6px}.smx-sh-nav{width:34px;height:34px;flex-basis:34px}.smx-sh-month input{width:104px;height:34px}.smx-sh-tot b{font-size:14px}.smx-sh-cell b{font-size:13px}#smxSiteHisaab h2{font-size:17px;white-space:nowrap}}
+
 .smx-panel{background:var(--smx-glass);border:1px solid var(--smx-line);border-radius:28px;box-shadow:var(--smx-shadow);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);padding:18px;margin-top:13px;animation:smxUp .55s .18s cubic-bezier(.2,.9,.25,1) both}
 .smx-panel-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .smx-panel h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
@@ -15353,7 +15380,13 @@ function build(){
   '<div class="smx-duo">'+
    '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Is Mahine Diya</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
    '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div></div>'+
-  '</div>';
+  '</div>'+
+  '<div class="smx-panel" id="smxSiteHisaab"><div class="smx-panel-h"><div style="min-width:0"><h2>Site Hisaab</h2></div>'+
+   '<div class="smx-sh-month"><button type="button" class="smx-sh-nav" aria-label="Pichhla mahina" onclick="smxSiteMonthShift(-1)">‹</button>'+
+   '<input type="month" id="smxSiteMonth" aria-label="Mahina chuno" onchange="smxSiteHisaabRender()">'+
+   '<button type="button" class="smx-sh-nav" aria-label="Agla mahina" onclick="smxSiteMonthShift(1)">›</button></div></div>'+
+   '<div class="smx-sh-tot"><div><small>Kul Labour+Kharch</small><b id="smxShTotLabour">₹0</b></div><div><small>Kul Aaye</small><b id="smxShTotAaye">₹0</b></div><div><small>Fark</small><b id="smxShTotFark">₹0</b></div></div>'+
+   '<div class="smx-sh-list" id="smxSiteHisaabList"></div></div>';
   dash.insertBefore(hero,dash.firstChild);
  }
  refresh();
@@ -15416,6 +15449,7 @@ function refresh(){
     document.getElementById("smxWorkBar").style.width="4%";
    }
   }
+  if(typeof window.smxSiteHisaabRender==="function")window.smxSiteHisaabRender();
   var auth=document.getElementById("authUserBtn");
   if(auth&&auth.textContent&&auth.textContent.length>2)auth.textContent=/[A-Za-z]/.test(auth.textContent.trim()[0]||"")?auth.textContent.trim()[0].toUpperCase():"A";
  }catch(e){}
@@ -15461,6 +15495,76 @@ window.smxPopHisaab=function(){
  var tot=rows.reduce(function(s,r){return s+r.diya},0);
  var html=rows.map(function(r){return '<div onclick="document.getElementById(\'smxPopOv\').remove();openKarigarProfile(\''+r.id+'\')" style="cursor:pointer">'+smxRow(esc(r.n),"Kamaya "+inr(r.earn)+" • Baki "+inr(Math.max(0,r.net)),inr(r.diya))+'</div>'}).join("");
  smxPop("Is Mahine Diya","Is mahine diya gaya kul "+inr(tot),html||'<div style="padding:16px;text-align:center;color:#5c554b">Is mahine koi payment nahi</div>');
+};
+
+/* ===== SITE HISAAB: har site, mahina-wise labour vs aaye paise ===== */
+function smxSiteMonthVal(){
+ var el=document.getElementById("smxSiteMonth");
+ var cur=(typeof getMon==="function")?getMon():today().slice(0,7);
+ if(el&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(el.value||""))el.value=cur;
+ return el?el.value:cur;
+}
+window.smxSiteMonthShift=function(delta){
+ var el=document.getElementById("smxSiteMonth");if(!el)return;
+ var cur=smxSiteMonthVal(),p=cur.split("-"),y=parseInt(p[0],10),m=parseInt(p[1],10)-1+delta;
+ y+=Math.floor(m/12);m=((m%12)+12)%12;
+ el.value=y+"-"+String(m+1).padStart(2,"0");
+ window.smxSiteHisaabRender();
+};
+window.smxSiteHisaabRender=function(){
+ var list=document.getElementById("smxSiteHisaabList");if(!list)return;
+ var mon=smxSiteMonthVal(),S=(typeof sites!=="undefined")?sites:{},L=(typeof labs!=="undefined")?labs:{},
+     E=(typeof ents!=="undefined")?ents:{},P=(typeof sitePays!=="undefined")?sitePays:{};
+ var rows={};
+ Object.keys(S).forEach(function(id){
+  if(!S[id]||S[id].deleted)return;
+  rows[id]={id:id,name:S[id].house||"Site",status:S[id].status||"",days:0,workers:{},labour:0,bike:0,aaye:0,kharch:0};
+ });
+ Object.values(E).forEach(function(e){
+  if(!e||!e.siteId||!rows[e.siteId]||!e.date||e.date.slice(0,7)!==mon)return;
+  var d=parseFloat(e.days)||0;if(d<=0)return;
+  var r=rows[e.siteId],l=L[e.labourId];
+  r.days+=d;if(e.labourId)r.workers[e.labourId]=1;
+  r.labour+=d*((typeof entryRate==="function")?entryRate(e,l):(l?parseFloat(l.wage)||0:0));
+  r.bike+=(typeof bikeAmt==="function")?bikeAmt(e):(parseFloat(e.bike)||0);
+ });
+ Object.values(P).forEach(function(p){
+  if(!p||!p.siteId||!rows[p.siteId]||!p.date||p.date.slice(0,7)!==mon)return;
+  rows[p.siteId].aaye+=parseFloat(p.amount)||0;
+ });
+ Object.keys(rows).forEach(function(id){
+  var r=rows[id];
+  r.kharch=(typeof smMonthlySiteCostTotal==="function"&&typeof siteCosts!=="undefined")?smMonthlySiteCostTotal(siteCosts,mon,id):0;
+  r.labourTot=r.labour+r.bike;
+  r.fark=r.aaye-r.labourTot-r.kharch;
+  r.workersN=Object.keys(r.workers).length;
+  r.active=(r.days>0||r.aaye!==0||r.kharch!==0)?1:0;
+ });
+ var arr=Object.values(rows).sort(function(a,b){
+  if(b.active!==a.active)return b.active-a.active;
+  var aa=Math.abs(a.aaye)+a.labourTot,bb=Math.abs(b.aaye)+b.labourTot;
+  if(bb!==aa)return bb-aa;
+  return String(a.name).localeCompare(String(b.name));
+ });
+ var tL=0,tA=0,tF=0;
+ arr.forEach(function(r){tL+=r.labourTot+r.kharch;tA+=r.aaye;tF+=r.fark});
+ var elL=document.getElementById("smxShTotLabour"),elA=document.getElementById("smxShTotAaye"),elF=document.getElementById("smxShTotFark");
+ if(elL)elL.textContent=inr(tL);
+ if(elA)elA.textContent=inr(tA);
+ if(elF){elF.textContent=(tF<0?"−":"")+inr(Math.abs(tF));elF.className=tF<0?"smx-sh-neg":"smx-sh-pos"}
+ function daysTxt(d){return (Math.round(d*100)/100).toLocaleString("en-IN")}
+ list.innerHTML=arr.length?arr.map(function(r){
+  var done=String(r.status).indexOf("पूरा")>=0;
+  var farkTxt=(r.fark<0?"−":"")+inr(Math.abs(r.fark));
+  var sub=r.workersN+" karigar"+(r.bike>0?" • Bike "+inr(r.bike):"")+(r.kharch>0?" • Site kharch "+inr(r.kharch):"");
+  return '<div class="smx-sh-row'+(r.active?"":" smx-sh-zero")+'" onclick="showSiteDetail(\''+r.id+'\')">'+
+   '<div class="smx-sh-top"><div class="smx-sh-name">'+esc(r.name)+'</div>'+(r.status?'<span class="smx-sh-status'+(done?" done":"")+'">'+esc(r.status)+'</span>':"")+'</div>'+
+   '<div class="smx-sh-grid">'+
+    '<div class="smx-sh-cell"><small>Labour</small><b>'+daysTxt(r.days)+' din</b><span>'+inr(r.labourTot)+'</span></div>'+
+    '<div class="smx-sh-cell"><small>Paise Aaye</small><b>'+inr(r.aaye)+'</b><span>'+esc(sub)+'</span></div>'+
+    '<div class="smx-sh-cell"><small>Fark</small><b class="'+(r.fark<0?"smx-sh-neg":"smx-sh-pos")+'">'+farkTxt+'</b><span>Aaye − Labour'+(r.kharch>0?" − Kharch":"")+'</span></div>'+
+   '</div></div>';
+ }).join(""):'<div class="smx-empty">Koi site nahi</div>';
 };
 
 })();
