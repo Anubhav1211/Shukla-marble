@@ -6427,12 +6427,13 @@ function calcMonthlyTotalProfit(mon) {
   return totalSiteProfit + totalMaterialPayment - totalBizExpense;
 }
 function setProfitView(mode) { profitViewMode = mode === "month" ? "month" : "total"; renderAll(); }
-function showBreakdownProfit() {
+function showBreakdownProfit(forceMonth) {
   const rows = [];
+  const mode = forceMonth ? "month" : profitViewMode;
   const mon = getMon();
   Object.keys(sites).forEach((sid) => {
     let amount = 0;
-    if (profitViewMode === "month") {
+    if (mode === "month") {
       let received = 0, cost = 0;
       Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
       cost += smMonthlySiteCostTotal(siteCosts, mon, sid);
@@ -6444,12 +6445,12 @@ function showBreakdownProfit() {
     if (amount !== 0) rows.push({ name: "🏠 " + (sites[sid].house || sid), amount });
   });
   let matTotal = 0;
-  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) matTotal += parseFloat(e.total) || 0; }));
+  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && (mode === "total" || (e.date && e.date.startsWith(mon)))) matTotal += parseFloat(e.total) || 0; }));
   if (matTotal !== 0) rows.push({ name: "⚡ मटेरियल पेमेंट", amount: matTotal });
   let bizExpTotal = 0;
-  Object.values(expenses || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) bizExpTotal += parseFloat(e.amt) || 0; });
+  Object.values(expenses || {}).forEach((e) => { if (e && (mode === "total" || (e.date && e.date.startsWith(mon)))) bizExpTotal += parseFloat(e.amt) || 0; });
   if (bizExpTotal !== 0) rows.push({ name: "💸 व्यापार खर्च (minus)", amount: -bizExpTotal });
-  showBreakdown(profitViewMode === "month" ? "💰 मासिक मुनाफ़ा का विवरण" : "💰 कुल मुनाफ़ा का विवरण", profitViewMode === "month" ? "चुने हुए महीने का विवरण (खर्च minus)" : "सभी साइट + मटेरियल पेमेंट − व्यापार खर्च (all-time)", rows);
+  showBreakdown(mode === "month" ? "💰 मासिक मुनाफ़ा का विवरण" : "💰 कुल मुनाफ़ा का विवरण", mode === "month" ? "चुने हुए महीने का विवरण (खर्च minus)" : "सभी साइट + मटेरियल पेमेंट − व्यापार खर्च (all-time)", rows);
 }
 function showBreakdownDena() {
   const mon = getMon();
@@ -15345,12 +15346,12 @@ function build(){
   '<div class="smx-stats">'+
    '<div class="smx-stat" onclick="smxPopHazri()"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
    '<div class="smx-stat" onclick="smxPopSites()"><div class="smx-ic b">📍</div><div class="smx-lab">Sites</div><div class="smx-big" id="smxSites">–</div></div>'+
-   '<div class="smx-stat" onclick="showBreakdownProfit()"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownProfit(true)"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div></div>'+
   '</div>'+
   '<div class="smx-panel"><div class="smx-panel-h"><div><h2>Aaj ki Hazri</h2></div><button class="smx-pillbtn" onclick="smxPopHazri()">Sab Dekho &nbsp;›</button></div><div id="smxHazriList"></div></div>'+
   '<div class="smx-panel smx-work" id="smxWork" onclick="smxPopWork()"><div class="smx-thumb"></div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#3d382f">Chal Raha Kaam</div><div id="smxWorkName" style="font-size:18px;font-weight:800;letter-spacing:-.3px;margin-top:2px">—</div><div id="smxWorkSub" style="font-size:12.5px;color:#5c554b;font-weight:600"></div><div class="smx-bar"><i id="smxWorkBar" style="width:0%"></i></div><div id="smxWorkMeta" style="font-size:12px;color:#5c554b;font-weight:600"></div></div><div class="smx-arrow">→</div></div>'+
   '<div class="smx-duo">'+
-   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Aaj ka Hisaab</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
+   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Is Mahine Diya</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
    '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div></div>'+
   '</div>';
   dash.insertBefore(hero,dash.firstChild);
@@ -15391,7 +15392,7 @@ function refresh(){
   if(!ranked.some(function(id){return todayBySite[id]})&&typeof siteIdsByActivity==="function"){try{var byAct=siteIdsByActivity().filter(function(id){return ongoing.indexOf(id)>=0});if(byAct.length)ranked=byAct}catch(e){}}
   var ss=document.getElementById("smxSites");
   if(ss){ss.textContent=siteIds.length;}
-  var mon=new Date().toISOString().slice(0,7),prof=null;
+  var mon=(typeof getMon==="function")?getMon():new Date().toISOString().slice(0,7),prof=null;
   try{if(typeof calcMonthlyTotalProfit==="function")prof=calcMonthlyTotalProfit(mon)}catch(e){}
   if(prof==null){var kt=document.getElementById("kTot");prof=kt?parseFloat(kt.textContent.replace(/[^0-9.-]/g,""))||0:0}
   var pe=document.getElementById("smxProfit");if(pe)pe.textContent=inr(prof);
@@ -15434,7 +15435,7 @@ window.smxPop=function(title,sub,html){
 function smxRow(a,b,c){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #eee5d5"><div style="min-width:0"><div style="font-weight:800;color:#1c1a17">'+a+'</div>'+(b?'<div style="font-size:12px;color:#5c554b;font-weight:600">'+b+'</div>':'')+'</div><div style="font-weight:900;color:#1c1a17;white-space:nowrap">'+c+'</div></div>'}
 window.smxPopHazri=function(){
  var L=labs||{},E=ents||{},S=sites||{},t=today(),present={},marked={};
- Object.values(E).forEach(function(e){if(!e||e.date!==t||!e.labourId)return;marked[e.labourId]=1;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d});
+ Object.values(E).forEach(function(e){if(!e||e.date!==t||!e.labourId||!L[e.labourId]||L[e.labourId].archived)return;marked[e.labourId]=1;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d});
  var active=Object.keys(L).filter(function(id){return !L[id].archived});
  var html=active.map(function(id){
   var es=Object.values(E).filter(function(e){return e&&e.date===t&&e.labourId===id});
@@ -15454,133 +15455,17 @@ window.smxPopSites=function(){
 };
 window.smxPopWork=function(){if(window._smxWorkId&&typeof showSiteDetail==="function")showSiteDetail(window._smxWorkId);else smxPopSites()};
 window.smxPopHisaab=function(){
- var mon=new Date().toISOString().slice(0,7),rows=[];
- Object.keys(labs||{}).forEach(function(id){if(labs[id].archived)return;try{var c=calcLabour(id,mon);if(c&&(c.paid||c.earn))rows.push({n:labs[id].name,paid:c.paid||0,earn:c.earn||0,net:c.net||0,id:id})}catch(e){}});
- rows.sort(function(a,b){return b.paid-a.paid});
- var tot=rows.reduce(function(s,r){return s+r.paid},0);
- var html=rows.map(function(r){return '<div onclick="document.getElementById(\'smxPopOv\').remove();openKarigarProfile(\''+r.id+'\')" style="cursor:pointer">'+smxRow(esc(r.n),"Kamaya "+inr(r.earn)+" • Baki "+inr(Math.max(0,r.net)),inr(r.paid))+'</div>'}).join("");
- smxPop("Aaj ka Hisaab","Is mahine diya gaya kul "+inr(tot),html||'<div style="padding:16px;text-align:center;color:#5c554b">Is mahine koi payment nahi</div>');
+ var mon=(typeof getMon==="function")?getMon():new Date().toISOString().slice(0,7),rows=[];
+ Object.keys(labs||{}).forEach(function(id){if(labs[id].archived)return;try{var c=calcLabour(id,mon);if(c&&(c.with||c.earn))rows.push({n:labs[id].name,diya:c.with||0,earn:c.earn||0,net:c.net||0,id:id})}catch(e){}});
+ rows.sort(function(a,b){return b.diya-a.diya});
+ var tot=rows.reduce(function(s,r){return s+r.diya},0);
+ var html=rows.map(function(r){return '<div onclick="document.getElementById(\'smxPopOv\').remove();openKarigarProfile(\''+r.id+'\')" style="cursor:pointer">'+smxRow(esc(r.n),"Kamaya "+inr(r.earn)+" • Baki "+inr(Math.max(0,r.net)),inr(r.diya))+'</div>'}).join("");
+ smxPop("Is Mahine Diya","Is mahine diya gaya kul "+inr(tot),html||'<div style="padding:16px;text-align:center;color:#5c554b">Is mahine koi payment nahi</div>');
 };
 
 })();
 </script>
 <!-- ===== END SPATIAL REBUILD v5 ===== -->
 
-<!-- ===== SCROLL + CLICK ANIMATION v8 ===== -->
-<style id="sma-css">
-/* Scroll reveal FAIL-SAFE: content kabhi gayab nahi rahega.
-   CSS animation 2.5s baad khud visible kar deti hai chahe IO/JS fail ho jaye. */
-.sma-reveal{opacity:0;transform:translateY(20px) scale(.985);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);will-change:opacity,transform;animation:smaFailSafe .55s cubic-bezier(.22,1,.36,1) 2.5s forwards}
-@keyframes smaFailSafe{to{opacity:1;transform:none}}
-.sma-reveal.sma-in{opacity:1;transform:none;animation:none}
-/* Main dashboard kabhi hide nahi hoga */
-#t-d .sma-reveal{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
-.sma-reveal.sma-done{will-change:auto;transition:none}
-/* Click press: cards/chips/rows jo button nahi hain */
-body.smx .card[onclick],body.smx .calc-card[onclick],body.smx .smx-work,body.smx .ds-chip,body.smx .cal-day,body.smx .kp-mini-card[onclick]{transition:transform .16s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease}
-body.smx .card[onclick]:active,body.smx .calc-card[onclick]:active,body.smx .kp-mini-card[onclick]:active{transform:scale(.985)}
-body.smx .smx-work:active{transform:scale(.98)}
-body.smx .ds-chip:active,body.smx .cal-day:active{transform:scale(.94)}
-/* Ripple host (sirf jahan overflow hidden surakshit hai) */
-.sma-rip-host{position:relative;overflow:hidden}
-.sma-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(212,169,78,.38) 0%,rgba(212,169,78,.14) 55%,transparent 70%);transform:scale(0);animation:smaRipple .55s ease-out forwards}
-@keyframes smaRipple{to{transform:scale(2.6);opacity:0}}
-/* Tab transition: direction ke hisaab se slide+fade */
-body.smx [id^="t-"].sma-tab-in{animation:smaTabIn .38s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes smaTabIn{from{opacity:0;transform:translateX(calc(var(--sma-dir,1)*16px)) translateY(6px)}to{opacity:1;transform:none}}
-/* Popup: overlay fade + box spring pop */
-body.smx .popup-overlay,body.smx .kp-overlay,body.smx .sm-edit-ov,body.smx .site-detail-modal,body.smx .sm-prompt-ov{animation:smaOvIn .22s ease both}
-@keyframes smaOvIn{from{opacity:0}to{opacity:1}}
-body.smx .popup-overlay>div,body.smx .kp-box,body.smx .sm-edit-box,body.smx .site-detail-box,body.smx .popup-box{animation:smaPop .34s cubic-bezier(.34,1.35,.64,1) both!important;scroll-behavior:smooth}
-@keyframes smaPop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
-@media print{.sma-reveal{opacity:1!important;transform:none!important}}
-@media(prefers-reduced-motion:reduce){.sma-reveal{opacity:1!important;transform:none!important;transition:none!important}}
-</style>
-<script id="sma-js">
-(function(){
-"use strict";
-var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var SEL=".card,.calc-card,.smx-panel,.smx-duo .smx-stat,.kp-mini-card";
-var io=null;
-if(!reduced&&"IntersectionObserver" in window){
-  io=new IntersectionObserver(function(es){
-    es.forEach(function(en,i){
-      if(en.isIntersecting){
-        var el=en.target;
-        el.style.transitionDelay=Math.min(i*55,220)+"ms";
-        el.classList.add("sma-in");
-        io.unobserve(el);
-        setTimeout(function(){el.classList.add("sma-done");el.style.transitionDelay="";},900);
-      }
-    });
-  },{threshold:0,rootMargin:"0px 0px 30% 0px"});
-}
-function scan(){
-  if(!io)return;
-  document.querySelectorAll(SEL).forEach(function(el){
-    if(el.dataset.sma)return;
-    if(el.closest("#t-d,.popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal,.sm-prompt-ov,#authOverlay,.bottom-nav")){el.dataset.sma="x";el.classList.remove("sma-reveal");return;}
-    var r=el.getBoundingClientRect();
-    if(r.height===0&&r.width===0)return; /* hidden tab: baad mein scan hoga */
-    el.dataset.sma="1";
-    if(r.top<window.innerHeight*1.25){return;} /* screen ke paas hai: hide bilkul nahi */
-    el.classList.add("sma-reveal");
-    io.observe(el);
-    /* JS fail-safe: 2.5s mein har haal mein visible */
-    setTimeout(function(){el.classList.add("sma-in");if(io)io.unobserve(el);},2500);
-  });
-}
-function forceVisible(){
-  document.querySelectorAll(".sma-reveal:not(.sma-in)").forEach(function(el){
-    var r=el.getBoundingClientRect();
-    if(r.top<window.innerHeight*1.25&&r.bottom>-200){el.classList.add("sma-in");if(io)io.unobserve(el);}
-  });
-}
-var fvQueued=false;
-function queueForce(){if(fvQueued)return;fvQueued=true;requestAnimationFrame(function(){fvQueued=false;forceVisible();});}
-window.addEventListener("scroll",queueForce,{passive:true});
-window.addEventListener("resize",queueForce,{passive:true});
-window.addEventListener("touchmove",queueForce,{passive:true});
-setInterval(forceVisible,1000);
-var scanQueued=false,lastScan=0;
-function queueScan(){if(scanQueued)return;scanQueued=true;var wait=Math.max(0,220-(Date.now()-lastScan));setTimeout(function(){requestAnimationFrame(function(){scanQueued=false;lastScan=Date.now();scan();});},wait);}
-if(io){
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queueScan);else queueScan();
-  setTimeout(queueScan,600);setTimeout(queueScan,1600);
-  new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true});
-}
-/* Click ripple: stat cards, chips, pill buttons (buttons par purana ripple pehle se hai) */
-document.addEventListener("pointerdown",function(e){
-  if(reduced)return;
-  var el=e.target.closest(".smx-stat,.smx-pillbtn,.ds-chip,.smx-round");
-  if(!el||el.tagName==="BUTTON"&&el.classList.contains("btn"))return;
-  el.classList.add("sma-rip-host");
-  var r=el.getBoundingClientRect(),z=Math.max(r.width,r.height)*.9;
-  var rip=document.createElement("i");rip.className="sma-ripple";
-  rip.style.width=rip.style.height=z+"px";
-  rip.style.left=((e.clientX||r.left+r.width/2)-r.left-z/2)+"px";
-  rip.style.top=((e.clientY||r.top+r.height/2)-r.top-z/2)+"px";
-  el.appendChild(rip);setTimeout(function(){rip.remove();},600);
-},{passive:true});
-/* Tab transition direction + naye tab ke cards scan */
-var ORDER=["d","e","r","l","x","m","a","c"],cur="d";
-var prevShow=window.showTab;
-if(typeof prevShow==="function"){
-  window.showTab=function(id){
-    var a=ORDER.indexOf(cur),b=ORDER.indexOf(id);
-    document.documentElement.style.setProperty("--sma-dir",(a>=0&&b>=0&&b<a)?-1:1);
-    if(b>=0)cur=id;
-    var out=prevShow.apply(this,arguments);
-    setTimeout(function(){
-      var t=document.getElementById("t-"+id);
-      if(t&&!reduced){t.classList.remove("sma-tab-in");void t.offsetWidth;t.classList.add("sma-tab-in");
-        setTimeout(function(){t.classList.remove("sma-tab-in");},450);}
-      queueScan();
-    },170);
-    return out;
-  };
-}
-})();
-</script>
-<!-- ===== END SCROLL + CLICK ANIMATION v8 ===== -->
+
 </body></html>
