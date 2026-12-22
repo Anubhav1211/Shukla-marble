@@ -15465,4 +15465,104 @@ window.smxPopHisaab=function(){
 })();
 </script>
 <!-- ===== END SPATIAL REBUILD v5 ===== -->
+
+<!-- ===== SCROLL + CLICK ANIMATION v8 ===== -->
+<style id="sma-css">
+/* Scroll reveal: sirf transform/opacity, GPU-friendly, koi layout shift nahi */
+.sma-reveal{opacity:0;transform:translateY(20px) scale(.985);animation:none!important;transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+.sma-reveal.sma-in{opacity:1;transform:none}
+.sma-reveal.sma-done{will-change:auto;transition:none}
+/* Click press: cards/chips/rows jo button nahi hain */
+body.smx .card[onclick],body.smx .calc-card[onclick],body.smx .smx-work,body.smx .ds-chip,body.smx .cal-day,body.smx .kp-mini-card[onclick]{transition:transform .16s cubic-bezier(.2,.9,.25,1),box-shadow .2s ease}
+body.smx .card[onclick]:active,body.smx .calc-card[onclick]:active,body.smx .kp-mini-card[onclick]:active{transform:scale(.985)}
+body.smx .smx-work:active{transform:scale(.98)}
+body.smx .ds-chip:active,body.smx .cal-day:active{transform:scale(.94)}
+/* Ripple host (sirf jahan overflow hidden surakshit hai) */
+.sma-rip-host{position:relative;overflow:hidden}
+.sma-ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(212,169,78,.38) 0%,rgba(212,169,78,.14) 55%,transparent 70%);transform:scale(0);animation:smaRipple .55s ease-out forwards}
+@keyframes smaRipple{to{transform:scale(2.6);opacity:0}}
+/* Tab transition: direction ke hisaab se slide+fade */
+body.smx [id^="t-"].sma-tab-in{animation:smaTabIn .38s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes smaTabIn{from{opacity:0;transform:translateX(calc(var(--sma-dir,1)*16px)) translateY(6px)}to{opacity:1;transform:none}}
+/* Popup: overlay fade + box spring pop */
+body.smx .popup-overlay,body.smx .kp-overlay,body.smx .sm-edit-ov,body.smx .site-detail-modal,body.smx .sm-prompt-ov{animation:smaOvIn .22s ease both}
+@keyframes smaOvIn{from{opacity:0}to{opacity:1}}
+body.smx .popup-overlay>div,body.smx .kp-box,body.smx .sm-edit-box,body.smx .site-detail-box,body.smx .popup-box{animation:smaPop .34s cubic-bezier(.34,1.35,.64,1) both!important;scroll-behavior:smooth}
+@keyframes smaPop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+@media print{.sma-reveal{opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.sma-reveal{opacity:1!important;transform:none!important;transition:none!important}}
+</style>
+<script id="sma-js">
+(function(){
+"use strict";
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var SEL=".card,.calc-card,.smx-panel,.smx-duo .smx-stat,.kp-mini-card";
+var io=null;
+if(!reduced&&"IntersectionObserver" in window){
+  io=new IntersectionObserver(function(es){
+    es.forEach(function(en,i){
+      if(en.isIntersecting){
+        var el=en.target;
+        el.style.transitionDelay=Math.min(i*55,220)+"ms";
+        el.classList.add("sma-in");
+        io.unobserve(el);
+        setTimeout(function(){el.classList.add("sma-done");el.style.transitionDelay="";},900);
+      }
+    });
+  },{threshold:.08,rootMargin:"0px 0px -6% 0px"});
+}
+function scan(){
+  if(!io)return;
+  document.querySelectorAll(SEL).forEach(function(el){
+    if(el.dataset.sma)return;
+    if(el.closest(".popup-overlay,.kp-overlay,.sm-edit-ov,.site-detail-modal,.sm-prompt-ov,#authOverlay,.bottom-nav")){el.dataset.sma="x";return;}
+    var r=el.getBoundingClientRect();
+    if(r.height===0&&r.width===0)return; /* hidden tab: baad mein scan hoga */
+    el.dataset.sma="1";
+    if(r.top<window.innerHeight*0.94){return;} /* screen par pehle se hai: flicker nahi, purana entrance chalega */
+    el.classList.add("sma-reveal");
+    io.observe(el);
+  });
+}
+var scanQueued=false,lastScan=0;
+function queueScan(){if(scanQueued)return;scanQueued=true;var wait=Math.max(0,220-(Date.now()-lastScan));setTimeout(function(){requestAnimationFrame(function(){scanQueued=false;lastScan=Date.now();scan();});},wait);}
+if(io){
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queueScan);else queueScan();
+  setTimeout(queueScan,600);setTimeout(queueScan,1600);
+  new MutationObserver(queueScan).observe(document.body,{childList:true,subtree:true});
+}
+/* Click ripple: stat cards, chips, pill buttons (buttons par purana ripple pehle se hai) */
+document.addEventListener("pointerdown",function(e){
+  if(reduced)return;
+  var el=e.target.closest(".smx-stat,.smx-pillbtn,.ds-chip,.smx-round");
+  if(!el||el.tagName==="BUTTON"&&el.classList.contains("btn"))return;
+  el.classList.add("sma-rip-host");
+  var r=el.getBoundingClientRect(),z=Math.max(r.width,r.height)*.9;
+  var rip=document.createElement("i");rip.className="sma-ripple";
+  rip.style.width=rip.style.height=z+"px";
+  rip.style.left=((e.clientX||r.left+r.width/2)-r.left-z/2)+"px";
+  rip.style.top=((e.clientY||r.top+r.height/2)-r.top-z/2)+"px";
+  el.appendChild(rip);setTimeout(function(){rip.remove();},600);
+},{passive:true});
+/* Tab transition direction + naye tab ke cards scan */
+var ORDER=["d","e","r","l","x","m","a","c"],cur="d";
+var prevShow=window.showTab;
+if(typeof prevShow==="function"){
+  window.showTab=function(id){
+    var a=ORDER.indexOf(cur),b=ORDER.indexOf(id);
+    document.documentElement.style.setProperty("--sma-dir",(a>=0&&b>=0&&b<a)?-1:1);
+    if(b>=0)cur=id;
+    var out=prevShow.apply(this,arguments);
+    setTimeout(function(){
+      var t=document.getElementById("t-"+id);
+      if(t&&!reduced){t.classList.remove("sma-tab-in");void t.offsetWidth;t.classList.add("sma-tab-in");
+        setTimeout(function(){t.classList.remove("sma-tab-in");},450);}
+      queueScan();
+    },170);
+    return out;
+  };
+}
+})();
+</script>
+<!-- ===== END SCROLL + CLICK ANIMATION v8 ===== -->
 </body></html>
