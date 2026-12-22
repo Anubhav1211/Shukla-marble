@@ -6427,12 +6427,13 @@ function calcMonthlyTotalProfit(mon) {
   return totalSiteProfit + totalMaterialPayment - totalBizExpense;
 }
 function setProfitView(mode) { profitViewMode = mode === "month" ? "month" : "total"; renderAll(); }
-function showBreakdownProfit() {
+function showBreakdownProfit(forceMonth) {
   const rows = [];
+  const mode = forceMonth ? "month" : profitViewMode;
   const mon = getMon();
   Object.keys(sites).forEach((sid) => {
     let amount = 0;
-    if (profitViewMode === "month") {
+    if (mode === "month") {
       let received = 0, cost = 0;
       Object.values(ents).forEach((e) => { if (e && e.siteId === sid && e.date && e.date.startsWith(mon)) { const l = labs[e.labourId]; if (l) cost += ((parseFloat(e.days || 0) * entryRate(e, l)) + bikeAmt(e)) || 0; } });
       cost += smMonthlySiteCostTotal(siteCosts, mon, sid);
@@ -6444,12 +6445,12 @@ function showBreakdownProfit() {
     if (amount !== 0) rows.push({ name: "🏠 " + (sites[sid].house || sid), amount });
   });
   let matTotal = 0;
-  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) matTotal += parseFloat(e.total) || 0; }));
+  Object.values(matEntriesBySection).forEach((sectionEntries) => Object.values(sectionEntries || {}).forEach((e) => { if (e && (mode === "total" || (e.date && e.date.startsWith(mon)))) matTotal += parseFloat(e.total) || 0; }));
   if (matTotal !== 0) rows.push({ name: "⚡ मटेरियल पेमेंट", amount: matTotal });
   let bizExpTotal = 0;
-  Object.values(expenses || {}).forEach((e) => { if (e && (profitViewMode === "total" || (e.date && e.date.startsWith(mon)))) bizExpTotal += parseFloat(e.amt) || 0; });
+  Object.values(expenses || {}).forEach((e) => { if (e && (mode === "total" || (e.date && e.date.startsWith(mon)))) bizExpTotal += parseFloat(e.amt) || 0; });
   if (bizExpTotal !== 0) rows.push({ name: "💸 व्यापार खर्च (minus)", amount: -bizExpTotal });
-  showBreakdown(profitViewMode === "month" ? "💰 मासिक मुनाफ़ा का विवरण" : "💰 कुल मुनाफ़ा का विवरण", profitViewMode === "month" ? "चुने हुए महीने का विवरण (खर्च minus)" : "सभी साइट + मटेरियल पेमेंट − व्यापार खर्च (all-time)", rows);
+  showBreakdown(mode === "month" ? "💰 मासिक मुनाफ़ा का विवरण" : "💰 कुल मुनाफ़ा का विवरण", mode === "month" ? "चुने हुए महीने का विवरण (खर्च minus)" : "सभी साइट + मटेरियल पेमेंट − व्यापार खर्च (all-time)", rows);
 }
 function showBreakdownDena() {
   const mon = getMon();
@@ -15345,12 +15346,12 @@ function build(){
   '<div class="smx-stats">'+
    '<div class="smx-stat" onclick="smxPopHazri()"><div class="smx-ic g">👥</div><div class="smx-lab">Aaj ki Hazri</div><div class="smx-big" id="smxHazri">–/–</div><svg class="smx-ring" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="21"/><circle class="fg" id="smxRing" cx="26" cy="26" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg></div>'+
    '<div class="smx-stat" onclick="smxPopSites()"><div class="smx-ic b">📍</div><div class="smx-lab">Sites</div><div class="smx-big" id="smxSites">–</div></div>'+
-   '<div class="smx-stat" onclick="showBreakdownProfit()"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div></div>'+
+   '<div class="smx-stat" onclick="showBreakdownProfit(true)"><div class="smx-ic y">₹</div><div class="smx-lab">Mahina Profit</div><div class="smx-big" id="smxProfit" style="font-size:20px;padding-top:5px">₹0</div></div>'+
   '</div>'+
   '<div class="smx-panel"><div class="smx-panel-h"><div><h2>Aaj ki Hazri</h2></div><button class="smx-pillbtn" onclick="smxPopHazri()">Sab Dekho &nbsp;›</button></div><div id="smxHazriList"></div></div>'+
   '<div class="smx-panel smx-work" id="smxWork" onclick="smxPopWork()"><div class="smx-thumb"></div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#3d382f">Chal Raha Kaam</div><div id="smxWorkName" style="font-size:18px;font-weight:800;letter-spacing:-.3px;margin-top:2px">—</div><div id="smxWorkSub" style="font-size:12.5px;color:#5c554b;font-weight:600"></div><div class="smx-bar"><i id="smxWorkBar" style="width:0%"></i></div><div id="smxWorkMeta" style="font-size:12px;color:#5c554b;font-weight:600"></div></div><div class="smx-arrow">→</div></div>'+
   '<div class="smx-duo">'+
-   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Aaj ka Hisaab</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
+   '<div class="smx-stat" onclick="smxPopHisaab()"><div class="smx-ic g">🧾</div><div class="smx-lab">Is Mahine Diya</div><div class="smx-big" id="smxHisaab">₹0</div></div>'+
    '<div class="smx-stat" onclick="showBreakdownDena()"><div class="smx-ic y">🕐</div><div class="smx-lab">Pending Payment</div><div class="smx-big" id="smxPending">₹0</div></div>'+
   '</div>';
   dash.insertBefore(hero,dash.firstChild);
@@ -15391,7 +15392,7 @@ function refresh(){
   if(!ranked.some(function(id){return todayBySite[id]})&&typeof siteIdsByActivity==="function"){try{var byAct=siteIdsByActivity().filter(function(id){return ongoing.indexOf(id)>=0});if(byAct.length)ranked=byAct}catch(e){}}
   var ss=document.getElementById("smxSites");
   if(ss){ss.textContent=siteIds.length;}
-  var mon=new Date().toISOString().slice(0,7),prof=null;
+  var mon=(typeof getMon==="function")?getMon():new Date().toISOString().slice(0,7),prof=null;
   try{if(typeof calcMonthlyTotalProfit==="function")prof=calcMonthlyTotalProfit(mon)}catch(e){}
   if(prof==null){var kt=document.getElementById("kTot");prof=kt?parseFloat(kt.textContent.replace(/[^0-9.-]/g,""))||0:0}
   var pe=document.getElementById("smxProfit");if(pe)pe.textContent=inr(prof);
@@ -15434,7 +15435,7 @@ window.smxPop=function(title,sub,html){
 function smxRow(a,b,c){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #eee5d5"><div style="min-width:0"><div style="font-weight:800;color:#1c1a17">'+a+'</div>'+(b?'<div style="font-size:12px;color:#5c554b;font-weight:600">'+b+'</div>':'')+'</div><div style="font-weight:900;color:#1c1a17;white-space:nowrap">'+c+'</div></div>'}
 window.smxPopHazri=function(){
  var L=labs||{},E=ents||{},S=sites||{},t=today(),present={},marked={};
- Object.values(E).forEach(function(e){if(!e||e.date!==t||!e.labourId)return;marked[e.labourId]=1;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d});
+ Object.values(E).forEach(function(e){if(!e||e.date!==t||!e.labourId||!L[e.labourId]||L[e.labourId].archived)return;marked[e.labourId]=1;var d=parseFloat(e.days)||0;if(d>0)present[e.labourId]=(present[e.labourId]||0)+d});
  var active=Object.keys(L).filter(function(id){return !L[id].archived});
  var html=active.map(function(id){
   var es=Object.values(E).filter(function(e){return e&&e.date===t&&e.labourId===id});
@@ -15454,12 +15455,12 @@ window.smxPopSites=function(){
 };
 window.smxPopWork=function(){if(window._smxWorkId&&typeof showSiteDetail==="function")showSiteDetail(window._smxWorkId);else smxPopSites()};
 window.smxPopHisaab=function(){
- var mon=new Date().toISOString().slice(0,7),rows=[];
- Object.keys(labs||{}).forEach(function(id){if(labs[id].archived)return;try{var c=calcLabour(id,mon);if(c&&(c.paid||c.earn))rows.push({n:labs[id].name,paid:c.paid||0,earn:c.earn||0,net:c.net||0,id:id})}catch(e){}});
- rows.sort(function(a,b){return b.paid-a.paid});
- var tot=rows.reduce(function(s,r){return s+r.paid},0);
- var html=rows.map(function(r){return '<div onclick="document.getElementById(\'smxPopOv\').remove();openKarigarProfile(\''+r.id+'\')" style="cursor:pointer">'+smxRow(esc(r.n),"Kamaya "+inr(r.earn)+" • Baki "+inr(Math.max(0,r.net)),inr(r.paid))+'</div>'}).join("");
- smxPop("Aaj ka Hisaab","Is mahine diya gaya kul "+inr(tot),html||'<div style="padding:16px;text-align:center;color:#5c554b">Is mahine koi payment nahi</div>');
+ var mon=(typeof getMon==="function")?getMon():new Date().toISOString().slice(0,7),rows=[];
+ Object.keys(labs||{}).forEach(function(id){if(labs[id].archived)return;try{var c=calcLabour(id,mon);if(c&&(c.with||c.earn))rows.push({n:labs[id].name,diya:c.with||0,earn:c.earn||0,net:c.net||0,id:id})}catch(e){}});
+ rows.sort(function(a,b){return b.diya-a.diya});
+ var tot=rows.reduce(function(s,r){return s+r.diya},0);
+ var html=rows.map(function(r){return '<div onclick="document.getElementById(\'smxPopOv\').remove();openKarigarProfile(\''+r.id+'\')" style="cursor:pointer">'+smxRow(esc(r.n),"Kamaya "+inr(r.earn)+" • Baki "+inr(Math.max(0,r.net)),inr(r.diya))+'</div>'}).join("");
+ smxPop("Is Mahine Diya","Is mahine diya gaya kul "+inr(tot),html||'<div style="padding:16px;text-align:center;color:#5c554b">Is mahine koi payment nahi</div>');
 };
 
 })();
