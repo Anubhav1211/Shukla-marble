@@ -13470,10 +13470,37 @@ function exportAllSitesPayList(){
         '<button type="button" class="btn btn-save" id="smConfirmOk" style="flex:1">ठीक है</button></div></div>';
       ov.querySelector("#smConfirmMsg").textContent = message || "";
       document.body.appendChild(ov);
+      /* FX10 hold-to-confirm: khatarnak kaam par OK dabaye rakhna padega */
+      var fxHoldNeeded = /delete|hata|hatay|archive|remove|logout|बंद कर|मिटा|हटा/i.test(message || "");
+      var fxHoldDone = !fxHoldNeeded;
+      if (fxHoldNeeded) {
+        var okBtn = ov.querySelector("#smConfirmOk");
+        okBtn.classList.add("fx-hold");
+        okBtn.innerHTML = '<span class="fx-hold-fill"></span><span class="fx-hold-lab">दबाए रखो — पक्का करो</span>';
+        var fill = okBtn.querySelector(".fx-hold-fill"), holdT0 = 0, holdRaf = 0;
+        var HOLD_MS = 900;
+        function holdStep() {
+          var p = Math.min(1, (Date.now() - holdT0) / HOLD_MS);
+          fill.style.width = (p * 100) + "%";
+          if (p >= 1) { fxHoldDone = true; done(true); return; }
+          holdRaf = requestAnimationFrame(holdStep);
+        }
+        function holdStart(e) { e.preventDefault(); holdT0 = Date.now(); cancelAnimationFrame(holdRaf); holdRaf = requestAnimationFrame(holdStep); }
+        function holdStop() { cancelAnimationFrame(holdRaf); if (!fxHoldDone) fill.style.width = "0"; }
+        okBtn.addEventListener("pointerdown", holdStart);
+        okBtn.addEventListener("pointerup", holdStop);
+        okBtn.addEventListener("pointerleave", holdStop);
+        okBtn.addEventListener("pointercancel", holdStop);
+        okBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      }
       function done(v) { document.removeEventListener("keydown", onKey); ov.remove(); resolve(v); }
       function onKey(e) { if (e.key === "Escape") done(false); if (e.key === "Enter") done(true); }
       document.addEventListener("keydown", onKey);
-      ov.querySelector("#smConfirmOk").addEventListener("click", function () { done(true); });
+      ov.querySelector("#smConfirmOk").addEventListener("click", function () {
+        if (fxHoldDone) { done(true); return; }
+        var b = ov.querySelector("#smConfirmOk");
+        b.classList.remove("fx-shake"); void b.offsetWidth; b.classList.add("fx-shake");
+      });
       ov.querySelector("#smConfirmCancel").addEventListener("click", function () { done(false); });
       ov.querySelector("#smConfirmX").addEventListener("click", function () { done(false); });
       ov.addEventListener("click", function (e) { if (e.target === ov) done(false); });
@@ -15574,5 +15601,278 @@ window.smxSiteHisaabRender=function(){
 </script>
 <!-- ===== END SPATIAL REBUILD v5 ===== -->
 
+
+<!-- ===== FX10: 10 UI interaction effects (presentation only, 2026-12-29) =====
+     1 Search expand · 2 Skeleton handoff · 3 Tab pill glide · 4 Toggle squash
+     5 Origin-aware menu · 6 Magnetic button · 7 Button to progress
+     8 Velocity tilt · 9 Hold to confirm (confirm modal me) · 10 Liquid heart
+     Halke effects: koi bhaari/scroll animation nahi, dashboard gayab/flicker nahi.
+     Reduced-motion par sab band. Data logic bilkul nahi chhua. -->
+<style>
+/* 1 Search expand */
+.fx-search{transition:flex-grow .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+.fx-search:focus{box-shadow:0 0 0 3px rgba(212,169,78,.32),0 10px 24px rgba(21,23,28,.13);transform:scale(1.02);transform-origin:center}
+/* 2 Skeleton handoff */
+@keyframes fxHandoff{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fx-handoff{animation:fxHandoff .34s cubic-bezier(.22,1,.36,1)}
+/* 3 Tab pill glide */
+.bottom-nav{isolation:isolate}
+.fx-pill{position:absolute;top:7px;bottom:7px;left:0;width:0;border-radius:22px;background:#F3F4F6;box-shadow:inset 0 0 0 1px rgba(17,24,39,.05);z-index:0;pointer-events:none;transition:transform .34s cubic-bezier(.22,1.2,.36,1),width .34s cubic-bezier(.22,1,.36,1),opacity .2s ease;opacity:0}
+body.fx-pill-on .bnav-item{position:relative;z-index:1}
+body.fx-pill-on .bnav-item.active,body.fx-pill-on .bnav-item.bnav-more-active{background:transparent!important;box-shadow:none}
+/* 4 Toggle squash */
+@keyframes fxSquash{0%{transform:scale(1,1)}35%{transform:scale(1.28,.72)}65%{transform:scale(.86,1.16)}100%{transform:scale(1,1)}}
+.fx-squash{animation:fxSquash .34s cubic-bezier(.22,1,.36,1)}
+input[type="checkbox"].fx-squash{transform-origin:center}
+/* 5 Origin-aware menu */
+@keyframes fxMenuIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.fx-menu-in{animation:fxMenuIn .22s cubic-bezier(.22,1,.36,1)}
+/* 6 Magnetic button (desktop) + tap feedback (phone) */
+.fx-magnet{transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.btn:active,.btn-save:active,.btn-gold:active{transform:scale(.975)}
+/* 7 Button to progress */
+.fx-prog{position:relative;overflow:hidden}
+.fx-prog::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,#D4A94E,#F3D98B);border-radius:0 4px 4px 0;transition:width .65s cubic-bezier(.22,1,.36,1)}
+.fx-prog.fx-prog-run::after{width:86%}
+.fx-prog.fx-prog-done::after{width:100%;transition-duration:.22s}
+.fx-prog .fx-tick{position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:#22C55E;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .26s cubic-bezier(.22,1.4,.36,1);pointer-events:none;z-index:2}
+.fx-prog.fx-prog-done .fx-tick{opacity:1;transform:scale(1)}
+/* 8 Velocity tilt — bahut halka, sirf scroll ke samay */
+body.fx-tilting .card{transform:perspective(1100px) rotateX(var(--fx-tilt,0deg));transition:transform .22s ease-out}
+body:not(.fx-tilting) .card{transition:transform .3s ease-out}
+/* 9 Hold to confirm */
+.fx-hold{position:relative;overflow:hidden}
+.fx-hold .fx-hold-fill{position:absolute;inset:0;width:0;background:rgba(220,38,38,.55);pointer-events:none}
+.fx-hold .fx-hold-lab{position:relative;z-index:1}
+@keyframes fxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fx-shake{animation:fxShake .24s ease}
+/* 10 Liquid heart */
+.fx-heart{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-left:8px}
+.fx-heart svg{width:22px;height:22px;overflow:visible}
+.fx-heart .fx-heart-pct{font-size:11px;font-weight:800;color:#DC2626}
+@keyframes fxBeat{0%,100%{transform:scale(1)}30%{transform:scale(1.16)}55%{transform:scale(.96)}}
+.fx-heart.fx-full svg{animation:fxBeat .9s ease 2}
+@media (prefers-reduced-motion:reduce){
+ .fx-search,.fx-pill,.fx-magnet,.fx-prog::after,.fx-prog .fx-tick{transition:none!important}
+ .fx-handoff,.fx-squash,.fx-menu-in,.fx-shake,.fx-heart.fx-full svg{animation:none!important}
+ body.fx-tilting .card{transform:none!important}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var RM=false;try{RM=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+function onReady(fn){if(document.readyState!=="loading")fn();else document.addEventListener("DOMContentLoaded",fn)}
+function safe(name,fn){try{fn()}catch(e){try{console.warn("fx10",name,e)}catch(_){}}}
+
+/* ---- 5 ke liye: aakhri dabाया gaya button yaad rakho ---- */
+var lastTap=null;
+document.addEventListener("pointerdown",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("button,.btn,.btn-sm,.smx-stat,.smx-pillbtn,[onclick]"):null;
+  if(b)lastTap={el:b,x:e.clientX,y:e.clientY,t:Date.now()};
+},true);
+
+onReady(function(){
+
+/* ===== 1. Search expand ===== */
+safe("search",function(){
+  var SEL='#dsSearch,#labSearch,#hsSearch,#almSearch,#faLedSearch,#bkSearch,input[placeholder*="🔍"]';
+  function tag(root){(root||document).querySelectorAll(SEL).forEach(function(inp){
+    if(inp.dataset.fxSearch)return;inp.dataset.fxSearch="1";inp.classList.add("fx-search");
+    inp.addEventListener("focus",function(){
+      if(RM)return;
+      var p=inp.parentElement;
+      if(p&&getComputedStyle(p).display==="flex"&&p.children.length>1){inp.style.flexGrow="2.6"}
+    });
+    inp.addEventListener("blur",function(){inp.style.flexGrow=""});
+  })}
+  tag(document);
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)tag(n)})})})
+    .observe(document.body,{childList:true,subtree:true});
+});
+
+/* ===== 2. Skeleton handoff ===== */
+safe("skeleton",function(){
+  if(RM)return;
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      if(m.type==="attributes"&&m.oldValue&&m.oldValue.indexOf("sm-skeleton")>-1&&
+         !(m.target.className||"").toString().split(/\s+/).includes("sm-skeleton")){
+        var el=m.target;el.classList.remove("fx-handoff");void el.offsetWidth;el.classList.add("fx-handoff");
+        setTimeout(function(){el.classList.remove("fx-handoff")},420);
+      }
+      if(m.type==="childList"){m.removedNodes.forEach(function(n){
+        if(n.nodeType===1&&n.id==="smLoadingSkel"){
+          document.querySelectorAll("#t-d .card, #smxHero").forEach(function(c,i){
+            c.style.animationDelay=(i*45)+"ms";c.classList.add("fx-handoff");
+            setTimeout(function(){c.classList.remove("fx-handoff");c.style.animationDelay=""},520+i*45);
+          });
+        }
+      })}
+    });
+  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+});
+
+/* ===== 3. Tab pill glide ===== */
+safe("pill",function(){
+  var nav=document.querySelector(".bottom-nav");if(!nav)return;
+  var pill=document.createElement("div");pill.className="fx-pill";pill.setAttribute("aria-hidden","true");
+  nav.insertBefore(pill,nav.firstChild);document.body.classList.add("fx-pill-on");
+  function move(){
+    var act=nav.querySelector(".bnav-item.active")||nav.querySelector(".bnav-item.bnav-more-active");
+    if(!act){pill.style.opacity="0";return}
+    pill.style.width=act.offsetWidth+"px";
+    pill.style.transform="translateX("+act.offsetLeft+"px)";
+    pill.style.opacity="1";
+  }
+  move();setTimeout(move,120);setTimeout(move,600);
+  new MutationObserver(move).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
+  window.addEventListener("resize",move);
+  window.addEventListener("orientationchange",function(){setTimeout(move,200)});
+});
+
+/* ===== 4. Toggle squash ===== */
+safe("squash",function(){
+  if(RM)return;
+  document.addEventListener("change",function(e){
+    var t=e.target;
+    if(t&&t.type==="checkbox"){t.classList.remove("fx-squash");void t.offsetWidth;t.classList.add("fx-squash");
+      setTimeout(function(){t.classList.remove("fx-squash")},380)}
+  },true);
+  document.addEventListener("click",function(e){
+    var pt=e.target&&e.target.closest?e.target.closest(".pt"):null;
+    if(pt){pt.classList.remove("fx-squash");void pt.offsetWidth;pt.classList.add("fx-squash");
+      setTimeout(function(){pt.classList.remove("fx-squash")},380)}
+  },true);
+});
+
+/* ===== 5. Origin-aware menu ===== */
+safe("menu",function(){
+  if(RM)return;
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){m.addedNodes.forEach(function(n){
+      if(n.nodeType!==1)return;
+      var menus=[];
+      if(n.matches&&n.matches(".sm-user-menu,.sm-prompt-box"))menus.push(n);
+      if(n.querySelectorAll)n.querySelectorAll(".sm-user-menu,.sm-prompt-box").forEach(function(x){menus.push(x)});
+      menus.forEach(function(menu){
+        if(menu.dataset.fxMenu)return;menu.dataset.fxMenu="1";
+        requestAnimationFrame(function(){
+          try{
+            var r=menu.getBoundingClientRect();
+            if(lastTap&&Date.now()-lastTap.t<4000&&r.width){
+              var ox=Math.max(0,Math.min(100,(lastTap.x-r.left)/r.width*100));
+              var oy=Math.max(0,Math.min(100,(lastTap.y-r.top)/r.height*100));
+              menu.style.transformOrigin=ox+"% "+oy+"%";
+            }else menu.style.transformOrigin="50% 0%";
+          }catch(e){}
+          menu.classList.add("fx-menu-in");
+          setTimeout(function(){menu.classList.remove("fx-menu-in")},280);
+        });
+      });
+    })});
+  }).observe(document.body,{childList:true,subtree:true});
+});
+
+/* ===== 6. Magnetic button ===== */
+safe("magnet",function(){
+  if(RM)return;
+  var fine=false;try{fine=window.matchMedia("(hover: hover) and (pointer: fine)").matches}catch(e){}
+  if(!fine)return; /* phone par :active tap feedback CSS se hai */
+  document.addEventListener("mousemove",function(e){
+    var b=e.target&&e.target.closest?e.target.closest(".btn,.btn-save,.btn-gold"):null;
+    if(!b||b.disabled)return;var r0=b.getBoundingClientRect();if(!r0.width||!r0.height)return;
+    if(!b.dataset.fxMagnet){b.dataset.fxMagnet="1";b.classList.add("fx-magnet");
+      b.addEventListener("mouseleave",function(){b.style.transform=""})}
+    var r=b.getBoundingClientRect();
+    var dx=(e.clientX-(r.left+r.width/2))/r.width, dy=(e.clientY-(r.top+r.height/2))/r.height;
+    b.style.transform="translate("+(dx*5).toFixed(1)+"px,"+(dy*3).toFixed(1)+"px)";
+  },{passive:true});
+});
+
+/* ===== 7. Button to progress ===== */
+safe("progress",function(){
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("button"):null;
+    if(!b||b.disabled||b.dataset.fxProg)return;
+    var oc=b.getAttribute("onclick")||"";
+    var isSave=b.classList.contains("btn-save")||/save/i.test(b.id||"")||/\bsave[A-Z(]|\bfaSave\b|\bsmCalcSave/.test(oc);
+    if(!isSave)return;
+    b.dataset.fxProg="1";b.classList.add("fx-prog");
+    var tick=document.createElement("span");tick.className="fx-tick";tick.textContent="✓";b.appendChild(tick);
+    requestAnimationFrame(function(){b.classList.add("fx-prog-run")});
+    setTimeout(function(){if(!document.body.contains(b))return;b.classList.add("fx-prog-done")},RM?60:680);
+    setTimeout(function(){
+      b.classList.remove("fx-prog","fx-prog-run","fx-prog-done");tick.remove();delete b.dataset.fxProg;
+    },RM?400:1750);
+  },true);
+});
+
+/* ===== 8. Velocity tilt ===== */
+safe("tilt",function(){
+  if(RM)return;
+  var lastY=window.scrollY,lastT=performance.now(),raf=0,decay=0;
+  function apply(v){
+    var deg=Math.max(-0.9,Math.min(0.9,v));
+    document.documentElement.style.setProperty("--fx-tilt",deg.toFixed(2)+"deg");
+    document.body.classList.add("fx-tilting");
+    clearTimeout(decay);decay=setTimeout(function(){
+      document.documentElement.style.setProperty("--fx-tilt","0deg");
+      setTimeout(function(){document.body.classList.remove("fx-tilting")},240);
+    },140);
+  }
+  window.addEventListener("scroll",function(){
+    if(raf)return;
+    raf=requestAnimationFrame(function(){
+      raf=0;var now=performance.now(),y=window.scrollY,dt=Math.max(1,now-lastT);
+      var vel=(y-lastY)/dt; /* px per ms */
+      lastY=y;lastT=now;
+      if(Math.abs(vel)>0.55)apply(vel*0.55);
+    });
+  },{passive:true});
+});
+
+/* ===== 10. Liquid heart (Aaj ki Hazri % se bharta hai) ===== */
+safe("heart",function(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var head=document.querySelector("#smxHero .smx-panel-h h2");
+    if(!head){if(tries>40)clearInterval(iv);return}
+    clearInterval(iv);
+    if(document.getElementById("fxHeart"))return;
+    var wrap=document.createElement("span");
+    wrap.className="fx-heart";wrap.id="fxHeart";
+    wrap.title="Aaj ki hazri";
+    wrap.innerHTML='<svg viewBox="0 0 32 30" aria-hidden="true">'
+      +'<defs><clipPath id="fxHeartClip"><path d="M16 28C7 21 2 15.5 2 9.6 2 5.4 5.2 2 9.2 2c2.9 0 5.4 1.6 6.8 4 1.4-2.4 3.9-4 6.8-4C26.8 2 30 5.4 30 9.6c0 5.9-5 11.4-14 18.4z"/></clipPath></defs>'
+      +'<path d="M16 28C7 21 2 15.5 2 9.6 2 5.4 5.2 2 9.2 2c2.9 0 5.4 1.6 6.8 4 1.4-2.4 3.9-4 6.8-4C26.8 2 30 5.4 30 9.6c0 5.9-5 11.4-14 18.4z" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1.4"/>'
+      +'<g clip-path="url(#fxHeartClip)"><path id="fxHeartWave" fill="#DC2626" d="M-32 0 Q-24 -3 -16 0 T0 0 T16 0 T32 0 T48 0 T64 0 V34 H-32 Z" transform="translate(0,30)">'
+      +(RM?"":'<animateTransform attributeName="transform" type="translate" from="0 30" to="-32 30" dur="2.6s" repeatCount="indefinite"/>')
+      +'</path></g></svg><span class="fx-heart-pct" id="fxHeartPct"></span>';
+    head.appendChild(wrap);
+    var wave=wrap.querySelector("#fxHeartWave"),pct=wrap.querySelector("#fxHeartPct"),last=-1;
+    function upd(){
+      var hz=document.getElementById("smxHazri"),p=0;
+      if(hz){var m=/(\d+)\s*\/\s*(\d+)/.exec(hz.textContent||"");if(m&&+m[2]>0)p=Math.min(1,+m[1]/+m[2])}
+      if(Math.abs(p-last)<0.001)return;last=p;
+      var y=30-p*29; /* 30 = khali, 1 = poora bhara */
+      if(RM){wave.setAttribute("transform","translate(0,"+y+")")}
+      else{
+        var anim=wave.querySelector("animateTransform");
+        if(anim){anim.setAttribute("from","0 "+y);anim.setAttribute("to","-32 "+y)}
+        wave.setAttribute("transform","translate(0,"+y+")");
+      }
+      pct.textContent=Math.round(p*100)+"%";
+      wrap.classList.toggle("fx-full",p>=1);
+    }
+    upd();setInterval(upd,900);
+  },400);
+});
+
+});
+})();
+</script>
+<!-- ===== END FX10 ===== -->
 
 </body></html>
