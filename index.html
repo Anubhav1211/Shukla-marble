@@ -1559,8 +1559,8 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
         </div>
       </div>
       <div id="waImportBox" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('waImportBox').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
-        <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 WhatsApp message यहाँ paste करो — तारीख़, साइट, फिर कारीगर P/A</div>
-        <textarea id="waImportText" class="input" rows="7" placeholder="उदाहरण:&#10;🏠 78/8&#10;📅 17 दिसंबर 2026&#10;• Usman – P&#10;• Brijesh – P" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+        <div style="background:#F0FDF4;color:#166534;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center">💬 WhatsApp message या अपनी भाषा में लिखो — जैसे: mohan present 1231</div>
+        <textarea id="waImportText" class="input" rows="7" placeholder="उदाहरण:&#10;mohan present 1231&#10;sunil mahato, usman, Gouri present 574 pr&#10;Gouri ne 500 liye&#10;🏠 78/8&#10;• Usman – P" style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;align-items:stretch">
           <button type="button" class="btn btn-save" style="flex:1" onclick="waImportParse()">👀 झलक (Preview) बनाओ</button>
           <button type="button" id="waImportClearBtn" onclick="waImportClear()" aria-label="WhatsApp message और preview साफ़ करो">✕ साफ़ करो</button>
@@ -11053,6 +11053,13 @@ function saveBulkHazri() {
 // ================= WHATSAPP HAZRI IMPORT =================
 /* WA_IMPORT_PARSER_START */
 // Pure parser (no DOM / no Firebase) — unit-tested in tests/wa-import.test.js
+// Purane WhatsApp format (site header + "Usman – P") ke saath-saath Anubhav ki
+// natural Hinglish bhi samajhta hai:
+//   "mohan present 1231" · "sunil mahato, usman, Gouri present 574 pr"
+//   "Gouri ne 500 liye" · "Mohan half day 574, bike 50" · "Mohan p1/2 574"
+// ctx (optional): { labs:[{id,label}], sites:[{id,label,match}], today:"YYYY-MM-DD" }
+// ctx mile to naam/site asli list se match hote hain; ek se zyada match ho to
+// guess nahi hota — row par ambiguous flag lagta hai, preview me chunna padta hai.
 function waNormText(s) {
   return String(s == null ? "" : s)
     .replace(/[०-९]/g, (c) => "०१२३४५६७८९".indexOf(c))
@@ -11061,7 +11068,18 @@ function waNormText(s) {
     .trim();
 }
 function waNormKey(s) {
-  return waNormText(s).toLowerCase().replace(/[.\-_/(),]/g, " ").replace(/\s+/g, " ").trim();
+  return waNormText(s).toLowerCase().replace(/[.\-_/(),:;]/g, " ").replace(/\s+/g, " ").trim();
+}
+// Spelling variants ek jagah: Gouri/Gauri, Usman/Ushman, Brijesh/Brijes, ph/f, v/w...
+function waFold(s) {
+  return waNormKey(s).split(" ").map((t) => t
+    .replace(/ph/g, "f").replace(/bh/g, "b").replace(/dh/g, "d").replace(/gh/g, "g")
+    .replace(/kh/g, "k").replace(/th/g, "t").replace(/chh/g, "ch").replace(/sh/g, "s")
+    .replace(/z/g, "j").replace(/v/g, "w").replace(/q/g, "k")
+    .replace(/ee/g, "i").replace(/oo/g, "u").replace(/aa/g, "a")
+    .replace(/ou/g, "o").replace(/au/g, "o").replace(/ai/g, "e")
+    .replace(/(.)\1+/g, "$1").replace(/h$/, "")
+  ).join(" ");
 }
 const WA_MONTHS = {
   january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3, april: 4, apr: 4,
@@ -11077,7 +11095,7 @@ function waMakeDate(y, m, d) {
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
   return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
 }
-function waParseDateLine(line) {
+function waParseDateLine(line, today) {
   const s = waNormText(line);
   let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m) return waMakeDate(m[1], m[2], m[3]);
@@ -11087,6 +11105,14 @@ function waParseDateLine(line) {
   if (m && WA_MONTHS[m[2].toLowerCase()]) return waMakeDate(m[3], WA_MONTHS[m[2].toLowerCase()], m[1]);
   m = s.match(/([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/);
   if (m && WA_MONTHS[m[1].toLowerCase()]) return waMakeDate(m[3], WA_MONTHS[m[1].toLowerCase()], m[2]);
+  // Bina saal: "31/12" ya "31 december" — saal aaj wala (preview me date dikhti hai)
+  const yr = today ? parseInt(String(today).slice(0, 4), 10) : 0;
+  if (yr) {
+    m = s.match(/(?:^|तारीख|दिनांक|date)\s*:?\s*(\d{1,2})[\/.](\d{1,2})(?:\s|$)/i);
+    if (m && +m[2] >= 1 && +m[2] <= 12) return waMakeDate(yr, m[2], m[1]);
+    m = s.match(/(\d{1,2})\s+([A-Za-z\u0900-\u097F]+)(?:\s|$)/);
+    if (m && WA_MONTHS[m[2].toLowerCase()]) return waMakeDate(yr, WA_MONTHS[m[2].toLowerCase()], m[1]);
+  }
   return "";
 }
 function waStatusDays(tok) {
@@ -11099,66 +11125,425 @@ function waStatusDays(tok) {
   if (t === "2P" || t === "2") return 2;
   return null;
 }
-function parseWaHazriMessage(text) {
-  const out = { date: "", siteText: "", rows: [], warnings: [] };
-  const rawLines = String(text || "").split(/\r?\n/);
-  rawLines.forEach((raw) => {
-    let line = waNormText(raw.replace(/^[\s•·▪◦\-–—*]+/, ""));
-    if (!line || /^[─\-–—=_]{3,}$/.test(line)) return;
-    const date = waParseDateLine(line);
-    // A line that is (mostly) just a date
-    if (date && line.replace(/📅|date|तारीख|दिनांक/gi, "").trim().length <= 22 && !/[–—:]\s*[PAH]\b/i.test(line)) {
-      if (!out.date) out.date = date;
-      return;
-    }
-    // Explicit site header: "🏠 ..." ya "Site: ..." / "साइट ..."
-    if (/🏠|🏗/.test(raw) || /^(site|साइट)\b/i.test(line)) {
-      const st = waNormText(line.replace(/🏠|🏗️|^(site|साइट)\s*[:\-–—]?/i, ""));
-      if (st && !out.siteText) out.siteText = st;
-      return;
-    }
-    // Worker line: Name – P / Name p / Name P 1500 / Name – P ₹1500
-    const wm = line.match(/^(.+?)[\s:–—-]+(P1\/2|P\/2|2P|P|A|H|1\.5|2|present|absent|half|हाज़िर|हाजिर|छुट्टी|आधा)\b\s*(?:(?:निकासी|nikasi|rs\.?|₹)\s*)?([0-9][0-9,]*\.?[0-9]*)?\s*(?:₹|rs\.?)?$/i);
-    if (wm) {
-      const name = waNormText(wm[1].replace(/^[•·\-–—\s]+/, ""));
-      const days = waStatusDays(wm[2]);
-      if (name && days !== null && !/^\d+$/.test(name)) {
-        out.rows.push({
-          name,
-          days,
-          status: days === 1 ? "P" : days === 0 ? "A" : days === 0.5 ? "H" : String(days),
-          withdraw: wm[3] ? (parseFloat(String(wm[3]).replace(/,/g, "")) || 0) : 0
-        });
-        return;
-      }
-    }
-    // Site header: first non-date, non-worker line
-    const siteLine = waNormText(line.replace(/🏠|🏗️|site|साइट/gi, "").replace(/^[:\-–—\s]+/, ""));
-    if (siteLine && !out.siteText) { out.siteText = siteLine; return; }
-    if (siteLine) out.warnings.push("समझ नहीं आया: " + line);
-  });
-  if (!out.rows.length) out.warnings.push("कोई कारीगर वाली लाइन नहीं मिली (जैसे: Usman p)");
-  return out;
-}
 function waMatchByName(name, items) {
   // items: [{id, label}] -> {id, ambiguous:[ids]}
   const key = waNormKey(name);
   if (!key) return { id: "", ambiguous: [] };
-  const norm = items.map((it) => ({ id: it.id, k: waNormKey(it.label) }));
-  let hits = norm.filter((x) => x.k === key);
-  if (!hits.length) hits = norm.filter((x) => x.k.startsWith(key + " ") || key.startsWith(x.k + " "));
-  if (!hits.length) {
-    const first = key.split(" ")[0];
-    hits = norm.filter((x) => x.k.split(" ")[0] === first);
-  }
-  if (!hits.length) hits = norm.filter((x) => x.k.includes(key) || key.includes(x.k));
-  if (hits.length === 1) return { id: hits[0].id, ambiguous: [] };
-  if (hits.length > 1) {
-    const exact = hits.filter((x) => x.k === key);
-    if (exact.length === 1) return { id: exact[0].id, ambiguous: [] };
-    return { id: "", ambiguous: hits.map((x) => x.id) };
+  const fold = waFold(name);
+  const norm = (items || []).map((it) => ({ id: it.id, k: waNormKey(it.label), f: waFold(it.label) }));
+  const tiers = [
+    (x) => x.k === key,
+    (x) => x.f === fold,
+    (x) => x.k.startsWith(key + " ") || key.startsWith(x.k + " "),
+    (x) => x.f.startsWith(fold + " ") || fold.startsWith(x.f + " "),
+    (x) => x.k.split(" ")[0] === key.split(" ")[0],
+    (x) => x.f.split(" ")[0] === fold.split(" ")[0],
+    (x) => x.k.includes(key) || key.includes(x.k)
+  ];
+  for (const test of tiers) {
+    const hits = norm.filter(test);
+    if (hits.length === 1) return { id: hits[0].id, ambiguous: [] };
+    if (hits.length > 1) {
+      const exact = hits.filter((x) => x.k === key || x.f === fold);
+      if (exact.length === 1) return { id: exact[0].id, ambiguous: [] };
+      return { id: "", ambiguous: hits.map((x) => x.id) };
+    }
   }
   return { id: "", ambiguous: [] };
+}
+// Site match: exact label > pura code (96-97/7) > pehla number (574) > beech ka
+// number > naam (Montfort / Model Town). Barabar score par ambiguous, guess nahi.
+function waMatchSite(text, sites) {
+  const raw = waNormText(text);
+  if (!raw || !sites || !sites.length) return { id: "", ambiguous: [] };
+  const key = waNormKey(raw), fold = waFold(raw);
+  const nums = (raw.match(/\d+/g) || []).map((n) => String(parseInt(n, 10)));
+  const alpha = key.split(" ").filter((t) => t && !/^\d+$/.test(t));
+  let best = 0, hits = [];
+  sites.forEach((s) => {
+    const label = s.match || s.label || "";
+    const lk = waNormKey(label), lf = waFold(label);
+    const lnums = (label.match(/\d+/g) || []).map((n) => String(parseInt(n, 10)));
+    const lalpha = lk.split(" ").filter((t) => t && !/^\d+$/.test(t));
+    let score = 0;
+    if (lk === key || lf === fold) score = 100;
+    else if (nums.length && lnums.length && nums.join("/") === lnums.join("/")) score = 90;
+    else if (nums.length === 1 && lnums[0] === nums[0]) score = 70;
+    else if (nums.length === 1 && lnums.includes(nums[0])) score = 50;
+    else if (nums.length > 1 && nums.every((n) => lnums.includes(n))) score = 60;
+    if (alpha.length && lalpha.length) {
+      const aFold = alpha.map((t) => waFold(t)), lFold = lalpha.map((t) => waFold(t));
+      if (aFold.every((t) => lFold.includes(t))) score = Math.max(score, score ? score + 5 : 65);
+      else if (lFold.every((t) => aFold.includes(t))) score = Math.max(score, 55);
+    }
+    if (score > best) { best = score; hits = [s.id]; }
+    else if (score === best && score > 0) hits.push(s.id);
+  });
+  if (best === 0) return { id: "", ambiguous: [] };
+  if (hits.length === 1) return { id: hits[0], ambiguous: [] };
+  return { id: "", ambiguous: hits };
+}
+
+const WA_STOP = new Set(("pr par pe per at site hai hain tha thi ne ko ka ki ke mein me aaj aajka " +
+  "subah sham shaam din day wala wali wale bhi aur and to se parhai duty kaam advance nikasi nikaasi bike petrol liye liya diye diya udhaar udhar").split(" "));
+const WA_STATUS_PATTERNS = [
+  [1.5, /\bp\s*1\s*\/\s*2\b|\b1\.5\s*(?:din|day)?\b|\bdedh\s*(?:din|day)?\b|डेढ़/],
+  [0.5, /\bp\s*\/\s*2\b|\b0\.5\s*(?:din|day)?\b|\bhalf\s*(?:day|din)?\b|\b(?:aadha|adha)\s*(?:din|day)?\b|आधा/],
+  [2, /\b2\s*p\b|\b2\s*(?:din|day)\b|\bdouble\s*(?:din|day)?\b/],
+  [0, /\babsent\b|\b(?:chhutti|chutti|chhuti|chuttii)\b|\b(?:nahi|nhi|na)\s+(?:aaya|aayi|aaye|aya|ayi)\b|\bgayab\b|छुट्टी|नहीं\s*आया/],
+  [1, /\bpresent\b|\b(?:hazir|haazir|hajir|haajir)\b|\b(?:aaya|aayi|aaye)\s*(?:hai|hain|tha|thi)?\b|\b1\s*(?:din|day)\b|\bek\s*(?:din|day)\b|हाज़िर|हाजिर/],
+  [1, /(?:^|\s)p(?:\s|$)/],
+  [0, /(?:^|\s)a(?:\s|$)/],
+  [0.5, /(?:^|\s)h(?:\s|$)/]
+];
+function waExtractAmounts(s) {
+  // -> {rest, withdraw, withdrawMentioned, bike, bikeMentioned}
+  let rest = " " + s + " ", withdraw = 0, bike = 0, wM = false, bM = false;
+  const take = (re, isBike) => {
+    let m;
+    while ((m = rest.match(re))) {
+      const amt = parseFloat(String(m[1]).replace(/,/g, "")) || 0;
+      if (isBike) { bike += amt; bM = true; } else { withdraw += amt; wM = true; }
+      rest = rest.replace(m[0], " ");
+    }
+  };
+  take(/\b(?:bike|petrol)\s*(?:ke|ka|ki|rs\.?|₹)?\s*([0-9][0-9,]*\.?[0-9]*)/i, true);
+  take(/([0-9][0-9,]*\.?[0-9]*)\s*(?:rs\.?|₹|rupaye|rupay)?\s*(?:bike|petrol)\b/i, true);
+  take(/\b(?:nikasi|nikaasi|advance|udhaar|udhar)\s*(?:liya|liye|diya|diye)?\s*(?:rs\.?|₹)?\s*([0-9][0-9,]*\.?[0-9]*)/i, false);
+  take(/([0-9][0-9,]*\.?[0-9]*)\s*(?:rs\.?|₹|rupaye|rupay)?\s*(?:nikasi|nikaasi|advance|udhaar|udhar)\b/i, false);
+  take(/(?:ne\s+)?(?:₹|rs\.?\s*)?([0-9][0-9,]*\.?[0-9]*)\s*(?:rs\.?|₹|rupaye|rupay)?\s*(?:liye|liya|li|le\s+liye|le\s+liya|diye|diya|di)\b/i, false);
+  take(/\b(?:liye|liya)\s*(?:₹|rs\.?\s*)?([0-9][0-9,]*\.?[0-9]*)/i, false);
+  return { rest: waNormText(rest), withdraw, withdrawMentioned: wM, bike, bikeMentioned: bM };
+}
+function waExtractStatus(s) {
+  const orig = " " + waNormText(s) + " ";
+  const low = orig.toLowerCase();
+  for (const [days, re] of WA_STATUS_PATTERNS) {
+    const m = low.match(re);
+    if (m) return { days, rest: waNormText(orig.slice(0, m.index) + " " + orig.slice(m.index + m[0].length)), at: m.index };
+  }
+  return { days: null, rest: waNormText(s), at: -1 };
+}
+// Clause me asli site ka naam/code dhundo (lamba match pehle), mila to kaat do.
+function waExtractSite(s, sites) {
+  const text = waNormText(s);
+  if (sites && sites.length) {
+    const cands = [];
+    sites.forEach((site) => {
+      const label = waNormText(site.match || site.label || "");
+      const alpha = label.replace(/[0-9][0-9\s\/\-]*/g, " ").replace(/\s+/g, " ").trim();
+      if (alpha.length >= 3) cands.push(alpha);
+      if (label.length >= 3) cands.push(label);
+    });
+    cands.sort((a, b) => b.length - a.length);
+    const low = text.toLowerCase(), foldLow = waFold(text);
+    for (const c of cands) {
+      const i = low.indexOf(c.toLowerCase());
+      if (i >= 0) return { siteText: c, rest: waNormText(text.slice(0, i) + " " + text.slice(i + c.length)) };
+      // fold match sirf naam (alpha) ke liye — token-by-token
+      if (!/\d/.test(c)) {
+        const ct = waFold(c).split(" "), tt = text.split(" ");
+        for (let j = 0; j + ct.length <= tt.length; j++) {
+          if (ct.every((t, k) => waFold(tt[j + k]) === t)) {
+            return { siteText: c, rest: waNormText(tt.slice(0, j).concat(tt.slice(j + ct.length)).join(" ")) };
+          }
+        }
+      }
+    }
+    void foldLow;
+  }
+  // Code: 96-97/7, 929/9, 78/8 (p1/2 aur date pehle hi nikal chuke hote hain)
+  let m = text.match(/(?<![\w])(\d{1,5}(?:\s*[/\-]\s*\d{1,5})+)(?![\w])/);
+  if (m) return { siteText: m[1].replace(/\s+/g, ""), rest: waNormText(text.replace(m[0], " ")) };
+  // "574 pr/par/pe" ya "site 574"
+  m = text.match(/\b(\d{1,5})\s+(?:pr|par|pe)\b/i) || text.match(/\bsite\s*(?:no\.?|number)?\s*(\d{1,5})\b/i);
+  if (m) return { siteText: m[1], rest: waNormText(text.replace(m[0], " ")) };
+  return { siteText: "", rest: text };
+}
+// Bache hue shabdon se karigar ke naam: pehle asli list ke naam (pure / pehla naam),
+// phir bacha hua hissa ek anjaan naam (preview me flag hoga).
+function waExtractNames(s, labs) {
+  let tokens = waNormText(s).split(" ")
+    .map((t) => t.replace(/^[^A-Za-z0-9\u0900-\u097F]+|[^A-Za-z0-9\u0900-\u097F]+$/g, ""))
+    .filter((t) => t && !WA_STOP.has(t.toLowerCase()));
+  const names = [];
+  if (labs && labs.length) {
+    const forms = [];
+    labs.forEach((l) => {
+      const full = waNormText(l.label);
+      if (full) forms.push({ text: full, toks: full.split(" ").length });
+      const first = full.split(" ")[0];
+      if (first && first.length >= 3) forms.push({ text: first, toks: 1 });
+    });
+    forms.sort((a, b) => b.toks - a.toks || b.text.length - a.text.length);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const f of forms) {
+        const ft = f.text.split(" ");
+        for (let j = 0; j + ft.length <= tokens.length; j++) {
+          if (ft.every((t, k) => waFold(tokens[j + k]) === waFold(t))) {
+            names.push({ name: tokens.slice(j, j + ft.length).join(" "), pos: j });
+            tokens = tokens.slice(0, j).concat(tokens.slice(j + ft.length));
+            changed = true;
+            break;
+          }
+        }
+        if (changed) break;
+      }
+    }
+    names.sort((a, b) => a.pos - b.pos);
+  }
+  const leftover = tokens.filter((t) => !/^\d+$/.test(t));
+  return { names: names.map((n) => n.name), leftover: leftover.join(" "), numbers: tokens.filter((t) => /^\d+$/.test(t)) };
+}
+
+function parseWaHazriMessage(text, ctx) {
+  ctx = ctx || {};
+  const labs = ctx.labs || [], sites = ctx.sites || [], today = ctx.today || "";
+  const out = { date: "", siteText: "", rows: [], warnings: [] };
+  let ctxSiteText = ""; // header wali site — aage ki lines par lagegi
+  const rawLines = String(text || "").split(/\r?\n/);
+
+  const pushRow = (r) => {
+    const siteText = r.siteText || ctxSiteText || "";
+    const sm = siteText ? waMatchSite(siteText, sites) : { id: "", ambiguous: [] };
+    const lm = r.name ? waMatchByName(r.name, labs) : { id: "", ambiguous: [] };
+    out.rows.push({
+      name: r.name || "", labourId: lm.id || "", ambiguous: lm.ambiguous || [],
+      days: r.days == null ? null : r.days,
+      status: r.days === 1 ? "P" : r.days === 0 ? "A" : r.days === 0.5 ? "H" : r.days == null ? "" : String(r.days),
+      withdraw: r.withdraw || 0, withdrawMentioned: !!r.withdrawMentioned,
+      bike: r.bike || 0, bikeMentioned: !!r.bikeMentioned,
+      siteText, siteId: sm.id || "", siteAmbiguous: sm.ambiguous || [],
+      siteExplicit: !!r.siteText, nikasiOnly: r.days == null && (r.withdraw || 0) > 0 && !(r.bike > 0),
+      warn: r.warn || []
+    });
+  };
+
+  rawLines.forEach((raw) => {
+    let line = waNormText(String(raw).replace(/^[\s•·▪◦\-–—*]+/, ""));
+    if (!line || /^[─\-–—=_]{3,}$/.test(line)) return;
+    // Date: puri line date ho, ya line ke andar date likhi ho
+    const date = waParseDateLine(line, today);
+    if (date) {
+      const stripped = line.replace(/📅|date|तारीख|दिनांक/gi, "").trim();
+      const dateOnly = stripped.length <= 22 && !/[–—:]\s*[PAH]\b/i.test(line) &&
+        !/\b(present|absent|liye|nikasi|bike)\b/i.test(line);
+      if (!out.date) out.date = date;
+      else if (out.date !== date) out.warnings.push("Do alag date mili — pehli wali (" + out.date + ") rakhi, preview me check karo");
+      if (dateOnly) return;
+      line = waNormText(line
+        .replace(/\d{4}-\d{1,2}-\d{1,2}/, " ")
+        .replace(/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4}/, " ")
+        .replace(/\d{1,2}\s+[A-Za-z\u0900-\u097F]+\s+\d{4}/, " ")
+        .replace(/[A-Za-z]+\s+\d{1,2},?\s+\d{4}/, " ")
+        .replace(/(?:^|तारीख|दिनांक|date)\s*:?\s*\d{1,2}[\/.]\d{1,2}(?=\s|$)/i, " ")
+        .replace(/\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|जनवरी|फ़रवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर)(?=\s|$)/i, " "));
+      if (!line) return;
+    }
+    if (/\bkal\b/i.test(line)) out.warnings.push("\"kal\" likha hai — kal matlab beeta ya aane wala din, pakka nahi. Preview me date check karke save karo");
+    // Explicit site header: "🏠 ..." ya "Site: ..."
+    if (/🏠|🏗/.test(raw) || /^(site|साइट)\b/i.test(line)) {
+      const st = waNormText(line.replace(/🏠|🏗️|^(site|साइट)\s*[:\-–—]?/i, ""));
+      if (st) { ctxSiteText = st; if (!out.siteText) out.siteText = st; }
+      return;
+    }
+    // Purana format: Name – P / Name p / Name – P ₹1500
+    // Lekin "mohan present 1231" me 1231 site hai, nikasi nahi — wo Hinglish route lega.
+    const wm = line.match(/^(.+?)[\s:–—-]+(P1\/2|P\/2|2P|P|A|H|1\.5|2|present|absent|half|हाज़िर|हाजिर|छुट्टी|आधा)\b\s*(?:(?:निकासी|nikasi|rs\.?|₹)\s*)?([0-9][0-9,]*\.?[0-9]*)?\s*(?:₹|rs\.?)?$/i);
+    if (wm && !/,|\baur\b|\bbike\b|\bliye\b|\bpr\b|\bpar\b/i.test(line)) {
+      const name = waNormText(wm[1].replace(/^[•·\-–—\s]+/, ""));
+      const days = waStatusDays(wm[2]);
+      const tailNum = wm[3] || "";
+      const tailIsSite = tailNum && /^(present|absent|half)$/i.test(wm[2]);
+      const tailMatchesSite = tailNum && sites.length && (() => { const m2 = waMatchSite(tailNum, sites); return !!(m2.id || m2.ambiguous.length); })();
+      if (name && days !== null && !/^\d+$/.test(name) && !tailIsSite && !tailMatchesSite) {
+        pushRow({
+          name, days,
+          withdraw: tailNum ? (parseFloat(String(tailNum).replace(/,/g, "")) || 0) : 0,
+          withdrawMentioned: !!tailNum
+        });
+        return;
+      }
+    }
+    // ---- Natural Hinglish: comma / "aur" se clause banao ----
+    // "sunil mahato, usman, Gouri present 574 pr" — pehle clause sirf naam hain,
+    // status+site aakhri clause se sab par lagta hai.
+    const clauses = line.replace(/(\d),(\d)/g, "$1$2").split(/\s*[,;]\s*|\s+\baur\b\s+|\s+\band\b\s+/i)
+      .map((c) => waNormText(c.replace(/^[\s•·\-–—]+/, ""))).filter(Boolean);
+    let pending = [];       // naam jinka status abhi aana hai
+    let lineSite = "";      // is line me mili site (aage ke clause par bhi)
+    let lastGroup = [];     // pichla hazri group (nikasi/bike clause ke liye)
+    let lineRows = 0;
+    const flushPendingAsFlagged = (warnText) => {
+      pending.forEach((nm) => { pushRow({ name: nm, days: null, siteText: lineSite, warn: [warnText] }); lineRows++; });
+      pending = [];
+    };
+    clauses.forEach((clause) => {
+      const amt = waExtractAmounts(clause);
+      const st = waExtractStatus(amt.rest);
+      const siteEx = waExtractSite(st.rest, sites);
+      if (siteEx.siteText) lineSite = siteEx.siteText;
+      const nm = waExtractNames(siteEx.rest, labs);
+      let names = nm.names.slice();
+      let leftover = nm.leftover;
+      // Status ke baad bacha hua hissa aksar site ka naam hota hai ("present Model Town")
+      if (st.days !== null && leftover && !lineSite && names.length) {
+        lineSite = leftover; leftover = "";
+      }
+      if (leftover) {
+        // Anjaan naam — par "dono/sab present" wala clause naam nahi hai
+        if (/^(dono|sab|sb|all|teeno|charo)$/i.test(leftover)) leftover = "";
+        else names.push(leftover);
+      }
+      // Bacha hua akela number: status ke saath hai to site, warna samajh nahi aaya
+      let numSite = "";
+      if (nm.numbers.length === 1 && st.days !== null && !lineSite) numSite = nm.numbers[0];
+      else if (nm.numbers.length) out.warnings.push("Samajh nahi aaya number \"" + nm.numbers.join(", ") + "\" — line: " + clause);
+      const effSite = numSite || lineSite;
+      const hasAmt = amt.withdrawMentioned || amt.bikeMentioned;
+      if (st.days !== null) {
+        const group = pending.concat(names);
+        pending = [];
+        if (!group.length) { out.warnings.push("Status mila par karigar ka naam nahi — line: " + clause); return; }
+        if (hasAmt && group.length > 1) {
+          out.warnings.push("Nikasi/Bike kiski hai pakka nahi (ek se zyada naam) — preview me alag row se chunno: " + clause);
+          pushRow({ name: "", days: null, withdraw: amt.withdraw, withdrawMentioned: amt.withdrawMentioned, bike: amt.bike, bikeMentioned: amt.bikeMentioned, siteText: effSite, warn: ["Ye rakam kis karigar ki hai — preview me chunno ya row hatao"] });
+          lineRows++;
+        }
+        group.forEach((name) => {
+          pushRow({
+            name, days: st.days, siteText: effSite,
+            withdraw: group.length === 1 ? amt.withdraw : 0, withdrawMentioned: group.length === 1 && amt.withdrawMentioned,
+            bike: group.length === 1 ? amt.bike : 0, bikeMentioned: group.length === 1 && amt.bikeMentioned
+          });
+          lineRows++;
+        });
+        lastGroup = group;
+        return;
+      }
+      if (hasAmt) {
+        const group = pending.concat(names);
+        pending = [];
+        if (group.length === 1) {
+          pushRow({ name: group[0], days: null, siteText: effSite, withdraw: amt.withdraw, withdrawMentioned: amt.withdrawMentioned, bike: amt.bike, bikeMentioned: amt.bikeMentioned });
+          lineRows++; lastGroup = group;
+        } else if (group.length > 1) {
+          out.warnings.push("Nikasi/Bike kiski hai pakka nahi (ek se zyada naam) — preview me chunno: " + clause);
+          group.forEach((name) => { pushRow({ name, days: null, siteText: effSite, warn: ["Hazri/rakam is naam ke saath pakki nahi — check karo"] }); lineRows++; });
+          pushRow({ name: "", days: null, withdraw: amt.withdraw, withdrawMentioned: amt.withdrawMentioned, bike: amt.bike, bikeMentioned: amt.bikeMentioned, siteText: effSite, warn: ["Ye rakam kis karigar ki hai — preview me chunno ya row hatao"] });
+          lineRows++;
+        } else if (lastGroup.length === 1) {
+          // "Mohan present 574, 500 liye, bike 50" — rakam pichle karigar ki
+          pushRow({ name: lastGroup[0], days: null, siteText: effSite, withdraw: amt.withdraw, withdrawMentioned: amt.withdrawMentioned, bike: amt.bike, bikeMentioned: amt.bikeMentioned });
+          lineRows++;
+        } else {
+          out.warnings.push("Rakam mili par karigar ka naam nahi — preview me chunno: " + clause);
+          pushRow({ name: "", days: null, withdraw: amt.withdraw, withdrawMentioned: amt.withdrawMentioned, bike: amt.bike, bikeMentioned: amt.bikeMentioned, siteText: effSite, warn: ["Ye rakam kis karigar ki hai — preview me chunno ya row hatao"] });
+          lineRows++;
+        }
+        return;
+      }
+      // Sirf naam / sirf site wala clause
+      if (!names.length && nm.numbers.length === 1 && !leftover) { lineSite = nm.numbers[0]; return; }
+      if (names.length) { pending = pending.concat(names); return; }
+      if (siteEx.siteText || numSite) return; // site context set ho gaya
+      if (leftover) pending.push(leftover);
+    });
+    if (pending.length) {
+      // Puri line sirf site/naam thi?
+      const onlyText = clauses.join(" ");
+      const siteOnly = waMatchSite(onlyText, sites);
+      const nameKnown = pending.some((nm) => { const m2 = waMatchByName(nm, labs); return m2.id || m2.ambiguous.length; });
+      if (!lineRows && !nameKnown && (siteOnly.id || siteOnly.ambiguous.length || !out.siteText)) {
+        // Purana behaviour: pehli anjaan line site header maani jaati hai
+        ctxSiteText = onlyText;
+        if (!out.siteText) out.siteText = onlyText;
+        pending = [];
+      } else {
+        flushPendingAsFlagged("Is naam ke saath hazri (P/A) nahi likhi — preview me din chunno ya row hatao");
+      }
+    }
+    if (lineSite) { ctxSiteText = lineSite; if (!out.siteText) out.siteText = lineSite; }
+    if (!lineRows && !pending.length && clauses.length && !ctxSiteText) {
+      // kuch bhi parse nahi hua aur site header bhi nahi bana
+      const joined = clauses.join(", ");
+      if (joined && waNormKey(joined) !== waNormKey(out.siteText)) out.warnings.push("समझ नहीं आया: " + line);
+    }
+  });
+
+  // ---- Merge: nikasi/bike wali alag row usi karigar ki hazri row me jodo ----
+  const keyOf = (r) => r.labourId || ("name:" + waFold(r.name));
+  const merged = [];
+  out.rows.forEach((r) => {
+    if (r.days === null && r.name && (r.withdraw > 0 || r.bike > 0)) {
+      const hazri = out.rows.filter((x) => x.days !== null && keyOf(x) === keyOf(r));
+      if (hazri.length === 1) {
+        const h = hazri[0];
+        if (r.withdraw > 0) { h.withdraw = (h.withdraw || 0) + r.withdraw; h.withdrawMentioned = true; }
+        if (r.bike > 0) { h.bike = (h.bike || 0) + r.bike; h.bikeMentioned = true; }
+        return; // alag row nahi bachegi
+      }
+      if (hazri.length > 1 && r.withdraw > 0 && !(r.bike > 0)) {
+        r.warn.push("Is karigar ki ek se zyada hazri hai — nikasi alag extra payment lagegi");
+      }
+    }
+    merged.push(r);
+  });
+  // Duplicate hazri: bilkul same row dobara aayi ho to ek rakho, warning do
+  const seen = {};
+  out.rows = merged.filter((r) => {
+    if (r.days === null || !r.name) return true;
+    const k = keyOf(r) + "|" + r.days + "|" + (r.siteId || waNormKey(r.siteText));
+    if (seen[k]) { out.warnings.push("Ek hi hazri do baar likhi thi (" + r.name + ") — ek hi rakhi hai"); return false; }
+    seen[k] = true;
+    return true;
+  });
+  out.rows.forEach((r) => {
+    r.nikasiOnly = r.days === null && r.withdraw > 0 && !(r.bike > 0);
+    if (r.nikasiOnly) r.warn.push("Hazri nahi likhi — sirf nikasi ₹" + r.withdraw + " extra payment lagegi, hazri nahi lagegi");
+    if (r.days === null && r.bike > 0) r.warn.push("Bike ₹" + r.bike + " ke saath hazri nahi likhi — din chunno ya purani entry par update karo");
+  });
+  if (!out.rows.length) out.warnings.push("कोई कारीगर वाली लाइन नहीं मिली (जैसे: mohan present 1231)");
+  return out;
+}
+// Save se pehle ki jaanch (pure): preview aur save dono yahi use karte hain.
+// rows: state rows {labourId, days, siteId, siteText, siteAmbiguous, siteChoiceMade,
+//        withdraw, bike, action, existingCount, rawName/name}
+function waImportRowIssues(rows) {
+  const issues = [];
+  const active = (rows || []).filter((r) => r.action !== "skip");
+  active.forEach((r) => {
+    const nm = r.rawName || r.name || "Naam nahi chuna";
+    if (!r.labourId) issues.push(nm + ": karigar pakka nahi — chunno ya row chhodo");
+    if (r.days == null && (r.bike || 0) > 0 && r.action !== "update") {
+      issues.push(nm + ": Bike ₹" + r.bike + " ke saath hazri nahi likhi — din chunno, purani entry update karo, ya row chhodo");
+    }
+    if (r.days == null && !(r.withdraw > 0) && !(r.bike > 0)) {
+      issues.push(nm + ": hazri/rakam kuch nahi — din chunno ya row chhodo");
+    }
+    if (r.siteText && !r.siteId && !r.siteChoiceMade && r.action !== "update" && !(r.days == null && r.withdraw > 0 && !(r.bike > 0))) {
+      issues.push(nm + ": site \"" + r.siteText + "\" pakki nahi — site chunno ya \"site nahi\" chunno");
+    }
+    if ((r.withdraw || 0) < 0 || (r.bike || 0) < 0) issues.push(nm + ": rakam negative nahi ho sakti");
+  });
+  // Ek hi karigar ki hazri rows aapas me: split chal sakta hai (aadha+ aadha, alag site),
+  // par same site dobara / absent+present / kul 1 din se zyada (1.5/2 wali ek row chhod kar) nahi.
+  const byLab = {};
+  active.filter((r) => r.labourId && r.days != null && r.action !== "update").forEach((r) => {
+    (byLab[r.labourId] = byLab[r.labourId] || []).push(r);
+  });
+  Object.values(byLab).forEach((list) => {
+    if (list.length < 2) return;
+    const nm = list[0].rawName || list[0].name || "Karigar";
+    const total = list.reduce((s, r) => s + (parseFloat(r.days) || 0), 0);
+    const siteKeys = list.map((r) => r.siteId || "");
+    if (new Set(siteKeys).size !== siteKeys.length) issues.push(nm + ": ek hi site par do hazri — ek row chhodo");
+    else if (list.some((r) => (parseFloat(r.days) || 0) === 0)) issues.push(nm + ": Absent ke saath doosri hazri nahi lag sakti — ek row chhodo");
+    else if (total > 1) issues.push(nm + ": kul " + total + " din ho raha hai — split me kul 1 din tak hi chalega, ek row chhodo ya din theek karo");
+  });
+  return issues;
 }
 /* WA_IMPORT_PARSER_END */
 
@@ -11169,10 +11554,17 @@ function waActiveLabItems() {
     .map((id) => ({ id, label: labs[id].name || "" }));
 }
 function waSiteItems() {
-  return smSelectableSiteIds(sites || {}, "", false).map((id) => ({ id, label: (sites[id] && sites[id].house) || "" }));
+  return smSelectableSiteIds(sites || {}, "", false).map((id) => ({
+    id, label: (sites[id] && sites[id].house) || "",
+    match: ((sites[id] && sites[id].house) || "") + " " + ((sites[id] && sites[id].client) || "")
+  }));
 }
 function waExistingFor(date, labourId) {
   return Object.entries(ents || {}).filter(([, e]) => e && e.date === date && e.labourId === labourId);
+}
+function waRowSiteId(r) {
+  if (!waImportState) return r.siteId || "";
+  return r.siteId || (r.siteExplicit || r.siteChoiceMade ? "" : waImportState.siteId || "");
 }
 function toggleWaImport() {
   const box = document.getElementById("waImportBox");
@@ -11189,29 +11581,31 @@ window.toggleWaImport = toggleWaImport;
 function waImportParse() {
   const ta = document.getElementById("waImportText");
   const msg = document.getElementById("waImportMsg");
-  const parsed = parseWaHazriMessage(ta ? ta.value : "");
+  const parsed = parseWaHazriMessage(ta ? ta.value : "", {
+    labs: waActiveLabItems(), sites: waSiteItems(), today: fmtLocalDate(new Date())
+  });
   if (!parsed.rows.length) {
     if (msg) { msg.style.color = "#B91C1C"; msg.innerText = "⚠️ " + (parsed.warnings[0] || "Message samajh nahi aaya"); }
     return;
   }
-  const siteMatch = parsed.siteText ? waMatchByName(parsed.siteText, waSiteItems()) : { id: "", ambiguous: [] };
+  const siteMatch = parsed.siteText ? waMatchSite(parsed.siteText, waSiteItems()) : { id: "", ambiguous: [] };
   waImportState = {
     date: parsed.date || (document.getElementById("eDate")?.value || fmtLocalDate(new Date())),
     siteText: parsed.siteText || "",
     siteId: siteMatch.id || "",
     warnings: parsed.warnings.slice(),
-    rows: parsed.rows.map((r) => {
-      const m = waMatchByName(r.name, waActiveLabItems());
-      return {
-        rawName: r.name, labourId: m.id || "", ambiguous: m.ambiguous || [],
-        days: r.days, withdraw: r.withdraw || 0,
-        action: "save", existingId: "", existingCount: 0, existingText: ""
-      };
-    })
+    rows: parsed.rows.map((r) => ({
+      rawName: r.name, labourId: r.labourId || "", ambiguous: r.ambiguous || [],
+      days: r.days, withdraw: r.withdraw || 0, withdrawMentioned: !!r.withdrawMentioned,
+      bike: r.bike || 0, bikeMentioned: !!r.bikeMentioned,
+      siteText: r.siteText || "", siteId: r.siteId || "", siteAmbiguous: r.siteAmbiguous || [],
+      siteExplicit: !!r.siteExplicit, siteChoiceMade: false, warn: (r.warn || []).slice(),
+      action: "save", existingId: "", existingCount: 0, existingText: ""
+    }))
   };
   waImportRefreshExisting(true);
   waImportRenderPreview();
-  if (msg) { msg.style.color = "#166534"; msg.innerText = "✅ " + waImportState.rows.length + " कारीगर मिले — नीचे preview check karke save karo"; }
+  if (msg) { msg.style.color = "#166534"; msg.innerText = "✅ " + waImportState.rows.length + " row mili — नीचे preview check karke save karo"; }
 }
 window.waImportParse = waImportParse;
 function waImportRefreshExisting(firstTime) {
@@ -11220,16 +11614,33 @@ function waImportRefreshExisting(firstTime) {
     const ex = r.labourId ? waExistingFor(waImportState.date, r.labourId) : [];
     r.existingCount = ex.length;
     r.existingId = ex.length === 1 ? ex[0][0] : "";
+    r.existingWithdraw = ex.length === 1 ? (parseFloat(ex[0][1].withdraw) || 0) : 0;
+    r.existingBike = ex.length === 1 ? bikeAmt(ex[0][1]) : 0;
+    // Nikasi-only row: wahi rakam usi din pehle se extra payment me hai to dobara nahi
+    r.dupWithdrawal = !!(r.days == null && r.withdraw > 0 && !(r.bike > 0) && r.labourId &&
+      Object.values(withdrawals || {}).some((w) => w && w.labourId === r.labourId &&
+        w.date === waImportState.date && (parseFloat(w.amount) || 0) === (parseFloat(r.withdraw) || 0)));
+    if (r.dupWithdrawal && (firstTime || r.action === "save")) r.action = "skip";
     if (ex.length) {
       r.existingText = ex.map(([, e]) => (parseFloat(e.days) || 0) + " दिन • " +
         (e.siteId && sites[e.siteId] ? sites[e.siteId].house : "साइट नहीं") +
         " • निकासी ₹" + (parseFloat(e.withdraw) || 0) +
         (bikeAmt(e) > 0 ? " • Bike ₹" + Math.round(bikeAmt(e)) : "")).join("  +  ");
       // Split: purani entry chhue bina, doosri site par bacha hua din nayi entry mein.
-      r.splitOk = smSplitCheck(ex.map(([, e]) => e), waImportState.siteId || "", parseFloat(r.days) || 0).ok;
-      if (firstTime || r.action === "save") r.action = "skip";
+      r.splitOk = r.days != null && smSplitCheck(ex.map(([, e]) => e), waRowSiteId(r), parseFloat(r.days) || 0).ok;
+      if (r.days != null && (firstTime || r.action === "save")) r.action = "skip";
+      if (r.days == null && r.bike > 0 && (firstTime || r.action === "save")) r.action = "skip";
       if (ex.length > 1 && r.action === "update") r.action = "skip";
       if (r.action === "split" && !r.splitOk) r.action = "skip";
+      // Message me rakam nahi likhi to purani nikasi/Bike preview me dikha kar rakho —
+      // update par wahi rahegi, split (nayi entry) par 0 se shuru hogi.
+      if (r.action === "update" || r.action === "skip") {
+        if (!r.withdrawMentioned) r.withdraw = r.existingWithdraw;
+        if (!r.bikeMentioned) r.bike = r.existingBike;
+      } else if (r.action === "split") {
+        if (!r.withdrawMentioned) r.withdraw = 0;
+        if (!r.bikeMentioned) r.bike = 0;
+      }
     } else {
       r.existingText = "";
       r.splitOk = false;
@@ -11242,7 +11653,10 @@ function waImportRenderPreview() {
   if (!wrap || !waImportState) return;
   const st = waImportState;
   const labItems = waActiveLabItems();
-  const siteOpts = '<option value="">🏠 साइट चुनो (Optional)</option>' + waSiteItems()
+  const siteItems = waSiteItems();
+  const siteLabel = (id) => { const s = siteItems.find((x) => x.id === id); return s ? s.label : id; };
+  const labLabel = (id) => { const l = labItems.find((x) => x.id === id); return l ? l.label : id; };
+  const siteOpts = '<option value="">🏠 Default site (Optional)</option>' + siteItems
     .map((s) => `<option value="${mEsc(s.id)}" ${s.id === st.siteId ? "selected" : ""}>${mEsc(s.label)}</option>`).join("");
   let html = `<div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:14px;padding:12px;margin-top:10px">
     <div style="font-weight:800;font-size:13px;color:#166534;margin-bottom:8px">👀 Preview — save se pehle check karo</div>
@@ -11250,58 +11664,97 @@ function waImportRenderPreview() {
       <input type="date" class="input" style="flex:1;min-width:140px;margin:0" value="${mEsc(st.date)}" onchange="waImportSetDate(this.value)">
       <select class="input" style="flex:1;min-width:140px;margin:0" onchange="waImportSetSite(this.value)">${siteOpts}</select>
     </div>`;
-  if (st.siteText && !st.siteId) html += `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:6px">⚠️ Message wali site "${mEsc(st.siteText)}" list mein nahi mili — upar se sahi site chuno</div>`;
   st.warnings.forEach((w) => { html += `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:4px">⚠️ ${mEsc(w)}</div>`; });
   st.rows.forEach((r, i) => {
     const labOpts = '<option value="">— कारीगर चुनो —</option>' + labItems
       .map((l) => `<option value="${mEsc(l.id)}" ${l.id === r.labourId ? "selected" : ""}>${mEsc(l.label)}</option>`).join("");
-    const dayOpts = [[0, "A"], [0.5, "H"], [1, "P"], [1.5, "1.5"], [2, "2"]]
-      .map(([v, l]) => `<option value="${v}" ${parseFloat(r.days) === v ? "selected" : ""}>${l}</option>`).join("");
+    const dayOpts = [[null, "हाज़री नहीं"], [0, "A"], [0.5, "H"], [1, "P"], [1.5, "1.5"], [2, "2"]]
+      .map(([v, l]) => `<option value="${v === null ? "" : v}" ${(v === null ? r.days == null : parseFloat(r.days) === v) ? "selected" : ""}>${l}</option>`).join("");
+    const effSite = waRowSiteId(r);
+    const siteNeedsChoice = r.siteText && !r.siteId && !r.siteChoiceMade;
+    const rowSiteOpts = `<option value="" ${!r.siteId && !r.siteChoiceMade ? "selected" : ""}>${siteNeedsChoice ? "⚠️ Site चुनो" : "🏠 Site (default)"}</option>` +
+      `<option value="__none__" ${r.siteChoiceMade && !r.siteId ? "selected" : ""}>साइट नहीं</option>` + siteItems
+      .map((s) => `<option value="${mEsc(s.id)}" ${s.id === r.siteId ? "selected" : ""}>${mEsc(s.label)}</option>`).join("");
     const unmatched = !r.labourId;
-    html += `<div style="background:white;border:1.5px solid ${unmatched ? "#FCA5A5" : "#E2E8F0"};border-radius:12px;padding:10px;margin-top:8px">
+    const summary = [
+      r.days == null ? "हाज़री नहीं" : (parseFloat(r.days) || 0) + " दिन",
+      effSite ? siteLabel(effSite) : (r.siteText ? "site: " + r.siteText + " ?" : "साइट नहीं"),
+      r.withdraw > 0 ? "निकासी ₹" + r.withdraw : "",
+      r.bike > 0 ? "Bike ₹" + r.bike : ""
+    ].filter(Boolean).join(" • ");
+    html += `<div style="background:white;border:1.5px solid ${unmatched || siteNeedsChoice ? "#FCA5A5" : "#E2E8F0"};border-radius:12px;padding:10px;margin-top:8px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <b style="font-size:13px">${mEsc(r.rawName)}</b>
-        <button type="button" class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:5px 10px" onclick="waImportRemoveRow(${i})">✕ हटाओ</button>
+        <b style="font-size:13px">${mEsc(r.rawName || "रकम — कारीगर चुनो")}</b>
+        <button type="button" class="btn-sm" style="background:#FEE2E2;color:#991B1B;padding:5px 10px;flex:0 0 auto" onclick="waImportRemoveRow(${i})">✕ हटाओ</button>
       </div>
-      ${unmatched ? `<div style="font-size:11.5px;color:#B91C1C;font-weight:700;margin-top:4px">⚠️ Ye naam list mein nahi mila${r.ambiguous.length ? " (ek se zyada milte-julte naam hain)" : ""} — neeche se sahi कारीगर चुनो ya row hatao. Naya कारीगर apne aap nahi banega.</div>` : ""}
-      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-        <select class="input" style="flex:2;min-width:130px;margin:0;padding:9px" onchange="waImportSetLabour(${i},this.value)">${labOpts}</select>
-        <select class="input" style="flex:1;min-width:70px;margin:0;padding:9px" onchange="waImportSetDays(${i},this.value)">${dayOpts}</select>
-        <input type="number" class="input" style="flex:1;min-width:90px;margin:0;padding:9px" placeholder="निकासी ₹" value="${r.withdraw ? mEsc(r.withdraw) : ""}" oninput="waImportSetWithdraw(${i},this.value)">
+      <div style="font-size:12px;color:#166534;font-weight:700;margin-top:2px">${mEsc(summary)}</div>
+      ${unmatched ? `<div style="font-size:11.5px;color:#B91C1C;font-weight:700;margin-top:4px">⚠️ ${r.ambiguous.length ? "Ek se zyada milte-julte naam hain: " + r.ambiguous.map(labLabel).join(", ") + " — sahi wala chunno" : "Ye naam list mein nahi mila — neeche se sahi कारीगर चुनो ya row hatao. Naya कारीगर apne aap nahi banega."}</div>` : ""}
+      ${r.siteAmbiguous.length && !r.siteId && !r.siteChoiceMade ? `<div style="font-size:11.5px;color:#B91C1C;font-weight:700;margin-top:4px">⚠️ "${mEsc(r.siteText)}" se ek se zyada site milti hai: ${r.siteAmbiguous.map(siteLabel).map(mEsc).join(", ")} — sahi site chunno</div>` : ""}
+      ${siteNeedsChoice && !r.siteAmbiguous.length ? `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:4px">⚠️ Message wali site "${mEsc(r.siteText)}" list mein nahi mili — sahi site chunno ya "साइट नहीं" chunno</div>` : ""}
+      ${r.warn.map((w) => `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:4px">⚠️ ${mEsc(w)}</div>`).join("")}
+      ${r.dupWithdrawal ? `<div style="font-size:11.5px;color:#B45309;font-weight:700;margin-top:4px">⚠️ Yahi nikasi ₹${mEsc(r.withdraw)} is din pehle se extra payment me hai — row chhodi hui hai, dobara chahiye to neeche tick hatao</div>` : ""}
+      <select class="input" style="width:100%;margin:8px 0 0;padding:9px" onchange="waImportSetLabour(${i},this.value)">${labOpts}</select>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <select class="input" style="flex:1;min-width:100px;margin:0;padding:9px" onchange="waImportSetDays(${i},this.value)">${dayOpts}</select>
+        <select class="input" style="flex:2;min-width:130px;margin:0;padding:9px" onchange="waImportSetRowSite(${i},this.value)">${rowSiteOpts}</select>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <input type="number" class="input" style="flex:1;min-width:110px;margin:0;padding:9px" placeholder="निकासी ₹" value="${r.withdraw ? mEsc(r.withdraw) : ""}" oninput="waImportSetWithdraw(${i},this.value)">
+        <input type="number" class="input" style="flex:1;min-width:110px;margin:0;padding:9px" placeholder="Bike ₹" value="${r.bike ? mEsc(r.bike) : ""}" oninput="waImportSetBike(${i},this.value)">
       </div>`;
-    if (r.existingCount) {
+    if (r.existingCount && r.days != null) {
       html += `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px;font-size:12px;color:#92400E">
         <b>पहले से एंट्री है:</b> ${mEsc(r.existingText)}<br>
         <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},'skip')"> छोड़ो (purani entry waise hi rahegi)</label>
-        ${r.existingCount === 1 ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "update" ? "checked" : ""} onchange="waImportSetAction(${i},'update')"> Update karo (Bike/Note purana hi rahega, निकासी upar wali lagegi)</label>` : `<div style="margin-top:4px;font-weight:700">Ek se zyada purani entry hai — update yahan se nahi hoga, pehle सूची se theek karo.</div>`}
+        ${r.existingCount === 1 ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "update" ? "checked" : ""} onchange="waImportSetAction(${i},'update')"> Update karo (upar wali hazri/site/nikasi/Bike lagegi)</label>` : `<div style="margin-top:4px;font-weight:700">Ek se zyada purani entry hai — update yahan se nahi hoga, pehle सूची se theek karo.</div>`}
         ${r.splitOk ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "split" ? "checked" : ""} onchange="waImportSetAction(${i},'split')"> Split entry — purani waise hi rahegi, ye din upar chuni site par nayi entry mein lagega</label>` : ""}
       </div>`;
+    } else if (r.existingCount && r.days == null && r.bike > 0) {
+      html += `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px;margin-top:8px;font-size:12px;color:#92400E">
+        <b>पहले से एंट्री है:</b> ${mEsc(r.existingText)}<br>
+        <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},'skip')"> छोड़ो</label>
+        ${r.existingCount === 1 ? `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:700"><input type="radio" name="waAct${i}" ${r.action === "update" ? "checked" : ""} onchange="waImportSetAction(${i},'update')"> Bike purani entry par lagao${r.withdraw > 0 ? " (nikasi extra payment lagegi)" : ""}</label>` : ""}
+      </div>`;
     } else {
+      if (r.existingCount && r.days == null) {
+        html += `<div style="font-size:11.5px;color:#92400E;font-weight:700;margin-top:6px">Is din hazri pehle se hai (${mEsc(r.existingText)}) — nikasi usse alag extra payment lagegi.</div>`;
+      }
       html += `<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;font-weight:700;color:#475569"><input type="checkbox" ${r.action === "skip" ? "checked" : ""} onchange="waImportSetAction(${i},this.checked?'skip':'save')"> Is row ko छोड़ो</label>`;
     }
     html += `</div>`;
   });
   const saveCount = st.rows.filter((r) => r.action !== "skip").length;
-  const unresolved = st.rows.filter((r) => r.action !== "skip" && !r.labourId).length;
-  const canSave = saveCount > 0 && unresolved === 0;
+  const issues = waImportRowIssues(st.rows.map((r) => ({ ...r, siteId: waRowSiteId(r) })));
+  const canSave = saveCount > 0 && issues.length === 0;
   html += `<button type="button" class="btn btn-save" style="margin-top:12px;${canSave ? "" : "opacity:.45;cursor:not-allowed"}" ${canSave ? "" : "disabled"} onclick="saveWaImport()">💾 ${saveCount} एंट्री सेव करो</button>
-    ${unresolved ? `<div style="font-size:12px;color:#B91C1C;margin-top:6px;text-align:center;font-weight:800">⚠️ ${unresolved} नाम पक्का नहीं — कारीगर चुनो या row छोड़ो/हटाओ, तब सेव खुलेगा</div>` : ""}
+    ${issues.map((t) => `<div style="font-size:12px;color:#B91C1C;margin-top:6px;text-align:center;font-weight:800">⚠️ ${mEsc(t)}</div>`).join("")}
     <button type="button" class="btn" style="margin-top:8px;background:#F1F5F9;color:#475569" onclick="waImportClear()">✕ साफ़ करो</button>
     <div style="font-size:11px;color:#64748B;margin-top:6px;text-align:center">छोड़ी हुई rows सेव नहीं होंगी।</div>
   </div>`;
   wrap.innerHTML = html;
 }
 window.waImportRenderPreview = waImportRenderPreview;
-function waImportSetDate(v) { if (waImportState && v) { waImportState.date = v; waImportRefreshExisting(false); waImportRenderPreview(); } }
+function waImportSetDate(v) { if (waImportState && v) { waImportState.date = v; waImportRefreshExisting(true); waImportRenderPreview(); } }
 function waImportSetSite(v) { if (waImportState) { waImportState.siteId = v || ""; waImportRefreshExisting(false); waImportRenderPreview(); } }
-function waImportSetLabour(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.labourId = v || ""; r.action = "save"; waImportRefreshExisting(true); waImportRenderPreview(); } }
-function waImportSetDays(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.days = parseFloat(v) || 0; waImportRefreshExisting(false); waImportRenderPreview(); } }
-function waImportSetWithdraw(i, v) { const r = waImportState && waImportState.rows[i]; if (r) r.withdraw = parseFloat(v) || 0; }
-function waImportSetAction(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.action = v; waImportRenderPreview(); } }
+function waImportSetRowSite(i, v) {
+  const r = waImportState && waImportState.rows[i];
+  if (!r) return;
+  if (v === "__none__") { r.siteId = ""; r.siteChoiceMade = true; r.siteExplicit = true; }
+  else if (v) { r.siteId = v; r.siteChoiceMade = true; r.siteExplicit = true; }
+  else { r.siteId = ""; r.siteChoiceMade = false; }
+  waImportRefreshExisting(false); waImportRenderPreview();
+}
+function waImportSetLabour(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.labourId = v || ""; if (r.action === "skip" && !r.dupWithdrawal) r.action = "save"; waImportRefreshExisting(true); waImportRenderPreview(); } }
+function waImportSetDays(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.days = v === "" ? null : (parseFloat(v) || 0); waImportRefreshExisting(false); waImportRenderPreview(); } }
+function waImportSetWithdraw(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.withdraw = parseFloat(v) || 0; r.withdrawMentioned = true; } }
+function waImportSetBike(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.bike = parseFloat(v) || 0; r.bikeMentioned = true; } }
+function waImportSetAction(i, v) { const r = waImportState && waImportState.rows[i]; if (r) { r.action = v; waImportRefreshExisting(false); waImportRenderPreview(); } }
 function waImportRemoveRow(i) { if (waImportState) { waImportState.rows.splice(i, 1); waImportRenderPreview(); } }
 window.waImportSetDate = waImportSetDate; window.waImportSetSite = waImportSetSite;
+window.waImportSetRowSite = waImportSetRowSite;
 window.waImportSetLabour = waImportSetLabour; window.waImportSetDays = waImportSetDays;
-window.waImportSetWithdraw = waImportSetWithdraw; window.waImportSetAction = waImportSetAction;
+window.waImportSetWithdraw = waImportSetWithdraw; window.waImportSetBike = waImportSetBike;
+window.waImportSetAction = waImportSetAction;
 window.waImportRemoveRow = waImportRemoveRow;
 function waImportClear() { waImportState = null; const w = document.getElementById("waImportPreview"); if (w) w.innerHTML = ""; const t = document.getElementById("waImportText"); if (t) t.value = ""; const m = document.getElementById("waImportMsg"); if (m) m.innerText = ""; }
 window.waImportClear = waImportClear;
@@ -11312,54 +11765,74 @@ function saveWaImport() {
   const st = waImportState;
   if (!st.date) { fail("तारीख चुनो"); return; }
   if (smIsMonthLocked(monthLocks, smMonthOf(st.date))) { fail("🔒 " + smMonthLabel(smMonthOf(st.date)) + " ka hisaab band (lock) hai — pehle सेटिंग / बैकअप से unlock करो."); return; }
-  const unmatched = st.rows.filter((r) => r.action !== "skip" && !r.labourId);
-  if (unmatched.length) { fail("In naamों ka कारीगर चुनो ya row hatao: " + unmatched.map((r) => r.rawName).join(", ")); return; }
-  const seen = {};
-  for (const r of st.rows) {
-    if (r.action === "skip") continue;
-    if (seen[r.labourId]) { fail("Ek hi कारीगर do baar chuna hai: " + (labs[r.labourId] ? labs[r.labourId].name : r.rawName)); return; }
-    seen[r.labourId] = true;
-    if ((parseFloat(r.withdraw) || 0) < 0) { fail("निकासी negative nahi ho sakti: " + r.rawName); return; }
-  }
+  const issues = waImportRowIssues(st.rows.map((r) => ({ ...r, siteId: waRowSiteId(r) })));
+  if (issues.length) { fail(issues[0]); return; }
   // Save se pehle duplicate dobara check (data badal gaya ho to)
   waImportRefreshExisting(false);
   const savedItems = [];
-  let saved = 0, updated = 0, skipped = 0;
+  let saved = 0, updated = 0, skipped = 0, extraPaid = 0;
+  const batchEntries = {}; // is paste me lagi hazri — split jaanch ke liye
+  const saveNikasiExtra = (r, amount, i) => {
+    if (!(amount > 0)) return;
+    const wid = "wa_" + st.date + "_" + r.labourId + "_" + Date.now() + i;
+    db.ref("companies/" + company + "/withdrawals/" + wid).set({
+      labourId: r.labourId, date: st.date, amount, note: "WhatsApp import", ts: Date.now()
+    });
+    syncNikashiExpense("wh", wid, { date: st.date, labourId: r.labourId, amount, note: "WhatsApp import" });
+    extraPaid++;
+    savedItems.push({ id: r.labourId, days: 0, withdraw: amount, bike: 0, siteName: "" });
+  };
   st.rows.forEach((r, i) => {
     if (r.action === "skip") { skipped++; return; }
     const withdraw = parseFloat(r.withdraw) || 0;
+    const bike = parseFloat(r.bike) || 0;
+    const siteId = waRowSiteId(r);
+    // Sirf nikasi: hazri nahi banegi, extra payment lagegi (site/status invent nahi hota)
+    if (r.days == null && withdraw > 0 && !(bike > 0)) { saveNikasiExtra(r, withdraw, i); return; }
+    // Bike (aur nikasi) purani entry par
+    if (r.days == null && r.action === "update" && r.existingId && ents[r.existingId]) {
+      db.ref("companies/" + company + "/entries/" + r.existingId).update({ bike, ts: Date.now() });
+      updated++;
+      savedItems.push({ id: r.labourId, days: parseFloat(ents[r.existingId].days) || 0, withdraw: 0, bike, siteName: ents[r.existingId].siteId && sites[ents[r.existingId].siteId] ? sites[ents[r.existingId].siteId].house : "" });
+      if (withdraw > 0 && r.withdrawMentioned) saveNikasiExtra(r, withdraw, i);
+      return;
+    }
+    if (r.days == null) { skipped++; return; }
     if (r.action === "update" && r.existingId && ents[r.existingId]) {
       const old = ents[r.existingId];
-      db.ref("companies/" + company + "/entries/" + r.existingId).update({
-        date: st.date, labourId: r.labourId, siteId: st.siteId || "",
+      const upd = {
+        date: st.date, labourId: r.labourId, siteId,
         days: parseFloat(r.days) || 0, withdraw, ts: Date.now()
-      });
+      };
+      if (r.bikeMentioned) upd.bike = bike; // nahi likha to purana Bike waise hi
+      db.ref("companies/" + company + "/entries/" + r.existingId).update(upd);
       syncNikashiExpense("ent", r.existingId, { date: st.date, labourId: r.labourId, amount: withdraw, note: old.note || "" });
       updated++;
-      savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: bikeAmt(old), siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
+      savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: r.bikeMentioned ? bike : bikeAmt(old), siteName: siteId && sites[siteId] ? sites[siteId].house : "" });
       return;
     }
     if (r.existingCount && r.action !== "split") { skipped++; return; } // safety: purani entry par nayi nahi
-    if (r.action === "split") {
-      const exNow = waExistingFor(st.date, r.labourId).map(([, e]) => e);
-      if (!smSplitCheck(exNow, st.siteId || "", parseFloat(r.days) || 0).ok) { skipped++; return; }
-    }
-    const eid = st.date + "_" + r.labourId + "_" + (st.siteId || "nosite") + "_" + Date.now() + i;
-    db.ref("companies/" + company + "/entries/" + eid).set({
-      date: st.date, labourId: r.labourId, siteId: st.siteId || "",
+    const prior = waExistingFor(st.date, r.labourId).map(([, e]) => e)
+      .concat(batchEntries[r.labourId] || []);
+    if (prior.length && !smSplitCheck(prior, siteId, parseFloat(r.days) || 0).ok) { skipped++; return; }
+    const eid = st.date + "_" + r.labourId + "_" + (siteId || "nosite") + "_" + Date.now() + i;
+    const entry = {
+      date: st.date, labourId: r.labourId, siteId,
       days: parseFloat(r.days) || 0,
       rate: rateForDate(labs[r.labourId], st.date),
-      withdraw, bike: 0, note: "", ts: Date.now()
-    });
+      withdraw, bike, note: "", ts: Date.now()
+    };
+    db.ref("companies/" + company + "/entries/" + eid).set(entry);
     syncNikashiExpense("ent", eid, { date: st.date, labourId: r.labourId, amount: withdraw, note: "" });
+    (batchEntries[r.labourId] = batchEntries[r.labourId] || []).push(entry);
     saved++;
-    savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike: 0, siteName: st.siteId && sites[st.siteId] ? sites[st.siteId].house : "" });
+    savedItems.push({ id: r.labourId, days: parseFloat(r.days) || 0, withdraw, bike, siteName: siteId && sites[siteId] ? sites[siteId].house : "" });
   });
-  if (saved || updated) smAudit(updated && !saved ? "update" : "create", "attendance", st.date, "WhatsApp import hazri nayi " + saved + ", update " + updated + " (" + st.date + ")");
+  if (saved || updated || extraPaid) smAudit(updated && !saved && !extraPaid ? "update" : "create", "attendance", st.date, "WhatsApp import hazri nayi " + saved + ", update " + updated + ", nikasi extra " + extraPaid + " (" + st.date + ")");
   if (savedItems.length && typeof showHazriHisab === "function") showHazriHisab(savedItems, st.date);
   if (msg) {
     msg.style.color = "#166534";
-    msg.innerText = "✅ सेव हो गया — nayi " + saved + ", update " + updated + ", छोड़ी " + skipped;
+    msg.innerText = "✅ सेव हो गया — nayi " + saved + ", update " + updated + ", nikasi " + extraPaid + ", छोड़ी " + skipped;
   }
   const wrap = document.getElementById("waImportPreview");
   if (wrap) wrap.innerHTML = "";
