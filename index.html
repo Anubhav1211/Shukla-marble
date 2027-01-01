@@ -1433,7 +1433,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
       <div class="tg-row c3">
         <button type="button" class="tg-btn gold" data-box="addLabourBoxMain" onclick="toggleBoxX('addLabourBoxMain')">➕ नया कारीगर</button>
         <button type="button" class="tg-btn gold" data-box="rbListBox" onclick="toggleBoxX('rbListBox'); renderRentBijliLists();">🏠⚡ किराया / बिजली</button>
-        <button type="button" class="tg-btn gold" data-box="bijliCalcBox" onclick="toggleBoxX('bijliCalcBox')">⚡ बिजली कैलकुलेटर</button>
+        <button type="button" class="tg-btn gold" data-box="bijliCalcBox" onclick="toggleBoxX('bijliCalcBox'); bcSyncMonthFromWorkers();">⚡ बिजली कैलकुलेटर</button>
       </div>
       <div id="addLabourBoxMain" style="display: none; margin-top: 12px;"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn-sm" style="background:#F1F5F9;color:#475569" onclick="document.getElementById('addLabourBoxMain').style.display='none'" aria-label="बंद करें">✕ बंद करें</button></div>
         <input id="fName" class="input" placeholder="कारीगर का नाम">
@@ -4421,6 +4421,7 @@ function startListen() {
   db.ref("companies/" + company + "/bijliBills").on("value", (s) => {
     bijliBills = smFixNums(s.val(), { oldReading: undefined, newReading: undefined, rate: undefined, amount: undefined });
     bcRenderList();
+    renderRentBijliLists();
     smRenderSoon();
   });
   db.ref("companies/" + company + "/withdrawals").on("value", (s) => {
@@ -6272,32 +6273,77 @@ function renderRentBijliLists() {
   const mon = document.getElementById("kMonth")?.value || getMon();
   const rentRows = [];
   const bijliRows = [];
-  Object.keys(labourMonthly).forEach((id) => {
+  Object.keys(labourMonthly || {}).forEach((id) => {
     if (!labs[id]) return;
     const m = labourMonthly[id][mon];
     if (!m) return;
     const rentAmt = parseFloat(m.rent) || 0;
     const bijliAmt = parseFloat(m.bijli) || 0;
-    if (rentAmt > 0) rentRows.push({ id, name: labs[id].name, amount: rentAmt });
-    if (bijliAmt > 0) bijliRows.push({ id, name: labs[id].name, amount: bijliAmt });
+    if (rentAmt > 0) rentRows.push({ id, name: labs[id].name, amount: rentAmt, field: "rent" });
+    if (bijliAmt > 0) bijliRows.push({ id, name: labs[id].name, amount: bijliAmt, field: "bijli", detail: "मासिक बिजली (हाथ से जोड़ा)" });
+  });
+  // Bijli calculator (meter reading) wale bill bhi yahi list me dikho —
+  // ye hisaab me judte hain (bijliCalc), isliye list me bhi aane chahiye.
+  // Pehle list sirf haath-wali monthly bijli dekhti thi, isliye calculator
+  // bill hisaab me hote hue bhi list khaali dikhti thi (Anubhav, 2027-01-01).
+  Object.entries(bijliBills || {}).forEach(([bid, b]) => {
+    if (!b || b.month !== mon || !labs[b.labourId]) return;
+    const amt = parseFloat(b.bill) || 0;
+    if (amt <= 0) return;
+    const units = b.units != null ? b.units : Math.max(0, (parseFloat(b.newReading) || 0) - (parseFloat(b.oldReading) || 0));
+    bijliRows.push({
+      id: b.labourId, bid, name: labs[b.labourId].name, amount: amt, field: "bijliCalc",
+      detail: (b.oldReading != null && b.newReading != null ? b.oldReading + " → " + b.newReading + " · " : "") +
+        units + " यूनिट" + (b.rate != null ? " × ₹" + b.rate : "") +
+        (b.splitCount > 1 ? " · " + b.splitCount + " में बंटा" : "")
+    });
   });
   rentRows.sort((a, b) => b.amount - a.amount);
   bijliRows.sort((a, b) => b.amount - a.amount);
   const rowHtml = (r, bg, fg) => `
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid #F8FAFC;">
-      <span style="font-size: 13px; font-weight: 600; color: #1E293B;">${mEsc(r.name)}</span>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <b style="font-size: 13.5px; color: ${fg};">\u20B9${r.amount.toLocaleString("en-IN")}</b>
-        <button class="btn-sm" style="background: ${bg}; color: ${fg}; padding: 5px 9px;" onclick="editRentOrBijliFromList('${r.id}', '${bg === "#FEF3C7" ? "rent" : "bijli"}')">\u270F\uFE0F</button>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid #F8FAFC;">
+      <span style="min-width: 0;">
+        <span style="font-size: 13px; font-weight: 600; color: #1E293B;">${mEsc(r.name)}</span>
+        ${r.detail ? `<br><small style="font-size: 11px; color: #64748B; font-weight: 600;">${mEsc(r.detail)}</small>` : ""}
+      </span>
+      <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+        <b style="font-size: 13.5px; color: ${fg}; white-space: nowrap;">₹${r.amount.toLocaleString("en-IN")}</b>
+        <button class="btn-sm" style="background: ${bg}; color: ${fg}; padding: 5px 9px;" onclick="${r.field === "bijliCalc" ? "bcEditFromRbList('" + r.bid + "')" : "editRentOrBijliFromList('" + r.id + "', '" + r.field + "')"}">✏️</button>
       </div>
     </div>`;
-  rentListEl.innerHTML = rentRows.map((r) => rowHtml(r, "#FEF3C7", "#92400E")).join("");
-  bijliListEl.innerHTML = bijliRows.map((r) => rowHtml(r, "#FEF9C3", "#854D0E")).join("");
+  const totalHtml = (rows, fg) => rows.length > 1
+    ? `<div style="display: flex; justify-content: space-between; align-items: center; padding: 9px 4px 2px;"><span style="font-size: 12.5px; font-weight: 800; color: #475569;">कुल</span><b style="font-size: 13.5px; color: ${fg};">₹${rows.reduce((s, r) => s + r.amount, 0).toLocaleString("en-IN")}</b></div>`
+    : "";
+  rentListEl.innerHTML = rentRows.map((r) => rowHtml(r, "#FEF3C7", "#92400E")).join("") + totalHtml(rentRows, "#92400E");
+  bijliListEl.innerHTML = bijliRows.map((r) => rowHtml(r, "#FEF9C3", "#854D0E")).join("") + totalHtml(bijliRows, "#854D0E");
   const rentEmpty = document.getElementById("rentEmpty");
   const bijliEmpty = document.getElementById("bijliEmpty");
   if (rentEmpty) rentEmpty.style.display = rentRows.length ? "none" : "block";
   if (bijliEmpty) bijliEmpty.style.display = bijliRows.length ? "none" : "block";
 }
+// Kiraya/Bijli list se calculator bill edit: calculator box kholo, wahi mahina, wahi bill.
+window.bcEditFromRbList = function (bid) {
+  const b = (bijliBills || {})[bid];
+  const calcBox = document.getElementById("bijliCalcBox");
+  const rbBox = document.getElementById("rbListBox");
+  if (rbBox) rbBox.style.display = "none";
+  if (calcBox) calcBox.style.display = "block";
+  document.querySelectorAll('.tg-btn[data-box]').forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.box === "bijliCalcBox");
+  });
+  const mEl = document.getElementById("bcMonth");
+  if (mEl && b && b.month) mEl.value = b.month;
+  if (typeof bcRenderList === "function") bcRenderList();
+  if (typeof bcEditEntry === "function") bcEditEntry(bid);
+};
+// Bijli calculator khulte hi wahi mahina dikhao jo Workers tab me chuna hai,
+// taaki December ke bill December dekhte waqt list me aayen.
+window.bcSyncMonthFromWorkers = function () {
+  const k = document.getElementById("kMonth");
+  const mEl = document.getElementById("bcMonth");
+  if (mEl && k && k.value) mEl.value = k.value;
+  if (typeof bcRenderList === "function") bcRenderList();
+};
 function editRentOrBijliFromList(id, field) {
   if (field === "rent") editRent(id); else editBijli(id);
 }
@@ -8819,25 +8865,19 @@ async function addExpenseCategory() {
   });
 }
 window.addExpenseCategory = addExpenseCategory;
-// Nikashi → Kharch LEDGER (Total Business Amount) me auto Debit entry: Hazri / extra payment ki nikashi apne aap ledger me aati hai.
-// Ledger id deterministic hai (nikashi_<kind>_<sourceId>) — dobara save karne pe nayi entry nahi banegi, wahi update hogi.
+// Nikashi → Kharch LEDGER auto Debit entry BAND hai (Anubhav, 2027-01-01):
+// "Kharch wale section mai jo automatic hisab wala tab bnkr entry hoti h isko rok do".
+// Hazri / extra payment ki nikashi ab Kharch me apne aap entry NAHI banayegi, aur
+// automatic "Hisab" (total) tab dobara nahi banega. Sirf safai bachi hai: nikashi
+// 0 karne par uski purani auto-entry hat jayegi. Haath se banaye hisaab/entries
+// bilkul nahi chhue jate.
 function syncNikashiExpense(kind, srcId, d) {
   if (!db || !company) return;
-  const expId = "nikashi_" + kind + "_" + srcId;
-  const ref = db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + expId);
-  const amt = parseFloat(d.amount || 0) || 0;
-  if (amt <= 0) { ref.remove(); return; } // nikashi 0 hui to purani auto-entry bhi hat jayegi
-  const name = (typeof labs !== "undefined" && labs[d.labourId] && labs[d.labourId].name) || "कारीगर";
-  const note = "👷 निकासी — " + name + (d.note ? " (" + d.note + ")" : "");
-  const old = (typeof finalAmountData !== "undefined" && finalAmountData.ledgers && finalAmountData.ledgers.total && finalAmountData.ledgers.total.ledger && finalAmountData.ledgers.total.ledger[expId]) || {};
-  ref.set({
-    date: d.date || fmtLocalDate(new Date()),
-    type: "debit",
-    amount: amt,
-    note: note,
-    autoNikashi: kind + ":" + srcId,
-    ts: old.ts || Date.now()
-  });
+  const amt = parseFloat((d && d.amount) || 0) || 0;
+  if (amt <= 0) {
+    db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + "nikashi_" + kind + "_" + srcId).remove();
+  }
+  // amt > 0: kuch mat karo — automatic entry band hai.
 }
 function deleteNikashiExpense(kind, srcId) {
   if (!db || !company) return;
@@ -10962,15 +11002,17 @@ function renderBulkHazri(force) {
     const exTxt = exToday.map((e) => (parseFloat(e.days) || 0) + " \u0926\u093F\u0928" + (e.siteId && sites[e.siteId] ? " @ " + sites[e.siteId].house : "")).join(" + ");
     const splitHint = already > 0 && already < 1 ? " \u00b7 \u0926\u0942\u0938\u0930\u0940 \u0938\u093E\u0907\u091F \u092A\u0930 " + (Math.round((1 - already) * 100) / 100) + " \u0926\u093F\u0928 split \u0932\u0917 \u0938\u0915\u0924\u093E \u0939\u0948" : "";
     const st = bhState[id] || {};
-    html += `<div style="padding: 10px; border: 1px solid ${st.days != null ? "#A5B4FC" : "#E2E8F0"}; background: ${st.days != null ? "#F5F7FF" : "#FFFFFF"}; border-radius: 12px; margin-bottom: 6px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
-        <b style="font-size: 13px;">${mEsc(labs[id].name)}</b>
-        ${hasAny ? `<small style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;">✅ पहले से ${mEsc(exTxt)}${mEsc(splitHint)}</small>` : ""}
+    html += `<div class="bh-row${st.days != null ? " bh-row-on" : ""}">
+      <div class="bh-row-head">
+        <b class="bh-name">${mEsc(labs[id].name)}</b>
+        ${hasAny ? `<small class="bh-already">\u2705 \u092a\u0939\u0932\u0947 \u0938\u0947 ${mEsc(exTxt)}${mEsc(splitHint)}</small>` : ""}
       </div>
-      <div style="display: flex; gap: 4px; align-items: center;">
-        ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick" aria-label="${l}" style="flex:1;min-height:38px;padding:8px 0;white-space:nowrap;font-weight:800;${st.days === v ? "background:#0F172A;color:white;" : "background:#F1F5F9;color:#334155;"}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
-        <input type="number" class="input" placeholder="निकासी ₹" inputmode="decimal" aria-label="निकासी ₹" value="${st.withdraw || ""}" oninput="bulkHazriWith('${id}',this.value)" style="width:86px;margin:0;padding:8px;font-size:12px;">
-        <input type="number" class="input" placeholder="बाइक ₹" inputmode="decimal" aria-label="बाइक ₹" value="${st.bike || ""}" oninput="bulkHazriBike('${id}',this.value)" style="width:72px;margin:0;padding:8px;font-size:12px;">
+      <div class="bh-opts">
+        ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick${st.days === v ? " bh-pick-on" : ""}" aria-label="${l}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
+      </div>
+      <div class="bh-amts">
+        <input type="number" class="input bh-amt" placeholder="\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9" inputmode="decimal" aria-label="\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9" value="${st.withdraw || ""}" oninput="bulkHazriWith('${id}',this.value)">
+        <input type="number" class="input bh-amt" placeholder="\u092c\u093e\u0907\u0915 \u20b9" inputmode="decimal" aria-label="\u092c\u093e\u0907\u0915 \u20b9" value="${st.bike || ""}" oninput="bulkHazriBike('${id}',this.value)">
       </div>
     </div>`;
   });
@@ -12735,15 +12777,22 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     // Purane path ki entries ko naye path me merge karo (jaise purani file se aayi hon)
     const old = (d.ledger && typeof d.ledger === 'object') ? d.ledger : null;
     if (old && Object.keys(old).length) {
-      if (!ledgers.total) ledgers.total = { name: 'Total Business Amount', ledger: {} };
-      if (!ledgers.total.ledger || typeof ledgers.total.ledger !== 'object') ledgers.total.ledger = {};
       const migrated = (d.migratedFromOld && typeof d.migratedFromOld === 'object') ? d.migratedFromOld : {};
+      const existingTotalLedger = (ledgers.total && ledgers.total.ledger && typeof ledgers.total.ledger === 'object') ? ledgers.total.ledger : {};
       const toCopy = {};
       Object.keys(old).forEach(id => {
         if (migrated[id]) return;             // pehle copy ho chuki -> dobara nahi (delete ki hui wapas nahi aayegi)
-        if (ledgers.total.ledger[id]) return; // naye path me pehle se hai -> skip
+        if (existingTotalLedger[id]) return;  // naye path me pehle se hai -> skip
         toCopy[id] = old[id];
       });
+      // Automatic "Hisab" tab dobara mat banao (Anubhav, 2027-01-01): total tab
+      // sirf tab bane jab purani entries sach me abhi tak migrate nahi hui hain.
+      // Agar Anubhav ne total/Hisab tab hata diya hai aur sab migrate ho chuka hai,
+      // to wo tab wapas nahi aayega.
+      if (Object.keys(toCopy).length) {
+        if (!ledgers.total) ledgers.total = { name: 'Total Business Amount', ledger: {} };
+        if (!ledgers.total.ledger || typeof ledgers.total.ledger !== 'object') ledgers.total.ledger = {};
+      }
       if (Object.keys(toCopy).length) {
         Object.assign(ledgers.total.ledger, toCopy);
         // Sirf nayi entries likho (per-entry update, replay-safe) + marker
@@ -12771,9 +12820,9 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     if (all[faActiveId]) return all[faActiveId];
     const first = Object.keys(all)[0];
     if (first) { faActiveId = first; return all[first]; }
-    all.total = { name: 'Total Business Amount', ledger: {} };
-    faActiveId = 'total';
-    return all.total;
+    // Koi hisab nahi hai to automatic tab mat banao (Anubhav, 2027-01-01) —
+    // sirf khaali object do, ledgers me kuch mat jodo.
+    return { name: 'Hisab', ledger: {} };
   }
   function faBookStats(book) {
     const led = (book && book.ledger) ? book.ledger : {};
@@ -16347,5 +16396,37 @@ safe("heart",function(){
 })();
 </script>
 <!-- ===== END FX10 ===== -->
+
+<!-- ===== 2027-01-01 fixes (Anubhav): bottom nav naam visible + saare tab fit,
+     sabki-hazri popup organized (normal size, proper spacing) ===== -->
+<style>
+/* Bottom nav: 8 tab phone width par bina kate fit hon (pehle har tab min 58px
+   tha, 8x58=464px > phone, kinare ke Hazri/Calc kat rahe the). Active pill
+   kaala hai taaki safed naam/icon saaf dikhe (pehle halki pill par safed naam
+   ghayab tha). */
+body.smx .bottom-nav{left:8px;right:8px;overflow-x:hidden!important;overflow-y:hidden;padding:6px!important;gap:1px!important}
+body.smx .bnav-item{flex:1 1 0!important;min-width:0!important;padding:6px 0!important}
+body.smx .bnav-item .tl{display:block;max-width:100%;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;font-size:clamp(8.4px,2.35vw,10px)!important;letter-spacing:-.2px!important;line-height:1.15;transform:scaleX(.94)}
+body.smx .bnav-item .ti svg{width:21px;height:21px}
+.fx-pill{top:6px;bottom:6px;border-radius:23px;background:linear-gradient(150deg,#3a352c,#211d18)!important;box-shadow:0 10px 22px rgba(33,29,24,.32)!important}
+body.fx-pill-on .bnav-item.active,body.fx-pill-on .bnav-item.bnav-more-active{color:#fff!important}
+body.smx .bnav-item.active{color:#fff!important}
+
+/* Sabki hazri popup: har karigar ek saaf row — naam upar, status buttons ek
+   line me barabar, nikasi/bike neeche barabar. Size baaki app jaisa normal. */
+#bhBox{margin-top:0}
+#bhBox .input{font-size:13.5px!important}
+#bhBox #bhSite{margin-bottom:8px;padding:11px 12px}
+.bh-row{padding:10px 11px;border:1px solid #E2E8F0;background:#fff;border-radius:14px;margin-bottom:8px}
+.bh-row-on{border-color:#A5B4FC;background:#F5F7FF}
+.bh-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;min-height:20px}
+.bh-name{font-size:13.5px;font-weight:800;color:#1E293B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bh-already{background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;font-size:11px;line-height:1.35;text-align:right;flex-shrink:1}
+.bh-opts{display:flex;gap:5px}
+.bh-opts .bh-pick{flex:1 1 0;min-width:0;min-height:37px;padding:7px 0!important;font-size:12.5px!important;font-weight:800;white-space:nowrap;border-radius:10px;background:#F1F5F9;color:#334155}
+.bh-opts .bh-pick-on{background:#0F172A!important;color:#fff!important}
+.bh-amts{display:flex;gap:6px;margin-top:6px}
+.bh-amts .bh-amt{flex:1 1 0;min-width:0;width:auto;min-height:42px;margin:0!important;padding:8px 10px!important;font-size:13px!important;border-radius:10px}
+</style>
 
 </body></html>
