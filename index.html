@@ -1111,6 +1111,9 @@ img, canvas, svg, video { max-width: 100%; }
 .hz-tile.t-list { background: linear-gradient(145deg, #22A559, #166534); }
 .hz-tile.t-cal { background: linear-gradient(145deg, #6D70F5, #4338CA); }
 .hz-tile.t-wa { background: linear-gradient(145deg, #128C4B, #075E33); grid-column: span 2; min-height: 76px; }
+.hz-tile.t-paise { background: linear-gradient(145deg, #059669, #065F46); grid-column: span 2; min-height: 76px; }
+.bh-row-head{flex-wrap:wrap;justify-content:flex-start!important}.bh-row-head .bh-already{margin-left:auto}
+.paise-badge{display:inline-block;background:#ECFDF5;color:#065F46;border:1.5px solid #6EE7B7;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
 
 .ds-card { padding: 16px; }
 .ds-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
@@ -1529,6 +1532,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
         <div class="pt" data-v="custom" onclick="pickDay(this)">⚙️ कस्टम</div>
       </div>
       <input id="eCustom" type="number" step="0.1" class="input" placeholder="कस्टम दिन दर्ज करें" style="display: none;">
+      <div id="ePaiseBadge" style="display:none;margin-bottom:10px;"></div>
       <div style="display: flex; gap: 10px; margin-bottom: 12px;">
         <div style="position: relative; flex: 1 1 0; min-width: 0;">
           <input id="eWith" type="number" class="input" placeholder="निकासी ₹" style="margin-bottom: 0; padding-right: 50px;">
@@ -1572,6 +1576,7 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
     <div class="hz-tiles" id="hzToggles">
       <button type="button" class="hz-tile t-bulk" onclick="openHzPanel('bulk')"><span class="ic">👥</span><span><b>सबकी हाज़री</b></span></button>
       <button type="button" class="hz-tile t-single" onclick="openHzPanel('single')"><span class="ic">👤</span><span><b>एक दिहाड़ी</b></span></button>
+      <button type="button" class="hz-tile t-paise" onclick="openPaiseDiye()"><span class="ic">💸</span><span><b>Paise Diye</b><small>बिना हाज़री लगाए</small></span></button>
       <button type="button" class="hz-tile t-list" onclick="openHzPanel('list')"><span class="ic">📋</span><span><b>हाज़री सूची</b><small id="hzTileCount">आज की हाज़री</small></span></button>
       <button type="button" class="hz-tile t-cal" onclick="openHzPanel('cal')"><span class="ic">🗓️</span><span><b>कैलेंडर</b></span></button>
       <button type="button" class="hz-tile t-wa" onclick="toggleWaImport()"><span class="ic">💬</span><span><b>WhatsApp message से हाज़री</b></span></button>
@@ -1580,19 +1585,18 @@ span[onclick*="editMatSection"]{width:28px!important;height:28px!important;line-
     <!-- EXTRA PAYMENT (same labourer, same day, more than one payment) -->
     <div class="card" id="whHolderCard" style="display: none;">
       <div id="whBox" style="display: none; margin-top: 12px;">
-        <div style="font-size: 11px; color: #64748B; font-weight: 600; margin-bottom: 8px;">ऊपर जो निकासी वाला बॉक्स है वो हाज़िरी के साथ एक ही एंट्री है — यहाँ से उसी दिन, उसी कारीगर को दूसरी/तीसरी बार दिया गया पैसा अलग से जोड़ो</div>
         <select id="whLab" class="input"></select>
         <input id="whDate" type="date" class="input" onchange="whRenderList()">
         <div style="display: flex; gap: 10px; margin-bottom: 12px;">
-          <input id="whAmt" type="number" class="input" placeholder="₹ कितना दिया" style="margin-bottom: 0;">
-          <input id="whNote" class="input" placeholder="Note (optional)" style="margin-bottom: 0;">
+          <input id="whAmt" type="number" inputmode="decimal" class="input" placeholder="₹ कितना दिया" style="margin-bottom: 0; flex: 1 1 0; min-width: 0;">
+          <input id="whNote" class="input" placeholder="Note (optional)" style="margin-bottom: 0; flex: 1 1 0; min-width: 0;">
         </div>
-        <button class="btn btn-save" onclick="whAdd()">💾 पेमेंट जोड़ो</button>
+        <button class="btn btn-save" onclick="whAdd()">💾 पैसे सेव करो</button>
         <div id="whMsg" style="color: #DC2626; font-size: 12px; margin-top: 6px; font-weight: 700; text-align: center;"></div>
         <div id="whListWrap" style="margin-top: 14px;">
-          <h4 style="margin: 0 0 8px 0; font-size: 13px;">🧾 <span id="whDateLabel"></span> के अतिरिक्त पेमेंट</h4>
+          <h4 style="margin: 0 0 8px 0; font-size: 13px; display:flex; justify-content:space-between; gap:8px;"><span>🧾 <span id="whDateLabel"></span> को दिए पैसे</span><span id="whDateTotal" style="color:#065F46; white-space:nowrap;"></span></h4>
           <div id="whList"></div>
-          <div id="whEmpty" style="display: none; text-align: center; color: #64748B; font-size: 12.5px; padding: 10px 0;">इस तारीख़ को कोई अतिरिक्त पेमेंट नहीं</div>
+          <div id="whEmpty" style="display: none; text-align: center; color: #64748B; font-size: 12.5px; padding: 10px 0;">इस तारीख़ को किसी को पैसे नहीं दिए</div>
         </div>
       </div>
     </div>
@@ -4513,7 +4517,40 @@ function rateForDate(l, date) {
 // ---- Bijli Bill Calculator (meter reading based, saved month-wise) ----
 let bcEditId = null;
 let bcEditRemoveIds = null;
-// ---- Extra payment: same labourer, same day, more than one payment (independent of attendance) ----
+// ---- Paise Diye: din me diya paisa, bina hazri lagaye ----
+// Single source of truth = withdrawals store (wahi jo WhatsApp import ki
+// nikasi-only row use karti hai). calcLabour ise mahine ki nikasi me ek baar
+// ginta hai; sham ki hazri is rakam ko move/duplicate nahi karti — hazri
+// form me likhi nikasi iske ALAAWA (additional) hoti hai.
+/* PAISE_DIYE_START */
+function smPaiseDiyeTotal(labId, date, store) {
+  const src = store || (typeof withdrawals !== "undefined" ? withdrawals : {});
+  return Object.values(src || {}).reduce((sum, w) =>
+    (w && String(w.labourId) === String(labId) && w.date === date)
+      ? sum + (parseFloat(w.amount) || 0) : sum, 0);
+}
+function smPaiseBadgeText(labId, date, today, store) {
+  const total = smPaiseDiyeTotal(labId, date, store);
+  if (!(total > 0)) return "";
+  const amt = "₹" + Math.round(total).toLocaleString("en-IN");
+  return date === today ? "💸 Aaj " + amt + " diye hue" : "💸 " + amt + " diye hue";
+}
+/* PAISE_DIYE_END */
+function smPaiseBadgeHtml(labId, date) {
+  const txt = smPaiseBadgeText(labId, date, fmtLocalDate(new Date()));
+  return txt ? '<span class="paise-badge">' + txt + "</span>" : "";
+}
+function updateSinglePaiseBadge() {
+  const box = document.getElementById("ePaiseBadge");
+  if (!box) return;
+  const labId = document.getElementById("eLabour")?.value || "";
+  const date = document.getElementById("eDate")?.value || "";
+  const html = labId && date ? smPaiseBadgeHtml(labId, date) : "";
+  box.innerHTML = html;
+  box.style.display = html ? "block" : "none";
+  const withEl = document.getElementById("eWith");
+  if (withEl) withEl.placeholder = html ? "निकासी ₹ (इसके अलावा)" : "निकासी ₹";
+}
 function whAdd() {
   const sel = document.getElementById("whLab");
   const dateEl = document.getElementById("whDate");
@@ -4528,24 +4565,40 @@ function whAdd() {
   if (!amount || amount <= 0) { if (msg) msg.innerText = "\u0930\u093E\u0936\u093F \u0938\u0939\u0940 \u0921\u093E\u0932\u0947\u0902"; return; }
   if (smLockGuard(date)) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const note = (noteEl?.value || "").trim() || "Din me diye";
   db.ref("companies/" + company + "/withdrawals/" + id).set({
-    labourId: labId, date, amount, note: noteEl?.value || "", ts: Date.now()
+    labourId: labId, date, amount, note, ts: Date.now()
   }).then(() => {
-    syncNikashiExpense("wh", id, { date, labourId: labId, amount, note: noteEl?.value || "" });
-    smAudit("create", "withdrawal", id, (labs[labId]?.name || "") + " extra payment ₹" + amount + " (" + date + ")");
+    syncNikashiExpense("wh", id, { date, labourId: labId, amount, note });
+    smAudit("create", "withdrawal", id, (labs[labId]?.name || "") + " paise diye ₹" + amount + " (" + date + ")");
     if (amtEl) amtEl.value = "";
     if (noteEl) noteEl.value = "";
+    if (msg) { msg.style.color = "#16A34A"; msg.innerText = "✅ " + (labs[labId]?.name || "कारीगर") + " ko ₹" + Number(amount).toLocaleString("en-IN") + " diye — nikasi me jud gaya"; }
+    whRenderList();
   });
 }
 async function whDelete(id) {
   const w = withdrawals[id]; if (!w) return;
   if (smLockGuard(w.date)) return;
-  if (!await window.smConfirmModal((labs[w.labourId]?.name || "कारीगर") + " ka extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN") + " (" + w.date + ") hata dein? Undo ka option milega.")) return;
+  if (!await window.smConfirmModal((labs[w.labourId]?.name || "कारीगर") + " ko diye ₹" + Number(w.amount || 0).toLocaleString("en-IN") + " (" + w.date + ") hata dein? Undo ka option milega.")) return;
   smDeleteWithUndo({ path: "companies/" + company + "/withdrawals/" + id, snapshot: w, entity: "withdrawal", entityId: id,
     label: (labs[w.labourId]?.name || "") + " extra payment ₹" + Number(w.amount || 0).toLocaleString("en-IN"),
     summary: (labs[w.labourId]?.name || "") + " extra payment ₹" + w.amount + " (" + w.date + ")",
     extraRestore: () => syncNikashiExpense("wh", id, { date: w.date, labourId: w.labourId, amount: parseFloat(w.amount) || 0, note: w.note || "" }) });
   deleteNikashiExpense("wh", id);
+}
+async function whEdit(id) {
+  const w = withdrawals[id]; if (!w) return;
+  if (smLockGuard(w.date)) return;
+  const val = await window.smPromptModal("💸 रकम बदलो — " + (labs[w.labourId]?.name || "कारीगर"), "रकम ₹ *", String(parseFloat(w.amount) || ""), "number");
+  if (val === null || val === undefined || String(val).trim() === "") return;
+  const amount = parseFloat(val);
+  if (!amount || amount <= 0) { alert("राशि सही डालें"); return; }
+  db.ref("companies/" + company + "/withdrawals/" + id).update({ amount }).then(() => {
+    syncNikashiExpense("wh", id, { date: w.date, labourId: w.labourId, amount, note: w.note || "" });
+    smAudit("update", "withdrawal", id, (labs[w.labourId]?.name || "") + " paise diye ₹" + (parseFloat(w.amount) || 0) + " → ₹" + amount + " (" + w.date + ")");
+    whRenderList();
+  });
 }
 function whRenderList() {
   const list = document.getElementById("whList");
@@ -4559,13 +4612,21 @@ function whRenderList() {
   const rows = Object.entries(withdrawals)
     .filter(([, w]) => w.date === date)
     .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+  const totalEl = document.getElementById("whDateTotal");
+  if (totalEl) {
+    const tot = rows.reduce((sum, [, w]) => sum + (parseFloat(w.amount) || 0), 0);
+    totalEl.innerText = rows.length ? "कुल ₹" + Math.round(tot).toLocaleString("en-IN") : "";
+  }
   list.innerHTML = rows.map(([wid, w]) => `
     <div style="display: flex; flex-wrap: wrap; row-gap: 6px; justify-content: space-between; align-items: center; padding: 9px 4px; border-bottom: 1px solid #F1F5F9;">
       <div style="flex: 1 1 120px; min-width: 0;">
         <b style="font-size: 13px;">${mEsc(labs[w.labourId]?.name || "?")}</b><br>
-        <small style="color: #64748B;">\u20B9${Number(w.amount || 0).toLocaleString("en-IN")}${mEsc(w.note ? " \u2022 " + w.note : "")}</small>
+        <small style="color: #065F46; font-weight: 800;">\u20B9${Number(w.amount || 0).toLocaleString("en-IN")}</small>${w.note && w.note !== "Din me diye" ? `<small style="color: #64748B;">${mEsc(" \u2022 " + w.note)}</small>` : ""}
       </div>
-      <button class="btn-sm" style="background: #FEE2E2; color: #991B1B; padding: 4px 9px; flex-shrink: 0; margin-left: auto;" onclick="whDelete('${wid}')">X</button>
+      <span style="display:flex; gap:6px; flex-shrink:0; margin-left:auto;">
+        <button class="btn-sm" style="background: #EEF2FF; color: #4338CA; padding: 4px 9px;" onclick="whEdit('${wid}')" aria-label="रकम बदलो">✏️</button>
+        <button class="btn-sm" style="background: #FEE2E2; color: #991B1B; padding: 4px 9px;" onclick="whDelete('${wid}')" aria-label="हटाओ">X</button>
+      </span>
     </div>`).join("");
   if (emptyEl) emptyEl.style.display = rows.length ? "none" : "block";
 }
@@ -5371,6 +5432,7 @@ function renderCalendar() {
     else if (dv === 0.5) half += 1;
     else absent += 1;
   });
+  Object.values(withdrawals || {}).forEach((w) => { if (w && w.labourId === selId && w.date && w.date.startsWith(mon)) paid += parseFloat(w.amount) || 0; });
   for (let d=1; d<=daysInMonth; d++) if (!map[d] && !(isCurrentMonth && d>=todayDate)) absent++;
   const monthLabel = new Date(y,m-1,1).toLocaleDateString("hi-IN",{month:"long",year:"numeric"});
   const ml = document.getElementById("calendarMonthLabel");
@@ -5408,9 +5470,10 @@ function renderCalendar() {
     const info = map[d];
     let cls = "absent", txt = "A", sub = "";
     const isFutureNoEntry = isCurrentMonth && d >= todayDate && !info;
+    const paiseDay = smPaiseDiyeTotal(selId, mon + "-" + String(d).padStart(2, "0"));
     if (info) {
       const dv = info.days;
-      const wd = info.withdraw;
+      const wd = (parseFloat(info.withdraw) || 0) + paiseDay;
       sub = wd > 0 ? "\u20B9" + wd : "\u20B90";
       if (dv >= 2) {
         cls = "double";
@@ -5434,6 +5497,11 @@ function renderCalendar() {
         cls = "absent";
         txt = "A";
       }
+    } else if (paiseDay > 0) {
+      // Sirf paise diye, hazri abhi nahi lagi — A mat dikhao
+      cls = "future";
+      txt = "💸";
+      sub = "\u20B9" + paiseDay;
     } else if (isFutureNoEntry) {
       cls = "future";
       txt = "-";
@@ -5488,9 +5556,10 @@ function buildCalendarGridHtml(labId, mon) {
     const info = map[d];
     let cls = "absent", txt = "A", sub = "";
     const isFutureNoEntry = isCurrentMonth && d >= todayDate && !info;
+    const paiseDay = smPaiseDiyeTotal(labId, mon + "-" + String(d).padStart(2, "0"));
     if (info) {
       const dv = info.days;
-      const wd = info.withdraw;
+      const wd = (parseFloat(info.withdraw) || 0) + paiseDay;
       sub = wd > 0 ? "\u20B9" + wd : "\u20B90";
       if (dv >= 2) {
         cls = "double";
@@ -5514,6 +5583,11 @@ function buildCalendarGridHtml(labId, mon) {
         cls = "absent";
         txt = "A";
       }
+    } else if (paiseDay > 0) {
+      // Sirf paise diye, hazri abhi nahi lagi — A mat dikhao
+      cls = "future";
+      txt = "💸";
+      sub = "\u20B9" + paiseDay;
     } else if (isFutureNoEntry) {
       cls = "future";
       txt = "-";
@@ -5715,6 +5789,7 @@ function renderAll() {
   if (msRemainingEl) msRemainingEl.innerText = "\u20B9" + td.toLocaleString("en-IN");
   if (rSel && (sortedLabIds.includes(curR) || curR === "all")) rSel.value = curR;
   if (eSel && curE && filteredForDropdown.includes(curE)) eSel.value = curE;
+  updateSinglePaiseBadge();
   if (eSiteSel && curESite) eSiteSel.value = curESite;
   if (spSiteSel && curSp) spSiteSel.value = curSp;
   const kTot = document.getElementById("kTot");
@@ -5828,8 +5903,12 @@ function renderAll() {
       const g = siteGroups[key];
       g.rows.sort((x, y) => (x[2].name || "").localeCompare(y[2].name || ""));
       const totalDays = g.rows.reduce((sum, r) => sum + (parseFloat(r[1].days) || 0), 0);
+      const _extraSeen = new Set();
       const totalWithdraw = g.rows.reduce((sum, r) => {
-        const extraSum = Object.values(withdrawals).reduce((s, w) => (w && w.labourId === r[1].labourId && w.date === today ? s + (parseFloat(w.amount) || 0) : s), 0);
+        // Din me diye paise karigar ke hisaab se ek baar — split-half ki
+        // doosri row par dobara nahi gine jayenge.
+        const extraSum = _extraSeen.has(r[1].labourId) ? 0 : smPaiseDiyeTotal(r[1].labourId, today);
+        _extraSeen.add(r[1].labourId);
         return sum + (parseFloat(r[1].withdraw) || 0) + extraSum;
       }, 0);
       const shareIdx = window.__hazriShareData.length;
@@ -5847,11 +5926,12 @@ function renderAll() {
           <button class="btn-sm" style="background:#DCFCE7;color:#166534;flex-shrink:0" onclick="shareHazriToWhatsapp(${shareIdx})">\u{1F4E4} Share</button>
         </div>
       </td></tr>`;
+      const _extraShown = new Set();
       g.rows.forEach(([eid, e, l]) => {
-        const extraForRow = Object.values(withdrawals).filter((w) => w && w.labourId === e.labourId && w.date === today);
-        const extraTotalRow = extraForRow.reduce((s, w) => s + (parseFloat(w.amount) || 0), 0);
+        const extraTotalRow = _extraShown.has(e.labourId) ? 0 : smPaiseDiyeTotal(e.labourId, today);
+        _extraShown.add(e.labourId);
         const extraRowHtml = extraTotalRow > 0
-          ? `<br><small style="color:#B45309;font-weight:700">+ Extra \u20B9${extraTotalRow.toLocaleString("en-IN")}</small>`
+          ? `<br><small style="color:#065F46;font-weight:700">💸 diye hue \u20B9${extraTotalRow.toLocaleString("en-IN")}</small>`
           : "";
         tHtml += `<tr>
       <td style="text-align:left"><b>${mEsc(l.name)}</b></td>
@@ -11005,16 +11085,18 @@ function renderBulkHazri(force) {
     const exTxt = exToday.map((e) => (parseFloat(e.days) || 0) + " \u0926\u093F\u0928" + (e.siteId && sites[e.siteId] ? " @ " + sites[e.siteId].house : "")).join(" + ");
     const splitHint = already > 0 && already < 1 ? " \u00b7 \u0926\u0942\u0938\u0930\u0940 \u0938\u093E\u0907\u091F \u092A\u0930 " + (Math.round((1 - already) * 100) / 100) + " \u0926\u093F\u0928 split \u0932\u0917 \u0938\u0915\u0924\u093E \u0939\u0948" : "";
     const st = bhState[id] || {};
+    const paiseBadge = smPaiseBadgeHtml(id, date);
     html += `<div class="bh-row${st.days != null ? " bh-row-on" : ""}">
       <div class="bh-row-head">
         <b class="bh-name">${mEsc(labs[id].name)}</b>
+        ${paiseBadge}
         ${hasAny ? `<small class="bh-already">\u2705 \u092a\u0939\u0932\u0947 \u0938\u0947 ${mEsc(exTxt)}${mEsc(splitHint)}</small>` : ""}
       </div>
       <div class="bh-opts">
         ${opts.map(([v, l]) => `<button type="button" class="btn-sm bh-pick${st.days === v ? " bh-pick-on" : ""}" aria-label="${l}" onclick="bulkHazriPick('${id}',${v})">${l}</button>`).join("")}
       </div>
       <div class="bh-amts">
-        <input type="number" class="input bh-amt" placeholder="\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9" inputmode="decimal" aria-label="\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9" value="${st.withdraw || ""}" oninput="bulkHazriWith('${id}',this.value)">
+        <input type="number" class="input bh-amt" placeholder="${paiseBadge ? "\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9 (\u0907\u0938\u0915\u0947 \u0905\u0932\u093e\u0935\u093e)" : "\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9"}" inputmode="decimal" aria-label="\u0928\u093f\u0915\u093e\u0938\u0940 \u20b9" value="${st.withdraw || ""}" oninput="bulkHazriWith('${id}',this.value)">
         <input type="number" class="input bh-amt" placeholder="\u092c\u093e\u0907\u0915 \u20b9" inputmode="decimal" aria-label="\u092c\u093e\u0907\u0915 \u20b9" value="${st.bike || ""}" oninput="bulkHazriBike('${id}',this.value)">
       </div>
     </div>`;
@@ -12413,6 +12495,18 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     window.showTab = function () { if (suppress > 0) return; return prevTab.apply(this, arguments); };
   }
 
+  /* Hazri page ka "💸 Paise Diye" tile: bina hazri lagaye din me paise do */
+  window.openPaiseDiye = function () {
+    if (cur) userClose();
+    const date = ($('eDate') && $('eDate').value) ? $('eDate').value : fmtLocalDate(new Date());
+    if ($('whDate')) $('whDate').value = date;
+    if ($('whAmt')) $('whAmt').value = '';
+    if ($('whNote')) $('whNote').value = '';
+    if ($('whMsg')) $('whMsg').innerText = '';
+    try { whRenderList(); } catch (e) {}
+    openMove({ title: '💸 Paise Diye', box: true, region: () => [$('whBox')] }, []);
+  };
+
   /* Hazri ke "+" se: usi din dusri/teesri payment ka popup (list ke saath) */
   window.openExtraPay = function () {
     if (cur) userClose();
@@ -12424,7 +12518,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     try { whRenderList(); } catch (e) {}
     let name = '';
     try { name = (labs[lab] && labs[lab].name) ? labs[lab].name : ''; } catch (e) {}
-    openMove({ title: '💸 दूसरी पेमेंट' + (name ? ' — ' + name : ''), box: true, region: () => [$('whBox')] }, []);
+    openMove({ title: '💸 Paise Diye' + (name ? ' — ' + name : ''), box: true, region: () => [$('whBox')] }, []);
     setTimeout(() => { const a = $('whAmt'); if (a && cur) a.focus(); }, 150);
   };
 
@@ -12721,6 +12815,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     const now = new Date(); const isCur = now.getFullYear() === y && now.getMonth() + 1 === m; const today = now.getDate();
     let present = 0, half = 0, oneFive = 0, dbl = 0, absent = 0, paid = 0;
     Object.values(map).forEach((i) => { const dv = i.days; paid += i.withdraw; if (dv >= 2) dbl++; else if (dv === 1.5) oneFive++; else if (dv === 1) present++; else if (dv === 0.5) half++; else if (dv <= 0) absent++; else oneFive++; });
+    Object.values(withdrawals || {}).forEach((w) => { if (w && w.labourId === st.labId && w.date && w.date.startsWith(st.mon)) paid += parseFloat(w.amount) || 0; });
     for (let d = 1; d <= dim; d++) if (!map[d] && !(isCur && d >= today)) absent++;
     const box = (bg, bd, col, n, t) => '<div style="background:' + bg + ';border:1px solid ' + bd + ';border-radius:10px;padding:7px 4px;text-align:center"><b style="display:block;font-size:15px;color:' + col + '">' + n + '</b><small style="color:' + col + ';font-size:10.5px">' + t + '</small></div>';
     const grid = buildCalendarGridHtml(st.labId, st.mon).replace(/<div class="cal-day (present|half|onefive|double|absent)">(\s*)<b>(\d+)<\/b>/g, (mm, c, sp, d) => '<div class="cal-day ' + c + '" onclick="hsCalDay(' + d + ')">' + sp + '<b>' + d + '</b>');
