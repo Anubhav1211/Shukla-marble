@@ -8954,16 +8954,23 @@ window.addExpenseCategory = addExpenseCategory;
 // automatic "Hisab" (total) tab dobara nahi banega. Sirf safai bachi hai: nikashi
 // 0 karne par uski purani auto-entry hat jayegi. Haath se banaye hisaab/entries
 // bilkul nahi chhue jate.
+function smNikashiAutoExists(kind, srcId) {
+  const t = finalAmountData && finalAmountData.ledgers && finalAmountData.ledgers.total;
+  return !!(t && t.ledger && t.ledger["nikashi_" + kind + "_" + srcId]);
+}
 function syncNikashiExpense(kind, srcId, d) {
   if (!db || !company) return;
   const amt = parseFloat((d && d.amount) || 0) || 0;
-  if (amt <= 0) {
+  // Safai sirf tab jab purani auto-entry asal mein hai — warna koi write nahi,
+  // taaki khaali "Hisab" (total) node kabhi apne aap na bane (Anubhav, 2027-01-02).
+  if (amt <= 0 && smNikashiAutoExists(kind, srcId)) {
     db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + "nikashi_" + kind + "_" + srcId).remove();
   }
   // amt > 0: kuch mat karo — automatic entry band hai.
 }
 function deleteNikashiExpense(kind, srcId) {
   if (!db || !company) return;
+  if (!smNikashiAutoExists(kind, srcId)) return;
   db.ref("companies/" + company + "/finalAmount/ledgers/total/ledger/" + "nikashi_" + kind + "_" + srcId).remove();
 }
 function addExpense() {
@@ -12859,7 +12866,23 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   let faEditLedgerId = null; // EDIT MODE: jis entry ko edit kar rahe ho uski id, null = naya entry
   function faMoney(n) { return (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-IN'); }
   /* ===== Kharch: multiple hisab books - purana data kabhi delete nahi, sirf merge hota hai ===== */
-  let faActiveId = 'total';
+  let faActiveId = null;
+  // Khaali automatic "Hisab" (total): naam nahi, 0 entries, opening 0/missing.
+  // Aisa book kabhi dikhao mat aur pakka khaali ho to database se saaf kar do.
+  // Naam/entries/opening wala total asal hisab hai — use kabhi mat chhuo.
+  function faIsEmptyAutoTotal(id, book) {
+    if (id !== 'total' || !book || typeof book !== 'object') return false;
+    if (book.name && String(book.name).trim()) return false;
+    const led = book.ledger;
+    const n = Array.isArray(led) ? led.length : (led && typeof led === 'object' ? Object.keys(led).length : 0);
+    if (n > 0) return false;
+    if (parseFloat(book.opening || 0)) return false;
+    return true;
+  }
+  let faEmptyTotalCleaned = false;
+  function faVisibleIds(all) {
+    return Object.keys(all || {}).filter(id => !faIsEmptyAutoTotal(id, all[id]));
+  }
   // SAFETY: purana data kabhi delete nahi hota. Purane path (finalAmount/ledger) ki entries
   // naye path (ledgers/total/ledger) me ek-ek karke MERGE hoti hain. Pura ledgers kabhi
   // overwrite nahi hota, purana path kabhi delete nahi hota. Har entry ek baar hi copy hoti hai
@@ -12906,7 +12929,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
       }
     }
     // Purana opening agar naye path me missing hai to ek baar likh do (sirf tab jab missing hai)
-    if (d.opening !== undefined && d.opening !== null && ledgers.total && (ledgers.total.opening === undefined || ledgers.total.opening === null)) {
+    if (d.opening !== undefined && d.opening !== null && parseFloat(d.opening) && ledgers.total && !faIsEmptyAutoTotal('total', ledgers.total) && (ledgers.total.opening === undefined || ledgers.total.opening === null)) {
       ledgers.total.opening = d.opening;
       if (d.updated) ledgers.total.updated = d.updated;
       if (typeof db !== 'undefined' && db) {
@@ -12917,9 +12940,10 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   }
   function faActive() {
     const all = faLedgers();
-    if (all[faActiveId]) return all[faActiveId];
-    const first = Object.keys(all)[0];
+    if (faActiveId && all[faActiveId] && !faIsEmptyAutoTotal(faActiveId, all[faActiveId])) return all[faActiveId];
+    const first = faVisibleIds(all)[0];
     if (first) { faActiveId = first; return all[first]; }
+    faActiveId = null;
     // Koi hisab nahi hai to automatic tab mat banao (Anubhav, 2027-01-01) —
     // sirf khaali object do, ledgers me kuch mat jodo.
     return { name: 'Hisab', ledger: {} };
@@ -12936,7 +12960,13 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     const wrap = document.getElementById('faLedgerBooks');
     if (!wrap) return;
     const all = faLedgers();
-    const ids = Object.keys(all);
+    // Khaali automatic Hisab database mein pada ho to ek baar saaf kar do (sirf pakka khaali).
+    if (!faEmptyTotalCleaned && faIsEmptyAutoTotal('total', all.total) && typeof db !== 'undefined' && db && company) {
+      faEmptyTotalCleaned = true;
+      try { db.ref('companies/' + company + '/finalAmount/ledgers/total').remove(); } catch (e) {}
+      delete all.total;
+    }
+    const ids = faVisibleIds(all);
     if (!ids.length) { wrap.innerHTML = '<div style="text-align:center;color:#64748B;padding:14px;font-size:12px;font-weight:700;">Koi hisab nahi hai. Neeche se naya hisab jodo.</div>'; return; }
     let html = '';
     ids.forEach(id => {
@@ -12959,7 +12989,7 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   };
   window.faOpenBook = function (id) {
     const all = faLedgers();
-    if (!all[id]) return;
+    if (!all[id] || faIsEmptyAutoTotal(id, all[id])) return;
     faActiveId = id;
     faEdit = false;
     faEditLedgerId = null;
@@ -12984,14 +13014,14 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   };
   window.faDeleteBook = async function (id) {
     const all = faLedgers();
-    const ids = Object.keys(all);
+    const ids = faVisibleIds(all);
     if (ids.length <= 1) { alert('Kam se kam ek hisab hona chahiye. Iska naam badal sakte ho, delete nahi.'); return; }
     const book = all[id];
     if (!book) return;
     if (!await window.smConfirmModal('"' + (book.name || '') + '" hisab delete karein? Iski saari entries bhi delete ho jayengi. Undo ka option milega.')) return;
     const snapBook = smCloneJson(book);
     delete all[id];
-    if (faActiveId === id) faActiveId = Object.keys(all)[0];
+    if (faActiveId === id) faActiveId = faVisibleIds(all)[0] || null;
     smDeleteWithUndo({ path: 'companies/' + company + '/finalAmount/ledgers/' + id, snapshot: snapBook, entity: "ledgerBook", entityId: id,
       label: (book.name || '') + ' hisab', summary: (book.name || '') + ' hisab book delete',
       afterRestore: () => { try { faRenderBooks(); } catch (e) {} } }).then(() => { faRenderBooks(); });
@@ -13145,6 +13175,8 @@ document.addEventListener("DOMContentLoaded", bootstrap);
   window.faStartEdit = function () { faEdit = true; faDraw(); };
   window.faCancel = function () { faEdit = false; faDraw(); };
   window.faSave = function () {
+    faActive();
+    if (!faActiveId) { alert('Pehle naya hisab jodo, phir opening dalo.'); return; }
     const inp = $('faInput'), msg = $('faMsg');
     const raw = inp ? inp.value.trim() : '';
     const v = parseFloat(raw);
@@ -13153,6 +13185,8 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     db.ref('companies/' + company + '/finalAmount').update({ ['ledgers/' + faActiveId + '/opening']: v, ['ledgers/' + faActiveId + '/updated']: Date.now() }).then(() => { faEdit = false; faDraw(); });
   };
   window.faAddLedger = async function(type) {
+    faActive();
+    if (!faActiveId) { alert('Pehle naya hisab jodo, phir entry dalo.'); return; }
     const dateEl = document.getElementById('faLedDate');
     const amtEl = document.getElementById('faLedAmt');
     const noteEl = document.getElementById('faLedNote');
@@ -13186,6 +13220,8 @@ document.addEventListener("DOMContentLoaded", bootstrap);
     });
   };
   window.faDelLedger = async function(id) {
+    faActive();
+    if (!faActiveId) return;
     const entry = faGetLedgerArr().find(x => String(x._id) === String(id));
     if (entry && smLockGuard(entry.date)) return;
     if (!await window.smConfirmModal('Ye entry delete karni hai?' + (entry ? ' ' + entry.type + ' ₹' + Number(entry.amount || 0).toLocaleString('en-IN') + ' (' + entry.date + (entry.note ? ', ' + entry.note : '') + ')' : '') + ' Undo ka option milega.')) return;
